@@ -4,11 +4,13 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { AuthModal } from "@/features/auth/components/auth-modal";
+import { MobileDemoModal } from "@/features/demo/components/mobile-demo-modal";
 
 export const metadata: Metadata = {
-  title: "GiftSpace — Curated Digital Assets & Web Templates",
+  title: "GiftHub — Curated Digital Assets & Web Templates",
   description: "Explore a hand-crafted library of production-ready web demos and templates.",
 };
+
 
 export default function RootLayout({
   children,
@@ -29,7 +31,10 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+
+          {/* Các Global Modal */}
           <AuthModal />
+          <MobileDemoModal />
         </ThemeProvider>
       </body>
     </html>

@@ -6,6 +6,7 @@ import { Search, Monitor, Smartphone, ShoppingBag } from "lucide-react";
 import { useAuthModal } from "@/features/auth/store/use-auth-modal";
 import { getCurrentUser } from "@/features/auth/actions/get-current-user";
 import { User } from "@/features/auth/types";
+import { useDemoModal } from "@/features/demo/store/use-demo-modal";
 
 const CATEGORY_TAGS = [
   { label: "All", active: true },
@@ -75,6 +76,7 @@ const TEMPLATES = [
 ];
 
 export default function HomePage() {
+  const { openDemo } = useDemoModal();
   const router = useRouter();
   const { openModal } = useAuthModal();
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -88,10 +90,9 @@ export default function HomePage() {
     fetchUser();
   }, []);
 
-  // Xử lý nút Purchase
-  const handlePurchase = (tpl: typeof TEMPLATES[0]) => {
+  const handleOpenMobileDemo = (tpl: typeof TEMPLATES[0]) => {
     if (!currentUser) {
-      // 1. Chưa đăng nhập: Bật popup modal yêu cầu đăng nhập
+      // NẾU CHƯA ĐĂNG NHẬP: BẬT POPUP LOGIN
       openModal({
         id: tpl.id,
         title: tpl.title,
@@ -100,10 +101,14 @@ export default function HomePage() {
         image: tpl.image,
       });
     } else {
-      // 2. ĐÃ ĐĂNG NHẬP: Bỏ qua modal, đi thẳng tới luồng thanh toán
-      alert(`Xin chào ${currentUser.name || currentUser.email}! Đang chuyển bạn đến cổng thanh toán cho: ${tpl.title}`);
-      // Sau này có trang checkout bạn chỉ việc mở dòng dưới:
-      // router.push(`/checkout?templateId=${tpl.id}`);
+      // NẾU ĐÃ ĐĂNG NHẬP: MỞ MOBILE LIVE DEMO POPUP
+      openDemo({
+        id: tpl.id,
+        title: tpl.title,
+        author: tpl.author,
+        price: tpl.price,
+        demoUrl: "https://nextjs.org", // Hoặc route demo nội bộ của bạn
+      });
     }
   };
 
@@ -114,11 +119,11 @@ export default function HomePage() {
         <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-medium">
           <span>‹</span> Production-Ready Assets & UI Kits
         </div>
-        
+
         <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-foreground leading-[1.15]">
           Curated Digital Assets & Web Templates
         </h1>
-        
+
         <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
           Explore a hand-crafted library of production-ready web demos, responsive templates, and design system kits built for modern creators and dev teams.
         </p>
@@ -145,11 +150,10 @@ export default function HomePage() {
           {CATEGORY_TAGS.map((tag) => (
             <button
               key={tag.label}
-              className={`px-4 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap cursor-pointer ${
-                tag.active
+              className={`px-4 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap cursor-pointer ${tag.active
                   ? "bg-primary text-primary-foreground"
                   : "bg-surface border border-border text-foreground/80 hover:bg-surface-hover"
-              }`}
+                }`}
             >
               {tag.label}
             </button>
@@ -202,7 +206,7 @@ export default function HomePage() {
 
                 {/* NÚT PURCHASE ĐÃ KIỂM TRA ĐIỀU KIỆN ĐĂNG NHẬP */}
                 <button
-                  onClick={() => handlePurchase(tpl)}
+                  onClick={() => handleOpenMobileDemo(tpl)}
                   className="w-full bg-primary text-primary-foreground text-xs font-bold py-2.5 rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
