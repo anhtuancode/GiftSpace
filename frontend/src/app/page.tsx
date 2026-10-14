@@ -90,6 +90,22 @@ export default function HomePage() {
     fetchUser();
   }, []);
 
+  const handlePurchase = (tpl: typeof TEMPLATES[0]) => {
+    if (!currentUser) {
+      // 1. Chưa đăng nhập: Mở modal Auth
+      openModal({
+        id: tpl.id,
+        title: tpl.title,
+        price: tpl.price,
+        license: tpl.license,
+        image: tpl.image,
+      });
+    } else {
+      // 2. ĐÃ ĐĂNG NHẬP: Chuyển hướng sang trang checkout
+      router.push(`/checkout?templateId=${tpl.id}`);
+    }
+  };
+
   const handleOpenMobileDemo = (tpl: typeof TEMPLATES[0]) => {
     if (!currentUser) {
       // NẾU CHƯA ĐĂNG NHẬP: BẬT POPUP LOGIN
@@ -151,8 +167,8 @@ export default function HomePage() {
             <button
               key={tag.label}
               className={`px-4 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap cursor-pointer ${tag.active
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-surface border border-border text-foreground/80 hover:bg-surface-hover"
+                ? "bg-primary text-primary-foreground"
+                : "bg-surface border border-border text-foreground/80 hover:bg-surface-hover"
                 }`}
             >
               {tag.label}
@@ -198,7 +214,7 @@ export default function HomePage() {
                     <Monitor className="w-3.5 h-3.5" />
                     <span>Web Demo</span>
                   </button>
-                  <button className="border border-border rounded-lg py-1.5 flex items-center justify-center gap-1.5 text-muted-foreground hover:text-foreground hover:bg-surface-hover transition-colors cursor-pointer">
+                  <button onClick={() => handleOpenMobileDemo(tpl)} className="border border-border rounded-lg py-1.5 flex items-center justify-center gap-1.5 text-muted-foreground hover:text-foreground hover:bg-surface-hover transition-colors cursor-pointer">
                     <Smartphone className="w-3.5 h-3.5" />
                     <span>Mobile Demo</span>
                   </button>
@@ -206,7 +222,7 @@ export default function HomePage() {
 
                 {/* NÚT PURCHASE ĐÃ KIỂM TRA ĐIỀU KIỆN ĐĂNG NHẬP */}
                 <button
-                  onClick={() => handleOpenMobileDemo(tpl)}
+                  onClick={() => handlePurchase(tpl)}
                   className="w-full bg-primary text-primary-foreground text-xs font-bold py-2.5 rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
