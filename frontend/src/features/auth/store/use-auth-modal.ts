@@ -2,7 +2,7 @@
 import { create } from "zustand";
 
 export interface SelectedProduct {
-  id: number;
+  id: string | number;
   title: string;
   price: string;
   license: string;

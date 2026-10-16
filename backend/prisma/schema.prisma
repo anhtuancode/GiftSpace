@@ -1,4 +1,4 @@
-
+// backend/prisma/schema.prisma
 
 generator client {
   provider = "prisma-client-js"
@@ -9,33 +9,193 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ==========================================
+// 1. ENUMS
+// ==========================================
+
+enum AuthProvider {
+  EMAIL
+  GOOGLE
+  GITHUB
+}
+
 enum Role {
   USER
   ADMIN
 }
 
-enum AuthProvider {
-  EMAIL    
-  GOOGLE   
-  GITHUB  
+enum OrderStatus {
+  NEW_REQUEST // Khách vừa gửi yêu cầu đặt mua -> Hệ thống báo cho Admin
+  CONTACTED   // Admin đã liên hệ Zalo / Xác nhận thanh toán với khách
+  IN_PROGRESS // Admin đang thiết lập & tùy chỉnh sản phẩm cho khách
+  COMPLETED   // Đã bàn giao sản phẩm hoàn thiện cho khách
+  CANCELLED   // Đã hủy
 }
 
-model User {
-  id           String        @id @default(uuid())
-  email        String        @unique
-  name         String?
-  phone        String?
-  avatar       String?       
-  password     String?      
-  
-  provider     AuthProvider  @default(EMAIL)
-  providerId   String?       
+enum PaymentMethod {
+  VIETQR      // Quét mã QR chuyển khoản trên web
+  ZALO_DIRECT // Trao đổi & thanh toán trực tiếp với Admin qua Zalo
+}
 
-  role         Role          @default(USER)
-  refreshToken String?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+enum DiscountType {
+  PERCENTAGE // Giảm theo % (VD: 10%)
+  FIXED      // Giảm số tiền cố định (VD: $10)
+}
+
+// ==========================================
+// 2. MODELS (TỐI GIẢN & TẬP TRUNG NGHIỆP VỤ)
+// ==========================================
+
+// --- BẢNG 1: USERS (Khách hàng & Admin) ---
+model User {
+  id           String       @id @default(uuid()) @db.VarChar(36)
+  email        String       @unique @db.VarChar(191)
+  name         String?      @db.VarChar(191)
+  phone        String?      @db.VarChar(20)
+  avatar       String?      @db.Text
+  password     String?      @db.VarChar(255)
+
+  provider     AuthProvider @default(EMAIL)
+  providerId   String?      @map("provider_id") @db.VarChar(191)
+
+  role         Role         @default(USER)
+  refreshToken String?      @map("refresh_token") @db.Text
+
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  // Relations
+  orders       Order[]
+  savedAssets  SavedAsset[]
+  viewedAssets AssetView[]
 
   @@index([provider, providerId])
   @@map("users")
+}
+
+// --- BẢNG 2: ASSETS (Danh mục Sản phẩm mẫu) ---
+model Asset {
+  id               String       @id @default(uuid()) @db.VarChar(36)
+  slug             String       @unique @db.VarChar(191)
+  title            String       @db.VarChar(255)
+  description      String?      @db.Text
+  category         String       @db.VarChar(100) // VD: "WEB_DESIGN", "MOBILE_APPS", "SAAS"
+  techStack        Json?        @map("tech_stack") // VD: ["Next.js", "Tailwind"]
+
+  thumbnailUrl     String       @map("thumbnail_url") @db.Text
+
+  // Giá hiển thị
+  originalPrice    Decimal      @map("original_price") @db.Decimal(10, 2) // Giá gốc gạch ngang ($79)
+  price            Decimal      @db.Decimal(10, 2)                        // Giá bán thực tế ($49)
+
+  // Phục vụ khách trải nghiệm Web Demo & Mobile Live Demo
+  webDemoUrl       String?      @map("web_demo_url") @db.Text
+  mobileDemoUrl    String?      @map("mobile_demo_url") @db.Text
+  mobilePerfScore  Int          @default(99) @map("mobile_perf_score")
+  interactiveSpeed String       @default("< 0.6s") @map("interactive_speed") @db.VarChar(50)
+
+  viewsCount       Int          @default(0) @map("views_count")
+  ordersCount      Int          @default(0) @map("orders_count") // Số lượt khách đã đặt mẫu này
+  isPublished      Boolean      @default(true) @map("is_published")
+
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  // Relations
+  orders           Order[]
+  savedBy          SavedAsset[]
+  views            AssetView[]
+
+  @@index([category])
+  @@map("assets")
+}
+
+// --- BẢNG 3: COUPONS (Mã giảm giá) ---
+model Coupon {
+  id            String       @id @default(uuid()) @db.VarChar(36)
+  code          String       @unique @db.VarChar(50) // VD: "CREATOR10"
+  description   String?      @db.VarChar(255)
+  discountType  DiscountType @default(FIXED) @map("discount_type")
+  discountValue Decimal      @map("discount_value") @db.Decimal(10, 2)
+
+  maxUses       Int?         @map("max_uses")
+  usedCount     Int          @default(0) @map("used_count")
+  expiresAt     DateTime?    @map("expires_at")
+  isActive      Boolean      @default(true) @map("is_active")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  orders        Order[]
+
+  @@map("coupons")
+}
+
+// --- BẢNG 4: ORDERS (Phiếu đặt hàng & Thông tin liên hệ cho Admin) ---
+model Order {
+  id             String        @id @default(uuid()) @db.VarChar(36)
+  orderCode      String        @unique @map("order_code") @db.VarChar(50) // VD: "GH-8821"
+
+  // Khách hàng nào đặt?
+  userId         String        @map("user_id") @db.VarChar(36)
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Đặt mẫu sản phẩm nào? (Trực tiếp 1-N, không cần bảng phụ OrderItem)
+  assetId        String        @map("asset_id") @db.VarChar(36)
+  asset          Asset         @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  // Có dùng mã giảm giá không?
+  couponId       String?       @map("coupon_id") @db.VarChar(36)
+  coupon         Coupon?       @relation(fields: [couponId], references: [id], onDelete: SetNull)
+
+  // THÔNG TIN LIÊN HỆ CỦA KHÁCH ĐỂ ADMIN TỰ XỬ LÝ QUA ZALO / GOOGLE
+  customerName   String        @map("customer_name") @db.VarChar(191)
+  customerPhone  String        @map("customer_phone") @db.VarChar(30)  // SĐT Zalo bắt buộc
+  customerEmail  String        @map("customer_email") @db.VarChar(191)
+  customerNote   String?       @map("customer_note") @db.Text          // Ghi chú yêu cầu riêng của khách
+
+  // Chi phí đơn hàng
+  originalAmount Decimal       @map("original_amount") @db.Decimal(10, 2)
+  discountAmount Decimal       @default(0) @map("discount_amount") @db.Decimal(10, 2)
+  totalAmount    Decimal       @map("total_amount") @db.Decimal(10, 2)
+
+  paymentMethod  PaymentMethod @default(VIETQR) @map("payment_method")
+  status         OrderStatus   @default(NEW_REQUEST)
+
+  // Dành cho Admin cập nhật sau khi hỗ trợ xong
+  resultUrl      String?       @map("result_url") @db.Text // Link web/sản phẩm đã dựng xong cho khách
+  adminNote      String?       @map("admin_note") @db.Text // Ghi chú của Admin (VD: đã thu cọc, hạn bàn giao...)
+
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([assetId])
+  @@index([status])
+  @@map("orders")
+}
+
+// --- BẢNG 5: SAVED_ASSETS (Sản phẩm khách bấm Lưu yêu thích) ---
+model SavedAsset {
+  userId    String   @map("user_id") @db.VarChar(36)
+  assetId   String   @map("asset_id") @db.VarChar(36)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@id([userId, assetId])
+  @@map("saved_assets")
+}
+
+// --- BẢNG 6: ASSET_VIEWS (Lịch sử xem gần đây) ---
+model AssetView {
+  userId   String   @map("user_id") @db.VarChar(36)
+  assetId  String   @map("asset_id") @db.VarChar(36)
+  viewedAt DateTime @default(now()) @map("viewed_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset    Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@id([userId, assetId])
+  @@index([userId, viewedAt])
+  @@map("asset_views")
 }

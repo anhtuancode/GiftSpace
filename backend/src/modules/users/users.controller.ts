@@ -7,6 +7,7 @@ import { RolesGuard } from '../../common/guard/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { Role } from '@prisma/client';
 import { ParseUUIDPipe } from '@nestjs/common';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 @Controller('users')
 export class UsersController {
@@ -46,6 +47,13 @@ export class UsersController {
     @CurrentUser('id') currentAdminId: string,
   ) {
     return this.userService.deleteUser(id, currentAdminId);
+  }
+
+  @Post(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+    return this.userService.update(id, updateUserDto);
   }
 
  

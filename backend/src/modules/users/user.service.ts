@@ -3,6 +3,7 @@ import { PrismaService } from '../../core/prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import * as bcrypt from 'bcrypt';
 import { AuthProvider } from '@prisma/client';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 export interface OAuthUserPayload {
     email: string;
@@ -165,5 +166,67 @@ export class UserService {
         });
 
         return deletedUser;
+    }
+
+    async update(userId: string, updateUserDto: UpdateUserDto) {
+        // 1. Kiểm tra user có tồn tại hay không
+        const existingUser = await this.prisma.user.findUnique({
+            where: { id: userId },
+        });
+
+        if (!existingUser) {
+            throw new NotFoundException(`Không tìm thấy người dùng với ID: ${userId}`);
+        }
+
+        const { email, phone, password, ...rest } = updateUserDto;
+
+        // 2. Nếu có đổi email hoặc phone, kiểm tra xem có bị trùng với người khác không
+        if (email || phone) {
+            const conflictUser = await this.prisma.user.findFirst({
+                where: {
+                    AND: [
+                        { id: { not: userId } },
+                        {
+                            OR: [
+                                ...(email ? [{ email }] : []),
+                                ...(phone ? [{ phone }] : []),
+                            ],
+                        },
+                    ],
+                },
+            });
+
+            if (conflictUser) {
+                throw new ConflictException('Email hoặc số điện thoại đã được sử dụng bởi tài khoản khác');
+            }
+        }
+
+        // 3. Nếu có cập nhật mật khẩu thì tiến hành mã hóa
+        let hashedPassword = existingUser.password;
+        if (password) {
+            const salt = await bcrypt.genSalt(10);
+            hashedPassword = await bcrypt.hash(password, salt);
+        }
+
+        // 4. Cập nhật vào database dựa trên đúng các trường của model User
+        return this.prisma.user.update({
+            where: { id: userId },
+            data: {
+                ...rest,
+                ...(email && { email }),
+                ...(phone && { phone }),
+                ...(password && { password: hashedPassword }),
+            },
+            select: {
+                id: true,
+                email: true,
+                name: true,
+                phone: true,
+                avatar: true,
+                role: true,
+                createdAt: true,
+                updatedAt: true,
+            },
+        });
     }
 }

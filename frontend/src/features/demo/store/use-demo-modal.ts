@@ -1,14 +1,17 @@
-// src/features/demo/store/use-demo-modal.ts
+// frontend/src/features/demo/store/use-demo-modal.ts
 import { create } from "zustand";
 
 export interface DemoTemplate {
   id: number | string;
+  slug?: string;
   title: string;
   author: string;
   price: string;
   demoUrl?: string;
-  tech?: string;
+  techStack?: string[];
   description?: string;
+  mobilePerfScore?: number;
+  interactiveSpeed?: string;
 }
 
 interface DemoModalStore {

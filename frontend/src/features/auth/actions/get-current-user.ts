@@ -13,7 +13,7 @@ export async function getCurrentUser(): Promise<User | null> {
   const baseUrl = process.env.BACKEND_API_URL || "http://localhost:8000/api/v1";
 
   try {
-    const res = await fetch(`${baseUrl}/auth/me`, {
+    const res = await fetch(`${baseUrl}/auth/profile`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -26,7 +26,6 @@ export async function getCurrentUser(): Promise<User | null> {
       return data.data || data.user || null;
     }
 
-    // Dự phòng: Nếu backend chưa có route /auth/me, decode tạm thời payload của JWT
     const payloadBase64 = token.split(".")[1];
     if (payloadBase64) {
       const decoded = JSON.parse(

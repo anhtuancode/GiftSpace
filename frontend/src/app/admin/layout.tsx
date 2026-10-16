@@ -1,0 +1,59 @@
+// frontend/src/app/admin/layout.tsx
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/features/auth/actions/get-current-user";
+import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { AdminTopbar } from "@/components/admin/admin-topbar";
+import { AdminStatusBar } from "@/components/admin/admin-status-bar";
+
+export const metadata: Metadata = {
+  title: "GiftSpace Admin — Bảng điều khiển quản trị",
+  description: "Hệ thống quản lý tài nguyên thiết kế, đơn hàng và khách hàng.",
+};
+
+async function AdminAuthGuard({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentUser();
+
+  // Nếu chưa đăng nhập hoặc không phải ADMIN -> Đẩy về trang chủ
+  if (!user || user.role !== "ADMIN") {
+    redirect("/");
+  }
+
+  return (
+    <div className="min-h-screen w-full flex bg-[#fffafa] dark:bg-[#0f0b0e] text-[#1c1917] dark:text-white antialiased">
+      {/* Sidebar điều hướng trái */}
+      <AdminSidebar user={user} />
+
+      {/* Cột phải: Topbar + Nội dung + Status Footer */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <AdminTopbar user={user} />
+
+        <main className="flex-1 w-full max-w-7xl mx-auto px-6 sm:px-8 py-7 flex flex-col justify-between">
+          <div className="w-full">{children}</div>
+          <AdminStatusBar />
+        </main>
+      </div>
+    </div>
+  );
+}
+
+
+export default async function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-[#fffafa] text-xs text-[#78716c]">
+          Đang tải bảng điều khiển quản trị...
+        </div>
+      }
+    >
+      <AdminAuthGuard>{children}</AdminAuthGuard>
+    </Suspense>
+  );
+}
