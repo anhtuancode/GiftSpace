@@ -4,22 +4,29 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 
-const BASE_URL = process.env.BACKEND_API_URL || "http://localhost:8000/api/v1";
+const RAW_BASE_URL =
+  process.env.BACKEND_API_URL ||
+  process.env.NEXT_PUBLIC_BACKEND_API_URL ||
+  "http://localhost:8000/api/v1";
+
+const BASE_URL = RAW_BASE_URL.replace(/\/+$/, "");
 
 export interface AssetPayload {
   title: string;
+  slug?: string;
   category: string;
   originalPrice: number;
   price: number;
   thumbnailUrl: string;
   webDemoUrl?: string;
   mobileDemoUrl?: string;
+  mobilePerfScore?: number;
+  interactiveSpeed?: string;
   techStack?: string[];
   description?: string;
   isPublished?: boolean;
 }
 
-// Hàm lấy JWT token từ HttpOnly Cookie để vượt qua JwtAuthGuard & RolesGuard(Role.ADMIN)
 async function getAuthHeaders() {
   const cookieStore = await cookies();
   const token = cookieStore.get("access_token")?.value;
@@ -30,7 +37,7 @@ async function getAuthHeaders() {
   };
 }
 
-// 1. Tạo sản phẩm mới (POST /api/v1/assets)
+// 1. CREATE (POST /api/v1/assets)
 export async function createAssetAction(payload: AssetPayload) {
   try {
     const headers = await getAuthHeaders();
@@ -44,22 +51,21 @@ export async function createAssetAction(payload: AssetPayload) {
     if (!res.ok) {
       return {
         success: false,
-        message: json.message || "Không thể tạo sản phẩm (Kiểm tra quyền ADMIN).",
+        message: json.message || "Không thể tạo sản phẩm mới.",
       };
     }
 
     revalidatePath("/");
     revalidatePath("/admin");
     revalidatePath("/admin/assets");
-
     return { success: true, data: json.data };
   } catch (error) {
     console.error("Lỗi createAssetAction:", error);
-    return { success: false, message: "Không thể kết nối đến máy chủ Backend." };
+    return { success: false, message: "Lỗi kết nối tới máy chủ backend." };
   }
 }
 
-// 2. Cập nhật sản phẩm (PATCH /api/v1/assets/:id)
+// 2. UPDATE (PATCH /api/v1/assets/:id)
 export async function updateAssetAction(id: string, payload: Partial<AssetPayload>) {
   try {
     const headers = await getAuthHeaders();
@@ -73,22 +79,21 @@ export async function updateAssetAction(id: string, payload: Partial<AssetPayloa
     if (!res.ok) {
       return {
         success: false,
-        message: json.message || "Không thể cập nhật sản phẩm.",
+        message: json.message || "Không thể cập nhật thông tin sản phẩm.",
       };
     }
 
     revalidatePath("/");
     revalidatePath("/admin");
     revalidatePath("/admin/assets");
-
     return { success: true, data: json.data };
   } catch (error) {
     console.error("Lỗi updateAssetAction:", error);
-    return { success: false, message: "Không thể kết nối đến máy chủ Backend." };
+    return { success: false, message: "Lỗi kết nối tới máy chủ backend." };
   }
 }
 
-// 3. Xóa sản phẩm (DELETE /api/v1/assets/:id)
+// 3. DELETE (DELETE /api/v1/assets/:id)
 export async function deleteAssetAction(id: string) {
   try {
     const headers = await getAuthHeaders();
@@ -108,10 +113,9 @@ export async function deleteAssetAction(id: string) {
     revalidatePath("/");
     revalidatePath("/admin");
     revalidatePath("/admin/assets");
-
     return { success: true };
   } catch (error) {
     console.error("Lỗi deleteAssetAction:", error);
-    return { success: false, message: "Không thể kết nối đến máy chủ Backend." };
+    return { success: false, message: "Lỗi kết nối tới máy chủ backend." };
   }
 }

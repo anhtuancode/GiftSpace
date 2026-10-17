@@ -55,6 +55,8 @@ export class UserService {
             select: {
                 id: true,
                 email: true,
+                phone: true,
+                role: true,
                 name: true,
                 createdAt: true,
             },
@@ -139,7 +141,7 @@ export class UserService {
     }
 
 
-    async deleteUser(targetUserId: string, currentUserId?: string) {
+    async delete(targetUserId: string, currentUserId?: string) {
         if (currentUserId && targetUserId === currentUserId) {
             throw new BadRequestException('Bạn không thể tự xóa tài khoản của chính mình');
         }

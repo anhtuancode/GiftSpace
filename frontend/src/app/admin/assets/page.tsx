@@ -2,28 +2,46 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, Search, Edit3, Trash2, Loader2, ExternalLink } from "lucide-react";
+import {
+  Plus,
+  Search,
+  Edit3,
+  Trash2,
+  Loader2,
+  Smartphone,
+  Globe,
+} from "lucide-react";
 import { fetchAssets, AssetItem } from "@/features/assets/api/get-assets";
-import { deleteAssetAction, updateAssetAction } from "@/features/assets/actions/asset-admin.actions";
+import {
+  deleteAssetAction,
+  updateAssetAction,
+} from "@/features/assets/actions/asset-admin.actions";
 import { AssetFormModal } from "@/features/assets/components/asset-form-modal";
+import { MobilePreviewModal } from "@/features/demo/components/mobile-preview-modal";
+import { useToast } from "@/features/common/store/use-toast";
 
 const CATEGORIES = [
   { label: "Tất cả", value: "ALL" },
   { label: "Web Design", value: "WEB_DESIGN" },
   { label: "Mobile Apps", value: "MOBILE_APPS" },
-  { label: "E-commerce", value: "E_COMMERCE" },
   { label: "SaaS", value: "SAAS" },
+  { label: "E-commerce", value: "E_COMMERCE" },
   { label: "Portfolio", value: "PORTFOLIO" },
 ];
 
 export default function AdminAssetsPage() {
+  const { showToast } = useToast();
   const [assets, setAssets] = useState<AssetItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("ALL");
   const [search, setSearch] = useState("");
 
+  // State Modal Thêm/Sửa
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingAsset, setEditingAsset] = useState<AssetItem | null>(null);
+
+  // State Modal Xem trước Mobile Demo
+  const [previewAsset, setPreviewAsset] = useState<AssetItem | null>(null);
 
   const loadAssets = async () => {
     setLoading(true);
@@ -36,7 +54,7 @@ export default function AdminAssetsPage() {
       });
       setAssets(data.items);
     } catch (error) {
-      console.error("Lỗi tải danh sách sản phẩm:", error);
+      console.error("Lỗi tải sản phẩm:", error);
     } finally {
       setLoading(false);
     }
@@ -57,22 +75,32 @@ export default function AdminAssetsPage() {
   };
 
   const handleTogglePublish = async (item: AssetItem) => {
-    await updateAssetAction(item.id, { isPublished: !item.isPublished });
+    const nextState = !item.isPublished;
+    const res = await updateAssetAction(item.id, { isPublished: nextState });
+    if (!res.success) {
+      showToast(res.message || "Không thể cập nhật trạng thái hiển thị.", "error");
+      return;
+    }
+    showToast(`Đã ${nextState ? "hiển thị" : "ẩn"} sản phẩm thành công!`, "success");
     await loadAssets();
   };
 
   const handleDelete = async (item: AssetItem) => {
-    if (!confirm(`Bạn có chắc muốn xóa sản phẩm "${item.title}"?`)) return;
+    if (!confirm(`Bạn có chắc chắn muốn xóa sản phẩm "${item.title}"?`)) return;
+
     const res = await deleteAssetAction(item.id);
     if (!res.success) {
-      alert(res.message);
+      showToast(res.message || "Xóa sản phẩm thất bại.", "error");
       return;
     }
+
+    showToast("Đã xóa sản phẩm thành công!", "success");
     await loadAssets();
   };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
+      {/* 1. Header Trang Quản lý Sản phẩm */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase text-primary">
@@ -80,22 +108,24 @@ export default function AdminAssetsPage() {
             <span>QUẢN LÝ KHO TÀI NGUYÊN</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-[#1c1917] dark:text-white tracking-tight">
-            Sản phẩm
+            Sản phẩm & Mẫu Demo
           </h1>
           <p className="text-xs text-[#78716c]">
-            Thêm mới, chỉnh sửa giá bán, đường dẫn Live Demo và ẩn/hiện template
+            Thêm, sửa, xóa template, xem thử trực tiếp trên khung điện thoại di động
           </p>
         </div>
 
         <button
+          type="button"
           onClick={handleOpenCreate}
-          className="px-5 py-2.5 rounded-full bg-primary text-white text-xs font-bold hover:opacity-90 transition-opacity inline-flex items-center gap-2 shadow-sm shadow-primary/20 cursor-pointer self-start sm:self-auto"
+          className="px-5 py-2.5 rounded-full bg-primary text-white text-xs font-bold hover:opacity-95 transition-opacity inline-flex items-center gap-2 shadow-sm cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          <span>Tạo sản phẩm mới</span>
+          <span>Tạo sản phẩm mẫu mới</span>
         </button>
       </div>
 
+      {/* 2. Thanh lọc Danh mục & Ô Tìm kiếm */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-white dark:bg-[#181216] p-3 rounded-3xl border border-[#f3dcdb] dark:border-[#2a1d25] shadow-2xs">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {CATEGORIES.map((cat) => {
@@ -103,11 +133,12 @@ export default function AdminAssetsPage() {
             return (
               <button
                 key={cat.value}
+                type="button"
                 onClick={() => setCategory(cat.value)}
                 className={`px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer ${
                   active
                     ? "bg-primary text-white shadow-2xs font-bold"
-                    : "text-[#78716c] font-medium hover:bg-[#fdf2f4] hover:text-[#1c1917]"
+                    : "text-[#78716c] font-medium hover:bg-[#fdf2f4] hover:text-[#1c1917] dark:hover:text-white"
                 }`}
               >
                 {cat.label}
@@ -128,16 +159,20 @@ export default function AdminAssetsPage() {
         </div>
       </div>
 
+      {/* 3. Bảng Danh sách Sản phẩm */}
       <div className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl overflow-hidden shadow-2xs">
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-2 text-[#78716c]">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
-            <span className="text-xs">Đang tải danh sách sản phẩm...</span>
+            <span className="text-xs">Đang đồng bộ dữ liệu sản phẩm...</span>
           </div>
         ) : assets.length === 0 ? (
           <div className="py-16 text-center space-y-3">
-            <p className="text-sm font-bold">Chưa có sản phẩm nào</p>
+            <p className="text-sm font-bold text-[#1c1917] dark:text-white">
+              Chưa có sản phẩm nào phù hợp với bộ lọc
+            </p>
             <button
+              type="button"
               onClick={handleOpenCreate}
               className="px-4 py-2 rounded-full bg-primary text-white text-xs font-bold cursor-pointer"
             >
@@ -152,6 +187,7 @@ export default function AdminAssetsPage() {
                   <th className="py-4 px-6">Template</th>
                   <th className="py-4 px-4">Danh mục</th>
                   <th className="py-4 px-4">Giá bán</th>
+                  <th className="py-4 px-4">Tốc độ / Hiệu năng</th>
                   <th className="py-4 px-4">Thống kê</th>
                   <th className="py-4 px-4">Trạng thái</th>
                   <th className="py-4 px-6 text-right">Thao tác</th>
@@ -159,13 +195,16 @@ export default function AdminAssetsPage() {
               </thead>
               <tbody className="divide-y divide-[#f7e6e8] dark:divide-[#2a1d25]">
                 {assets.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#fffafa] dark:hover:bg-[#1f161c] transition-colors">
+                  <tr
+                    key={item.id}
+                    className="hover:bg-[#fffafa] dark:hover:bg-[#1f161c] transition-colors"
+                  >
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-3.5">
                         <img
                           src={item.thumbnailUrl}
                           alt={item.title}
-                          className="w-14 h-10 rounded-xl object-cover border border-[#f3dcdb] shrink-0"
+                          className="w-14 h-10 rounded-xl object-cover border border-[#f3dcdb] dark:border-[#2a1d25] shrink-0"
                         />
                         <div className="min-w-0">
                           <p className="font-bold text-[#1c1917] dark:text-white truncate max-w-xs">
@@ -177,50 +216,101 @@ export default function AdminAssetsPage() {
                         </div>
                       </div>
                     </td>
+
                     <td className="py-4 px-4">
-                      <span className="px-2.5 py-1 rounded-full bg-[#fdf2f4] dark:bg-primary/15 text-primary font-bold text-[10px]">
+                      <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary font-bold text-[10px]">
                         {item.category}
                       </span>
                     </td>
-                    <td className="py-4 px-4">
-                      <span className="font-bold text-primary text-sm">${Number(item.price).toFixed(2)}</span>
+
+                    <td className="py-4 px-4 font-bold text-primary">
+                      ${Number(item.price).toFixed(2)}
+                      <span className="text-[11px] text-[#9a8c90] line-through ml-1.5 font-normal">
+                        ${Number(item.originalPrice).toFixed(2)}
+                      </span>
                     </td>
+
                     <td className="py-4 px-4 text-[#78716c]">
-                      <span>{item.viewsCount} xem</span> • <strong className="text-[#1c1917] dark:text-white">{item.ordersCount} đơn</strong>
+                      <span>⚡ {item.interactiveSpeed || "< 0.6s"}</span> •{" "}
+                      <span>📱 {item.mobilePerfScore || 99}pt</span>
                     </td>
+
+                    <td className="py-4 px-4 text-[#78716c]">
+                      <span>{item.viewsCount} xem</span> •{" "}
+                      <strong className="text-[#1c1917] dark:text-white">
+                        {item.ordersCount} đơn
+                      </strong>
+                    </td>
+
                     <td className="py-4 px-4">
                       <button
+                        type="button"
                         onClick={() => handleTogglePublish(item)}
-                        className={`px-3 py-1 rounded-full text-[10px] font-bold cursor-pointer hover:opacity-80 ${
-                          item.isPublished ? "bg-[#fce4e8] text-primary" : "bg-[#f3e5e8] text-[#78716c]"
+                        className={`px-3 py-1 rounded-full text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity ${
+                          item.isPublished
+                            ? "bg-emerald-500/10 text-emerald-600"
+                            : "bg-gray-200 text-gray-600 dark:bg-neutral-800 dark:text-neutral-400"
                         }`}
                       >
                         {item.isPublished ? "Đang bán" : "Đang ẩn"}
                       </button>
                     </td>
+
                     <td className="py-4 px-6 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        {item.webDemoUrl && (
+                      <div className="flex items-center justify-end gap-1.5">
+                        {/* 1. NÚT DEMO MOBILE (Hình điện thoại) */}
+                        <button
+                          type="button"
+                          onClick={() => setPreviewAsset(item)}
+                          disabled={!item.mobileDemoUrl && !item.webDemoUrl}
+                          className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-[#fff5f5] text-primary transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                          title="Demo Mobile (Mô phỏng điện thoại)"
+                        >
+                          <Smartphone className="w-4 h-4" />
+                        </button>
+
+                        {/* 2. NÚT DEMO WEB (Hình website / quả địa cầu) */}
+                        {item.webDemoUrl ? (
                           <a
                             href={item.webDemoUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="p-2 rounded-xl border border-[#f3dcdb] hover:bg-[#fdf2f4] text-[#78716c]"
+                            className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-[#fff5f5] text-[#575053] dark:text-neutral-300 hover:text-primary transition-colors"
+                            title="Demo Website (Mở trang web sang tab mới)"
                           >
-                            <ExternalLink className="w-3.5 h-3.5" />
+                            <Globe className="w-4 h-4" />
                           </a>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] text-gray-300 dark:text-neutral-700 cursor-not-allowed"
+                            title="Chưa có link Web Demo"
+                          >
+                            <Globe className="w-4 h-4" />
+                          </button>
                         )}
+
+                        {/* 3. NÚT SỬA */}
                         <button
+                          type="button"
                           onClick={() => handleOpenEdit(item)}
-                          className="p-2 rounded-xl border border-[#f3dcdb] hover:bg-[#fdf2f4] text-[#575053] cursor-pointer"
+                          className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-[#fff5f5] text-[#575053] dark:text-neutral-300 cursor-pointer inline-flex items-center gap-1"
+                          title="Chỉnh sửa thông tin"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
+                          <span className="text-xs">Sửa</span>
                         </button>
+
+                        {/* 4. NÚT XÓA */}
                         <button
+                          type="button"
                           onClick={() => handleDelete(item)}
-                          className="p-2 rounded-xl border border-[#f3dcdb] hover:bg-red-50 text-red-500 cursor-pointer"
+                          className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-red-50 text-red-500 cursor-pointer inline-flex items-center gap-1"
+                          title="Xóa sản phẩm"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
+                          <span className="text-xs">Xóa</span>
                         </button>
                       </div>
                     </td>
@@ -232,11 +322,22 @@ export default function AdminAssetsPage() {
         )}
       </div>
 
+      {/* Modal Thêm / Sửa Sản phẩm */}
       <AssetFormModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSuccess={loadAssets}
         editingAsset={editingAsset}
+      />
+
+      {/* Modal Xem Thử Mobile Demo (iPhone Mockup) */}
+      <MobilePreviewModal
+        isOpen={Boolean(previewAsset)}
+        onClose={() => setPreviewAsset(null)}
+        title={previewAsset?.title || ""}
+        url={previewAsset?.mobileDemoUrl || previewAsset?.webDemoUrl || null}
+        perfScore={previewAsset?.mobilePerfScore}
+        interactiveSpeed={previewAsset?.interactiveSpeed}
       />
     </div>
   );

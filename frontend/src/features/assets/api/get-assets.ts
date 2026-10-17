@@ -1,4 +1,5 @@
 // frontend/src/features/assets/api/get-assets.ts
+"use server";
 
 export interface AssetItem {
   id: string;
@@ -8,11 +9,8 @@ export interface AssetItem {
   category: string;
   techStack: string[];
   thumbnailUrl: string;
-  originalPrice: string | number;
-  price: string | number;
-  basePrice?: string | number;
-  creator?: { name?: string | null } | null;
-  version?: string;
+  originalPrice: number | string;
+  price: number | string;
   webDemoUrl: string | null;
   mobileDemoUrl: string | null;
   mobilePerfScore: number;
@@ -24,8 +22,12 @@ export interface AssetItem {
   updatedAt: string;
 }
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_BACKEND_API_URL || "http://localhost:8000/api/v1";
+const RAW_BASE_URL =
+  process.env.BACKEND_API_URL ||
+  process.env.NEXT_PUBLIC_BACKEND_API_URL ||
+  "http://localhost:8000/api/v1";
+
+const BASE_URL = RAW_BASE_URL.replace(/\/+$/, "");
 
 export async function fetchAssets(params?: {
   category?: string;
@@ -44,21 +46,26 @@ export async function fetchAssets(params?: {
   if (params?.limit) searchParams.set("limit", String(params.limit));
 
   const queryString = searchParams.toString();
-  console.log("queryString", `${BASE_URL}/assets${queryString ? `?${queryString}` : ""}`);
-  const res = await fetch(
-    `${BASE_URL}/assets${queryString ? `?${queryString}` : ""}`,
-    { cache: "no-store" }
-  );
+  const url = `${BASE_URL}/assets${queryString ? `?${queryString}` : ""}`;
+
+  const res = await fetch(url, {
+    method: "GET",
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error(`Lỗi tải danh sách sản phẩm HTTP ${res.status}`);
+  }
 
   const json = await res.json();
   const result = json?.data?.data || json?.data || json;
 
   return {
-    items: (result?.items || []) as AssetItem[],
+    items: (result?.items || result || []) as AssetItem[],
     meta: {
       total: Number(result?.meta?.total ?? result?.items?.length ?? 0),
       page: Number(result?.meta?.page ?? 1),
-      limit: Number(result?.meta?.limit ?? 9),
+      limit: Number(result?.meta?.limit ?? 50),
       totalPages: Number(result?.meta?.totalPages ?? 1),
     },
   };

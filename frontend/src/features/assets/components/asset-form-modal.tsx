@@ -2,12 +2,10 @@
 "use client";
 
 import { useState, useEffect, FormEvent } from "react";
-import { X, Loader2, Sparkles, AlertCircle } from "lucide-react";
+import { X, Loader2, Sparkles } from "lucide-react";
 import { AssetItem } from "../api/get-assets";
-import {
-  createAssetAction,
-  updateAssetAction,
-} from "../actions/asset-admin.actions";
+import { createAssetAction, updateAssetAction } from "../actions/asset-admin.actions";
+import { useToast } from "@/features/common/store/use-toast";
 
 interface AssetFormModalProps {
   isOpen: boolean;
@@ -22,49 +20,54 @@ export function AssetFormModal({
   onSuccess,
   editingAsset,
 }: AssetFormModalProps) {
+  const { showToast } = useToast();
   const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("PORTFOLIO");
-  const [originalPrice, setOriginalPrice] = useState("79");
-  const [price, setPrice] = useState("49");
+  const [slug, setSlug] = useState("");
+  const [category, setCategory] = useState("WEB_DESIGN");
+  const [originalPrice, setOriginalPrice] = useState("79.00");
+  const [price, setPrice] = useState("49.00");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
-  const [webDemoUrl, setWebDemoUrl] = useState("https://nextjs.org");
-  const [mobileDemoUrl, setMobileDemoUrl] = useState("https://nextjs.org");
-  const [techStackInput, setTechStackInput] = useState("Figma, Next.js 15, Tailwind");
+  const [webDemoUrl, setWebDemoUrl] = useState("");
+  const [mobileDemoUrl, setMobileDemoUrl] = useState("");
+  const [mobilePerfScore, setMobilePerfScore] = useState("99");
+  const [interactiveSpeed, setInteractiveSpeed] = useState("< 0.6s");
+  const [techStackInput, setTechStackInput] = useState("Next.js, Tailwind, TypeScript");
   const [description, setDescription] = useState("");
   const [isPublished, setIsPublished] = useState(true);
 
-  // Tự động đổ dữ liệu vào form khi bấm nút Chỉnh sửa hoặc làm mới khi bấm Tạo mới
   useEffect(() => {
-    setErrorMsg(null);
     if (editingAsset) {
       setTitle(editingAsset.title);
+      setSlug(editingAsset.slug || "");
       setCategory(editingAsset.category);
       setOriginalPrice(String(editingAsset.originalPrice));
       setPrice(String(editingAsset.price));
       setThumbnailUrl(editingAsset.thumbnailUrl);
       setWebDemoUrl(editingAsset.webDemoUrl || "");
       setMobileDemoUrl(editingAsset.mobileDemoUrl || "");
+      setMobilePerfScore(String(editingAsset.mobilePerfScore ?? 99));
+      setInteractiveSpeed(editingAsset.interactiveSpeed || "< 0.6s");
       setTechStackInput(
         Array.isArray(editingAsset.techStack)
           ? editingAsset.techStack.join(", ")
-          : "Figma, Next.js 15, Tailwind"
+          : "Next.js, Tailwind"
       );
       setDescription(editingAsset.description || "");
-      setIsPublished(editingAsset.isPublished ?? true);
+      setIsPublished(editingAsset.isPublished);
     } else {
       setTitle("");
-      setCategory("PORTFOLIO");
-      setOriginalPrice("79");
-      setPrice("49");
-      setThumbnailUrl(
-        "https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&auto=format&fit=crop&q=80"
-      );
+      setSlug("");
+      setCategory("WEB_DESIGN");
+      setOriginalPrice("79.00");
+      setPrice("49.00");
+      setThumbnailUrl("https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&auto=format&fit=crop&q=80");
       setWebDemoUrl("https://nextjs.org");
       setMobileDemoUrl("https://nextjs.org");
-      setTechStackInput("Figma, Next.js 15, Tailwind");
+      setMobilePerfScore("99");
+      setInteractiveSpeed("< 0.6s");
+      setTechStackInput("Next.js, Tailwind, TypeScript");
       setDescription("");
       setIsPublished(true);
     }
@@ -75,20 +78,28 @@ export function AssetFormModal({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    setErrorMsg(null);
+
+    const generatedSlug =
+      slug.trim() ||
+      title
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)+/g, "");
 
     const payload = {
       title: title.trim(),
+      slug: generatedSlug,
       category,
       originalPrice: Number(originalPrice),
       price: Number(price),
       thumbnailUrl: thumbnailUrl.trim(),
       webDemoUrl: webDemoUrl.trim() || undefined,
       mobileDemoUrl: mobileDemoUrl.trim() || undefined,
-      techStack: techStackInput
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
+      mobilePerfScore: Number(mobilePerfScore),
+      interactiveSpeed: interactiveSpeed.trim(),
+      techStack: techStackInput.split(",").map((s) => s.trim()).filter(Boolean),
       description: description.trim() || undefined,
       isPublished,
     };
@@ -100,204 +111,211 @@ export function AssetFormModal({
     setSubmitting(false);
 
     if (!res.success) {
-      setErrorMsg(res.message || "Có lỗi xảy ra khi lưu sản phẩm.");
+      showToast(res.message || "Thao tác không thành công.", "error");
       return;
     }
 
+    showToast(
+      editingAsset ? "Đã cập nhật sản phẩm thành công!" : "Đã tạo sản phẩm mới thành công!",
+      "success"
+    );
     onSuccess();
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-      {/* Click nền ngoài để đóng */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
       <div className="fixed inset-0" onClick={onClose} />
 
-      {/* Nội dung Modal */}
-      <div className="relative w-full max-w-xl bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl p-6 sm:p-7 shadow-2xl z-10 space-y-5 max-h-[92vh] overflow-y-auto text-[#1c1917] dark:text-white">
-        {/* Header Modal */}
-        <div className="flex items-center justify-between border-b border-[#f3dcdb] dark:border-[#2a1d25] pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#fdf2f4] dark:bg-primary/20 text-primary flex items-center justify-center shrink-0">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl p-6 sm:p-7 shadow-2xl z-10 space-y-4 max-h-[90vh] overflow-y-auto text-xs text-[#1c1917] dark:text-white">
+        <div className="flex items-center justify-between border-b border-[#f3dcdb] dark:border-[#2a1d25] pb-3">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
               <Sparkles className="w-4 h-4" />
             </div>
-            <div>
-              <h3 className="font-serif text-xl font-bold">
-                {editingAsset ? "Chỉnh sửa sản phẩm" : "Tạo sản phẩm mẫu mới"}
-              </h3>
-              <p className="text-[11px] text-[#78716c]">
-                Cập nhật thông tin hiển thị và đường dẫn Live Demo trên GiftSpace
-              </p>
-            </div>
+            <h3 className="font-bold text-sm">
+              {editingAsset ? "Chỉnh sửa sản phẩm mẫu" : "Thêm sản phẩm mẫu mới"}
+            </h3>
           </div>
-
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-[#fdf2f4] dark:hover:bg-[#241920] text-[#78716c] transition-colors cursor-pointer"
+            className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-neutral-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Thông báo lỗi nếu có */}
-        {errorMsg && (
-          <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-medium flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{errorMsg}</span>
+        <form onSubmit={handleSubmit} className="space-y-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="font-semibold block mb-1">Tên sản phẩm *</label>
+              <input
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="VD: Lumina Portfolio Template"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+              />
+            </div>
+            <div>
+              <label className="font-semibold block mb-1">Đường dẫn tĩnh (Slug)</label>
+              <input
+                type="text"
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                placeholder="vd: lumina-portfolio"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary font-mono text-[11px]"
+              />
+            </div>
           </div>
-        )}
 
-        {/* Form nhập liệu */}
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-          {/* Tên sản phẩm */}
-          <div className="space-y-1.5">
-            <label className="font-semibold block">Tên sản phẩm mẫu *</label>
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="VD: Lumina — Agency Portfolio Template"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
-            />
-          </div>
-
-          {/* Danh mục, Giá gốc, Giá bán */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="space-y-1.5">
-              <label className="font-semibold block">Danh mục *</label>
+            <div>
+              <label className="font-semibold block mb-1">Danh mục</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary font-bold"
               >
-                <option value="WEB_DESIGN">Web Design</option>
-                <option value="MOBILE_APPS">Mobile Apps</option>
-                <option value="E_COMMERCE">E-commerce</option>
-                <option value="SAAS">SaaS</option>
-                <option value="PORTFOLIO">Portfolio</option>
-                <option value="BRANDING">Branding</option>
+                <option value="WEB_DESIGN">WEB_DESIGN</option>
+                <option value="MOBILE_APPS">MOBILE_APPS</option>
+                <option value="SAAS">SAAS</option>
+                <option value="E_COMMERCE">E_COMMERCE</option>
+                <option value="PORTFOLIO">PORTFOLIO</option>
+                <option value="BRANDING">BRANDING</option>
               </select>
             </div>
-
-            <div className="space-y-1.5">
-              <label className="font-semibold block">Giá gốc niêm yết ($)</label>
+            <div>
+              <label className="font-semibold block mb-1">Giá gốc niêm yết ($)</label>
               <input
                 type="number"
-                min="0"
                 step="0.01"
+                min="0"
                 required
                 value={originalPrice}
                 onChange={(e) => setOriginalPrice(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
               />
             </div>
-
-            <div className="space-y-1.5">
-              <label className="font-semibold block">Giá bán thực tế ($) *</label>
+            <div>
+              <label className="font-semibold block mb-1">Giá bán thực tế ($) *</label>
               <input
                 type="number"
-                min="0"
                 step="0.01"
+                min="0"
                 required
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary font-bold text-primary"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary font-bold text-primary"
               />
             </div>
           </div>
 
-          {/* Ảnh Thumbnail */}
-          <div className="space-y-1.5">
-            <label className="font-semibold block">Đường dẫn ảnh Thumbnail (URL) *</label>
+          <div>
+            <label className="font-semibold block mb-1">Đường dẫn ảnh Thumbnail (URL) *</label>
             <input
               type="url"
               required
               value={thumbnailUrl}
               onChange={(e) => setThumbnailUrl(e.target.value)}
               placeholder="https://images.unsplash.com/..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+              className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
             />
           </div>
 
-          {/* Link Web Demo & Mobile Demo */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="font-semibold block">Link Web Demo</label>
+            <div>
+              <label className="font-semibold block mb-1">Link Web Demo</label>
               <input
                 type="url"
                 value={webDemoUrl}
                 onChange={(e) => setWebDemoUrl(e.target.value)}
                 placeholder="https://..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
               />
             </div>
-
-            <div className="space-y-1.5">
-              <label className="font-semibold block">Link Mobile Live Demo (Iframe)</label>
+            <div>
+              <label className="font-semibold block mb-1">Link Mobile Live Demo</label>
               <input
                 type="url"
                 value={mobileDemoUrl}
                 onChange={(e) => setMobileDemoUrl(e.target.value)}
                 placeholder="https://..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
               />
             </div>
           </div>
 
-          {/* Công nghệ */}
-          <div className="space-y-1.5">
-            <label className="font-semibold block">
-              Công nghệ sử dụng (Ngăn cách bằng dấu phẩy)
-            </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="font-semibold block mb-1">Điểm hiệu năng Mobile (mobilePerfScore)</label>
+              <input
+                type="number"
+                min="1"
+                max="100"
+                value={mobilePerfScore}
+                onChange={(e) => setMobilePerfScore(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+              />
+            </div>
+            <div>
+              <label className="font-semibold block mb-1">Tốc độ tương tác (interactiveSpeed)</label>
+              <input
+                type="text"
+                value={interactiveSpeed}
+                onChange={(e) => setInteractiveSpeed(e.target.value)}
+                placeholder="VD: < 0.6s"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="font-semibold block mb-1">Công nghệ (Tech Stack - phân tách bằng dấu phẩy)</label>
             <input
               type="text"
               value={techStackInput}
               onChange={(e) => setTechStackInput(e.target.value)}
-              placeholder="Figma, Next.js 15, Tailwind"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+              placeholder="Next.js 15, Tailwind, TypeScript"
+              className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
             />
           </div>
 
-          {/* Mô tả */}
-          <div className="space-y-1.5">
-            <label className="font-semibold block">Mô tả chi tiết sản phẩm</label>
+          <div>
+            <label className="font-semibold block mb-1">Mô tả sản phẩm</label>
             <textarea
-              rows={3}
+              rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Giới thiệu các tính năng nổi bật của mẫu sản phẩm..."
-              className="w-full p-3.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary resize-none"
+              placeholder="Giới thiệu tính năng nổi bật..."
+              className="w-full p-2.5 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary resize-none"
             />
           </div>
 
-          {/* Trạng thái hiển thị */}
-          <label className="flex items-center gap-2.5 cursor-pointer pt-1 select-none">
+          <label className="flex items-center gap-2 cursor-pointer pt-1 select-none">
             <input
               type="checkbox"
               checked={isPublished}
               onChange={(e) => setIsPublished(e.target.checked)}
               className="w-4 h-4 rounded accent-primary"
             />
-            <span className="font-semibold">
-              Hiển thị công khai trên Trang Chủ ngay sau khi lưu
-            </span>
+            <span className="font-semibold">Hiển thị công khai trên trang chủ</span>
           </label>
 
-          {/* Nút Hủy & Lưu */}
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#f3dcdb] dark:border-[#2a1d25]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#f3dcdb] dark:border-[#2a1d25]">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-full border border-[#f3dcdb] dark:border-[#2d1e27] font-semibold hover:bg-[#fdf2f4] dark:hover:bg-[#241920] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] font-semibold cursor-pointer"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-2.5 rounded-full bg-primary text-white font-bold hover:opacity-90 disabled:opacity-50 flex items-center gap-1.5 shadow-md shadow-primary/25 transition-opacity cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-primary text-white font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{editingAsset ? "Lưu thay đổi" : "Tạo sản phẩm"}</span>

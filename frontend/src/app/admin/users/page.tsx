@@ -1,92 +1,98 @@
 // frontend/src/app/admin/users/page.tsx
 "use client";
 
-import { useState, FormEvent } from "react";
-import { Users, ShieldCheck, UserCheck, Plus, Edit3, Trash2, X, Mail, Phone, Calendar } from "lucide-react";
-
-interface UserItem {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  role: "ADMIN" | "USER";
-  createdAt: string;
-}
+import { useState, useEffect, FormEvent } from "react";
+import { ShieldCheck, UserCheck, Edit3, X, Loader2, Search } from "lucide-react";
+import { findAll, update, UserItem, deleteUser } from "@/features/users/actions/user-admin.actions";
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState<UserItem[]>([
-    {
-      id: "1",
-      name: "Studio Aurora (Admin)",
-      email: "lead1122@giftspace.vn",
-      phone: "0789496755",
-      role: "ADMIN",
-      createdAt: "15/10/2026",
-    },
-    {
-      id: "2",
-      name: "Nguyễn Văn A",
-      email: "nguyenvana@example.com",
-      phone: "0912345678",
-      role: "USER",
-      createdAt: "16/10/2026",
-    },
-  ]);
+  const [users, setUsers] = useState<UserItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<UserItem | null>(null);
 
   // Form states
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [role, setRole] = useState<"ADMIN" | "USER">("USER");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleOpenCreate = () => {
-    setEditingUser(null);
-    setName("");
-    setEmail("");
-    setPhone("");
-    setRole("USER");
-    setIsModalOpen(true);
+  const loadUsers = async () => {
+    setLoading(true);
+    try {
+      const data = await findAll();
+      setUsers(data);
+    } catch (error) {
+      console.error("Lỗi tải danh sách user:", error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    loadUsers();
+  }, []);
 
   const handleOpenEdit = (user: UserItem) => {
     setEditingUser(user);
-    setName(user.name);
-    setEmail(user.email);
-    setPhone(user.phone);
+    setName(user.name || "");
+    setPhone(user.phone || "");
     setRole(user.role);
+    setErrorMsg(null);
     setIsModalOpen(true);
   };
 
-  const handleSave = (e: FormEvent) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
-    if (editingUser) {
-      setUsers((prev) =>
-        prev.map((u) => (u.id === editingUser.id ? { ...u, name, email, phone, role } : u))
-      );
-    } else {
-      const newUser: UserItem = {
-        id: Date.now().toString(),
-        name,
-        email,
-        phone,
-        role,
-        createdAt: "Hôm nay",
-      };
-      setUsers((prev) => [newUser, ...prev]);
+    if (!editingUser) return;
+
+    setSubmitting(true);
+    setErrorMsg(null);
+
+    const res = await update(editingUser.id, {
+      name,
+      phone,
+      role,
+    });
+
+    setSubmitting(false);
+
+    if (!res.success) {
+      setErrorMsg(res.message || "Cập nhật thất bại.");
+      return;
     }
+
     setIsModalOpen(false);
+    await loadUsers();
   };
 
-  const handleDelete = (id: string) => {
-    if (!confirm("Bạn có chắc chắn muốn xóa tài khoản này?")) return;
-    setUsers((prev) => prev.filter((u) => u.id !== id));
+  const handleDelete = async (u: UserItem) => {
+    if (!confirm(`Bạn có chắc chắn muốn xóa tài khoản "${u.name || u.email}" không?`)) {
+      return;
+    }
+
+    const res = await deleteUser(u.id);
+    if (!res.success) {
+      alert(res.message || "Xóa thất bại.");
+      return;
+    }
+
+    await loadUsers();
   };
+
+  // Lọc tìm kiếm theo tên hoặc email
+  const filteredUsers = users.filter(
+    (u) =>
+      u.name?.toLowerCase().includes(search.toLowerCase()) ||
+      u.email.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase text-primary">
@@ -97,112 +103,134 @@ export default function AdminUsersPage() {
             Khách hàng
           </h1>
           <p className="text-xs text-[#78716c]">
-            Thêm sửa xóa tài khoản người dùng, xem thông tin liên hệ và phân quyền quản trị hệ thống
+            Quản lý tài khoản thành viên đăng ký trên hệ thống và phân quyền quản trị (Admin / User)
           </p>
         </div>
-
-        <button
-          onClick={handleOpenCreate}
-          className="px-5 py-2.5 rounded-full bg-primary text-white text-xs font-bold hover:opacity-95 flex items-center gap-2 shadow-sm cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Thêm người dùng mới</span>
-        </button>
       </div>
 
+      {/* Thanh tìm kiếm */}
+      <div className="bg-white dark:bg-[#181216] p-3 rounded-3xl border border-[#f3dcdb] dark:border-[#2a1d25] shadow-2xs flex items-center justify-between">
+        <div className="relative w-full max-w-md">
+          <Search className="w-3.5 h-3.5 text-[#9a8c90] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Tìm theo tên hoặc email thành viên..."
+            className="w-full pl-9 pr-4 py-1.5 text-xs rounded-full bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+          />
+        </div>
+        <span className="text-xs text-[#78716c] px-3">Tổng số: <strong>{filteredUsers.length}</strong> tài khoản</span>
+      </div>
+
+      {/* Bảng danh sách */}
       <div className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl overflow-hidden shadow-2xs">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-[#f3dcdb] dark:border-[#2a1d25] bg-[#fffafa] dark:bg-[#1f161c] text-[#78716c] font-bold uppercase text-[10px] tracking-wider">
-                <th className="py-4 px-6">Họ và tên</th>
-                <th className="py-4 px-4">Email</th>
-                <th className="py-4 px-4">Số điện thoại</th>
-                <th className="py-4 px-4">Vai trò</th>
-                <th className="py-4 px-6 text-right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#f7e6e8] dark:divide-[#2a1d25]">
-              {users.map((u) => (
-                <tr key={u.id} className="hover:bg-[#fffafa] dark:hover:bg-[#1f161c] transition-colors">
-                  <td className="py-4 px-6 font-bold text-[#1c1917] dark:text-white">
-                    {u.name}
-                  </td>
-                  <td className="py-4 px-4 text-[#78716c]">
-                    {u.email}
-                  </td>
-                  <td className="py-4 px-4 text-[#78716c]">
-                    {u.phone || "Chưa cập nhật"}
-                  </td>
-                  <td className="py-4 px-4">
-                    {u.role === "ADMIN" ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 border border-amber-500/20">
-                        <ShieldCheck className="w-3 h-3" /> ADMIN
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
-                        <UserCheck className="w-3 h-3" /> USER
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-4 px-6 text-right">
-                    <div className="flex items-center justify-end gap-2">
+        {loading ? (
+          <div className="py-20 flex flex-col items-center justify-center gap-2 text-[#78716c]">
+            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            <span className="text-xs">Đang đồng bộ dữ liệu người dùng từ MySQL...</span>
+          </div>
+        ) : filteredUsers.length === 0 ? (
+          <div className="py-16 text-center text-xs text-[#78716c]">
+            Không tìm thấy tài khoản nào phù hợp.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[#f3dcdb] dark:border-[#2a1d25] bg-[#fffafa] dark:bg-[#1f161c] text-[#78716c] font-bold uppercase text-[10px] tracking-wider">
+                  <th className="py-4 px-6">Họ và tên</th>
+                  <th className="py-4 px-4">Email</th>
+                  <th className="py-4 px-4">Số điện thoại</th>
+                  <th className="py-4 px-4">Vai trò (Role)</th>
+                  <th className="py-4 px-6 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#f7e6e8] dark:divide-[#2a1d25]">
+                {filteredUsers.map((u) => (
+                  <tr key={u.id} className="hover:bg-[#fffafa] dark:hover:bg-[#1f161c] transition-colors">
+                    <td className="py-4 px-6 font-bold text-[#1c1917] dark:text-white">
+                      {u.name || "Chưa cập nhật tên"}
+                    </td>
+                    <td className="py-4 px-4 text-[#78716c]">
+                      {u.email}
+                    </td>
+                    <td className="py-4 px-4 text-[#78716c]">
+                      {u.phone || "Chưa cập nhật"}
+                    </td>
+                    <td className="py-4 px-4">
+                      {u.role === "ADMIN" ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 border border-amber-500/20">
+                          <ShieldCheck className="w-3 h-3" /> ADMIN
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
+                          <UserCheck className="w-3 h-3" /> USER
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-4 px-6 text-right">
                       <button
                         onClick={() => handleOpenEdit(u)}
-                        className="p-2 rounded-xl border border-[#f3dcdb] hover:bg-[#fff5f5] text-[#575053] cursor-pointer"
-                        title="Sửa"
+                        className="p-2 rounded-xl border border-[#f3dcdb] hover:bg-[#fff5f5] text-[#575053] dark:text-neutral-300 cursor-pointer inline-flex items-center gap-1.5"
+                        title="Chỉnh sửa thông tin"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
+                        <span>Sửa</span>
                       </button>
+
                       <button
-                        onClick={() => handleDelete(u.id)}
-                        className="p-2 rounded-xl border border-[#f3dcdb] hover:bg-red-50 text-red-500 cursor-pointer"
-                        title="Xóa"
+                        onClick={() => handleDelete(u)}
+                        className="p-2 rounded-xl border border-[#f3dcdb] hover:bg-[#fff5f5] text-[#575053] dark:text-neutral-300 cursor-pointer inline-flex items-center gap-1.5"
+                        title="Xóa tài khoản"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <X className="w-3.5 h-3.5" />
+                        <span>Xóa</span>
                       </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
-      {/* Modal Thêm/Sửa User */}
+      {/* Modal Chỉnh sửa User */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="relative w-full max-w-md bg-white border border-[#f3dcdb] rounded-3xl p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#f3dcdb] pb-3">
-              <h3 className="font-bold text-sm">
-                {editingUser ? "Chỉnh sửa thông tin người dùng" : "Thêm người dùng mới"}
-              </h3>
-              <button onClick={() => setIsModalOpen(false)} className="p-1 rounded-full hover:bg-gray-100">
+          <div className="relative w-full max-w-md bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl p-6 shadow-2xl space-y-4 text-[#1c1917] dark:text-white">
+            <div className="flex items-center justify-between border-b border-[#f3dcdb] dark:border-[#2a1d25] pb-3">
+              <h3 className="font-bold text-sm">Chỉnh sửa thông tin thành viên</h3>
+              <button onClick={() => setIsModalOpen(false)} className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-neutral-800 cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
+            {errorMsg && (
+              <div className="p-2.5 rounded-xl bg-red-500/10 text-red-600 text-xs">
+                {errorMsg}
+              </div>
+            )}
+
             <form onSubmit={handleSave} className="space-y-3 text-xs">
               <div>
-                <label className="font-semibold block mb-1">Họ và tên</label>
+                <label className="font-semibold block mb-1">Email (Không thể đổi)</label>
                 <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] border border-[#f3dcdb] focus:outline-none focus:border-primary"
+                  type="email"
+                  disabled
+                  value={editingUser?.email || ""}
+                  className="w-full px-3 py-2 rounded-xl bg-gray-100 dark:bg-neutral-800 border border-[#f3dcdb] dark:border-[#2a1d25] text-gray-500 cursor-not-allowed"
                 />
               </div>
 
               <div>
-                <label className="font-semibold block mb-1">Email</label>
+                <label className="font-semibold block mb-1">Họ và tên</label>
                 <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] border border-[#f3dcdb] focus:outline-none focus:border-primary"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2a1d25] focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -212,35 +240,37 @@ export default function AdminUsersPage() {
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] border border-[#f3dcdb] focus:outline-none focus:border-primary"
+                  className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2a1d25] focus:outline-none focus:border-primary"
                 />
               </div>
 
               <div>
-                <label className="font-semibold block mb-1">Vai trò quyền hạn</label>
+                <label className="font-semibold block mb-1">Vai trò quyền hạn (Role)</label>
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value as "ADMIN" | "USER")}
-                  className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] border border-[#f3dcdb] focus:outline-none focus:border-primary font-bold text-primary"
+                  className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2a1d25] focus:outline-none focus:border-primary font-bold text-primary"
                 >
                   <option value="USER">USER (Khách hàng)</option>
-                  <option value="ADMIN">ADMIN (Quản trị)</option>
+                  <option value="ADMIN">ADMIN (Quản trị viên)</option>
                 </select>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#f3dcdb]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#f3dcdb] dark:border-[#2a1d25]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#f3dcdb] font-semibold"
+                  className="px-4 py-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] font-semibold cursor-pointer"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-primary text-white font-bold"
+                  disabled={submitting}
+                  className="px-5 py-2 rounded-xl bg-primary text-white font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  Lưu thay đổi
+                  {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Lưu thay đổi</span>
                 </button>
               </div>
             </form>
