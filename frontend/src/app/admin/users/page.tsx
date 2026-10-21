@@ -4,11 +4,15 @@
 import { useState, useEffect, FormEvent } from "react";
 import { ShieldCheck, UserCheck, Edit3, X, Loader2, Search } from "lucide-react";
 import { findAll, update, UserItem, deleteUser } from "@/features/users/actions/user-admin.actions";
+import { useToast } from "@/features/common/store/use-toast";
+import { useConfirmModal } from "@/features/common/store/use-confirm-modal";
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<UserItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const { showToast } = useToast();
+  const { confirm } = useConfirmModal();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<UserItem | null>(null);
@@ -70,18 +74,27 @@ export default function AdminUsersPage() {
   };
 
   const handleDelete = async (u: UserItem) => {
-    if (!confirm(`Bạn có chắc chắn muốn xóa tài khoản "${u.name || u.email}" không?`)) {
-      return;
-    }
+    // Gọi hộp thoại xác nhận chuyên nghiệp:
+    const isConfirmed = await confirm({
+      title: "Xóa tài khoản thành viên",
+      message: `Bạn có chắc chắn muốn xóa "${u.name || u.email}"? Thao tác này sẽ xóa vĩnh viễn tài khoản khỏi hệ thống.`,
+      confirmText: "Xóa vĩnh viễn",
+      cancelText: "Hủy bỏ",
+      variant: "danger",
+    });
 
+    if (!isConfirmed) return; // Nếu bấm Hủy bỏ thì dừng lại
+
+    // Nếu bấm Xác nhận -> Gọi Server Action xóa thật trong DB
     const res = await deleteUser(u.id);
     if (!res.success) {
-      alert(res.message || "Xóa thất bại.");
+      showToast(res.message || "Xóa thất bại.", "error");
       return;
     }
 
-    await loadUsers();
-  };
+    showToast("Đã xóa người dùng thành công!", "success");
+    await loadUsers(); // Cập nhật lại danh sách
+  }
 
   // Lọc tìm kiếm theo tên hoặc email
   const filteredUsers = users.filter(

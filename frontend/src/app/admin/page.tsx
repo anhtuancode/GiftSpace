@@ -1,15 +1,16 @@
-// frontend/src/app/admin/page.tsx
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Loader2 } from "lucide-react";
 import { OverviewStats } from "@/features/admin/components/overview-stats";
 import { RecentTransactions } from "@/features/admin/components/recent-transactions";
 import { TopTemplatesCard } from "@/features/admin/components/top-templates-card";
-import { fetchAssets } from "@/features/assets/api/get-assets";
 import { AssetFormModal } from "@/features/assets/components/asset-form-modal";
-
-type TimeRange = "today" | "7d" | "30d";
+import {
+  getDashboardAnalyticsAction,
+  TimeRange,
+  DashboardData,
+} from "@/features/admin/actions/analytics.actions";
 
 const TIME_RANGES: { label: string; value: TimeRange }[] = [
   { label: "Hôm nay", value: "today" },
@@ -19,26 +20,32 @@ const TIME_RANGES: { label: string; value: TimeRange }[] = [
 
 export default function AdminOverviewPage() {
   const [range, setRange] = useState<TimeRange>("7d");
-  const [totalTemplates, setTotalTemplates] = useState<number>(46);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  const loadStats = useCallback(async () => {
+  // Hàm load dữ liệu dashboard theo range
+  const loadDashboard = useCallback(async (selectedRange: TimeRange) => {
+    setLoading(true);
     try {
-      const data = await fetchAssets({ includeHidden: false, limit: 1 });
-      if (typeof data?.meta?.total === "number" && data.meta.total > 0) {
-        setTotalTemplates(data.meta.total);
+      const data = await getDashboardAnalyticsAction(selectedRange);
+      if (data) {
+        setDashboardData(data);
       }
     } catch (error) {
-      console.error("Không thể tải thống kê:", error);
+      console.error("Không thể tải dữ liệu dashboard:", error);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
+  // Chạy khi vừa vào trang hoặc khi người dùng click đổi range
   useEffect(() => {
-    loadStats();
-  }, [loadStats]);
+    loadDashboard(range);
+  }, [range, loadDashboard]);
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-7 animate-in fade-in duration-150">
       {/* 1. Header & Bộ lọc thời gian + Nút Tạo sản phẩm */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="space-y-1.5">
@@ -47,7 +54,7 @@ export default function AdminOverviewPage() {
             <span>BÁO CÁO TRỰC TIẾP</span>
           </div>
 
-          <h1 className="font-serif text-4xl font-bold text-[#1c1917] dark:text-white tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#1c1917] dark:text-white tracking-tight">
             Tổng quan
           </h1>
 
@@ -56,6 +63,7 @@ export default function AdminOverviewPage() {
           </p>
         </div>
 
+        {/* Nút lọc & nút Tạo sản phẩm */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center lg:flex-col lg:items-end gap-3">
           <div className="inline-flex items-center p-1 rounded-full bg-[#fdf2f4] dark:bg-[#1c1419] border border-[#f3dcdb] dark:border-[#2a1d25]">
             {TIME_RANGES.map((item) => {
@@ -88,24 +96,33 @@ export default function AdminOverviewPage() {
         </div>
       </div>
 
-      {/* 2. 4 Thẻ thống kê KPI */}
-      <OverviewStats totalTemplates={totalTemplates} />
+      {loading && !dashboardData ? (
+        <div className="py-24 flex flex-col items-center justify-center gap-2 text-[#78716c]">
+          <Loader2 className="w-6 h-6 animate-spin text-primary" />
+          <span className="text-xs">Đang đồng bộ số liệu thống kê thời gian thực...</span>
+        </div>
+      ) : (
+        <>
+          {/* 2. 4 Thẻ thống kê KPI truyền dữ liệu thật */}
+          <OverviewStats kpis={dashboardData?.kpis} />
 
-      {/* 3. Lưới 2 Cột: Giao dịch gần đây & Template bán chạy */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7">
-          <RecentTransactions />
-        </div>
-        <div className="lg:col-span-5">
-          <TopTemplatesCard />
-        </div>
-      </div>
+          {/* 3. Lưới 2 Cột: Giao dịch gần đây & Template bán chạy */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-7">
+              <RecentTransactions transactions={dashboardData?.recentTransactions} />
+            </div>
+            <div className="lg:col-span-5">
+              <TopTemplatesCard templates={dashboardData?.topSellingTemplates} />
+            </div>
+          </div>
+        </>
+      )}
 
       {/* 4. Modal Tạo sản phẩm mới */}
       <AssetFormModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
-        onSuccess={loadStats}
+        onSuccess={() => loadDashboard(range)}
         editingAsset={null}
       />
     </div>

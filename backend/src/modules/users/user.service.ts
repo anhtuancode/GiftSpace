@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import * as bcrypt from 'bcrypt';
-import { AuthProvider } from '@prisma/client';
+import { AuthProvider, OrderStatus } from '@prisma/client';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 export interface OAuthUserPayload {
@@ -230,5 +230,40 @@ export class UserService {
                 updatedAt: true,
             },
         });
+    }
+    
+    async getMe(userId: string) {
+        const user = await this.prisma.user.findUnique({
+            where: { id: userId },
+            select: {
+                id: true,
+                email: true,
+                name: true,
+                phone: true,
+                avatar: true,
+                role: true,
+                provider: true,
+                createdAt: true,
+            },
+        });
+        if (!user) throw new NotFoundException('Không tìm thấy tài khoản');
+        return user;
+    }
+
+    // 2. Thống kê 3 thẻ đếm Profile (/users/me/stats)
+    async getStats(userId: string) {
+        const [purchasedCount, viewedCount, savedCount] = await Promise.all([
+            this.prisma.order.count({
+                where: { userId, status: OrderStatus.COMPLETED },
+            }),
+            this.prisma.assetView.count({
+                where: { userId },
+            }),
+            this.prisma.savedAsset.count({
+                where: { userId },
+            }),
+        ]);
+
+        return { purchasedCount, viewedCount, savedCount };
     }
 }

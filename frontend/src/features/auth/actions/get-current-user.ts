@@ -13,7 +13,7 @@ export async function getCurrentUser(): Promise<User | null> {
   const baseUrl = process.env.BACKEND_API_URL || "http://localhost:8000/api/v1";
 
   try {
-    const res = await fetch(`${baseUrl}/auth/profile`, {
+    const res = await fetch(`${baseUrl}/users/me`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,

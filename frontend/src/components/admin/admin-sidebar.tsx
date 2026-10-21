@@ -1,6 +1,7 @@
 // frontend/src/components/admin/admin-sidebar.tsx
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -10,12 +11,14 @@ import {
   Users,
   Settings,
   LogOut,
-  ShieldCheck,
+  ShieldAlert,
+  PanelBottom,
 } from "lucide-react";
 import { User } from "@/features/auth/types";
 import { logoutAction } from "@/features/auth/actions/get-current-user";
+import { useAdminNav } from "@/features/admin/store/use-admin-nav";
 
-const MENU_ITEMS = [
+export const ADMIN_NAV_ITEMS = [
   { label: "Tổng quan", href: "/admin", icon: LayoutGrid, exact: true },
   { label: "Sản phẩm", href: "/admin/assets", icon: Package },
   { label: "Đơn hàng", href: "/admin/orders", icon: ShoppingBag },
@@ -25,18 +28,27 @@ const MENU_ITEMS = [
 
 export function AdminSidebar({ user }: { user: User | null }) {
   const pathname = usePathname();
+  const { mode, setMode } = useAdminNav();
+
+  useEffect(() => {
+    const saved = localStorage.getItem("admin_nav_mode") as "sidebar" | "dock";
+    if (saved) setMode(saved);
+  }, [setMode]);
 
   const handleLogout = async () => {
     await logoutAction();
     window.location.href = "/";
   };
 
+  // Nếu đang bật chế độ Dock thì ẩn Sidebar đi hoàn toàn
+  if (mode === "dock") return null;
+
   return (
-    <aside className="w-64 shrink-0 bg-[#fdf2f4] dark:bg-[#140e12] border-r border-[#f3dcdb] dark:border-[#2a1d25] flex flex-col justify-between min-h-screen sticky top-0 select-none">
-      {/* Phần trên: Logo + Menu */}
-      <div className="p-5 space-y-8">
+    <aside className="w-64 shrink-0 bg-[#fdf2f4] dark:bg-[#140e12] border-r border-[#f3dcdb] dark:border-[#2a1d25] flex flex-col justify-between min-h-screen sticky top-0 select-none z-30 transition-all duration-200">
+      {/* Top: Logo & Nav items */}
+      <div className="p-5 space-y-7">
         <Link href="/admin" className="flex items-center gap-2.5 px-1">
-          <span className="font-serif text-2xl font-bold tracking-tight text-[#1c1917] dark:text-white">
+          <span className="text-xl font-bold tracking-tight text-[#1c1917] dark:text-white">
             GiftSpace
           </span>
           <span className="px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-full bg-[#fce4e8] dark:bg-primary/20 text-primary">
@@ -49,8 +61,8 @@ export function AdminSidebar({ user }: { user: User | null }) {
             ĐIỀU HƯỚNG CHÍNH
           </p>
 
-          <nav className="space-y-1.5">
-            {MENU_ITEMS.map((item) => {
+          <nav className="space-y-1">
+            {ADMIN_NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = item.exact
                 ? pathname === item.href
@@ -60,9 +72,9 @@ export function AdminSidebar({ user }: { user: User | null }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-semibold transition-all ${
+                  className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-medium transition-all ${
                     isActive
-                      ? "bg-primary text-white shadow-md shadow-primary/25"
+                      ? "bg-primary text-white shadow-sm font-semibold"
                       : "text-[#575053] dark:text-neutral-300 hover:bg-[#fae5e8] dark:hover:bg-[#21171e] hover:text-[#1c1917]"
                   }`}
                 >
@@ -75,37 +87,46 @@ export function AdminSidebar({ user }: { user: User | null }) {
         </div>
       </div>
 
-      {/* Phần dưới: Thẻ thông tin Admin & Đăng xuất */}
-      <div className="p-4">
+      {/* Bottom: Profile card + Nút Chuyển sang Dock + Đăng xuất */}
+      <div className="p-4 space-y-2.5">
+        {/* User Card */}
         <div className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-white dark:bg-[#1c1419] border border-[#f3dcdb] dark:border-[#2a1d25] shadow-2xs">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#fce4e8] text-primary flex items-center justify-center shrink-0 font-bold text-xs overflow-hidden">
               {user?.avatar ? (
-                <img
-                  src={user.avatar}
-                  alt={user.name || "Admin"}
-                  className="w-full h-full object-cover"
-                />
+                <img src={user.avatar} alt={user.name || "Admin"} className="w-full h-full object-cover" />
               ) : (
-                <ShieldCheck className="w-4 h-4" />
+                <ShieldAlert className="w-4 h-4" />
               )}
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#1c1917] dark:text-white truncate">
-                {user?.name || "Eleanor Vance"}
+                {user?.name || "Studio Aurora"}
               </p>
-              <p className="text-[10px] text-[#8c7e83] truncate">Super Admin</p>
+              <p className="text-[10px] text-[#8c7e83] truncate">{user?.email || "Admin"}</p>
             </div>
           </div>
-
-          <button
-            onClick={handleLogout}
-            title="Đăng xuất"
-            className="p-1.5 rounded-lg text-[#8c7e83] hover:text-primary hover:bg-[#fff5f5] transition-colors cursor-pointer shrink-0"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
         </div>
+
+        {/* Nút bấm chuyển sang Dock (Giống hệt ảnh 1) */}
+        <button
+          type="button"
+          onClick={() => setMode("dock")}
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#575053] dark:text-neutral-300 bg-white/60 dark:bg-[#1c1419]/60 hover:bg-white dark:hover:bg-[#1c1419] border border-[#f3dcdb] dark:border-[#2a1d25] transition-colors cursor-pointer"
+        >
+          <PanelBottom className="w-4 h-4 text-primary" />
+          <span>Chuyển sang Dock</span>
+        </button>
+
+        {/* Nút Đăng xuất */}
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 border border-transparent hover:border-red-200 transition-colors cursor-pointer"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Đăng xuất</span>
+        </button>
       </div>
     </aside>
   );

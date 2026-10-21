@@ -188,8 +188,8 @@ export default function HomePage() {
                 key={tag.value}
                 onClick={() => setActiveCategory(tag.value)}
                 className={`px-4 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap cursor-pointer ${isActive
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-surface border border-border text-foreground/80 hover:bg-surface-hover"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-surface border border-border text-foreground/80 hover:bg-surface-hover"
                   }`}
               >
                 {tag.label}

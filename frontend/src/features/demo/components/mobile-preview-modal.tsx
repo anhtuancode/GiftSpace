@@ -30,8 +30,8 @@ export function MobilePreviewModal({
       <div className="fixed inset-0" onClick={onClose} />
 
       <div className="relative z-10 flex flex-col items-center">
-        {/* Thanh công cụ điều khiển trên đầu khung máy */}
-        <div className="w-[360px] sm:w-[380px] mb-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] flex items-center justify-between shadow-lg text-xs">
+        {/* Thanh công cụ trên đầu khung máy */}
+        <div className="w-[375px] mb-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] flex items-center justify-between shadow-lg text-xs">
           <div className="flex items-center gap-2 min-w-0">
             <Smartphone className="w-4 h-4 text-primary shrink-0" />
             <span className="font-bold truncate text-[#1c1917] dark:text-white max-w-[140px]">
@@ -49,7 +49,7 @@ export function MobilePreviewModal({
             <button
               onClick={() => setIframeKey((prev) => prev + 1)}
               className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800 text-[#78716c] cursor-pointer"
-              title="Tải lại iframe"
+              title="Tải lại"
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
@@ -58,7 +58,7 @@ export function MobilePreviewModal({
               target="_blank"
               rel="noreferrer"
               className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800 text-[#78716c] hover:text-primary cursor-pointer"
-              title="Mở trong tab mới"
+              title="Mở tab mới"
             >
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
@@ -72,14 +72,14 @@ export function MobilePreviewModal({
         </div>
 
         {/* Khung vỏ iPhone mô phỏng (Mockup Frame) */}
-        <div className="relative w-[360px] sm:w-[375px] h-[680px] bg-black rounded-[48px] p-3 shadow-2xl border-4 border-[#2b2729] ring-1 ring-white/10 flex flex-col justify-between overflow-hidden">
-          {/* Tai thỏ / Dynamic Island */}
+        <div className="relative w-[375px] h-[700px] bg-black rounded-[48px] p-3 shadow-2xl border-4 border-[#2b2729] ring-1 ring-white/10 flex flex-col justify-between overflow-hidden">
+          {/* Dynamic Island */}
           <div className="absolute top-4 left-1/2 -translate-x-1/2 w-24 h-5 bg-black rounded-full z-20 flex items-center justify-center">
             <div className="w-2.5 h-2.5 rounded-full bg-[#111] mr-2" />
             <div className="w-2 h-2 rounded-full bg-[#051a30]" />
           </div>
 
-          {/* Màn hình hiển thị Web Demo bên trong iPhone */}
+          {/* Màn hình hiển thị: Đặt width và height khớp tuyệt đối 100% với khung */}
           <div className="w-full h-full rounded-[38px] overflow-hidden bg-white relative">
             <iframe
               key={iframeKey}
@@ -90,8 +90,8 @@ export function MobilePreviewModal({
             />
           </div>
 
-          {/* Thanh gạt Home Bar dưới đáy iPhone */}
-          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-1 bg-white/40 rounded-full pointer-events-none" />
+          {/* Home Bar */}
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-1 bg-white/40 rounded-full pointer-events-none z-20" />
         </div>
       </div>
     </div>

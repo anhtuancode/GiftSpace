@@ -7,13 +7,16 @@ import { PrismaModule } from './core/prisma/prisma.module';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AssetsModule } from './modules/assets/assets.module';
+import { OrdersModule } from './modules/orders/orders.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { PaymentModule } from './modules/payment/payment.module';
 
 @Module({
   imports: [ConfigModule.forRoot({
     isGlobal: true,
     validate,
     envFilePath: '.env',
-  }), PrismaModule, UsersModule, AuthModule, AssetsModule,],
+  }), PrismaModule, UsersModule, AuthModule, AssetsModule, OrdersModule, AnalyticsModule, PaymentModule,],
   controllers: [AppController],
   providers: [AppService],
 })

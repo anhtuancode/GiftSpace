@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, UseGuards, Patch } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, UseGuards, Patch, Request} from '@nestjs/common';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -12,6 +12,28 @@ import { UpdateUserDto } from './dto/update-user.dto';
 @Controller('users')
 export class UsersController {
   constructor(private readonly userService: UserService) {}
+
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  getMe(@Request() req: any) {
+    const userId = req.user.id || req.user.sub;
+    return this.userService.getMe(userId);
+  }
+
+  @Get('me/stats')
+  @UseGuards(JwtAuthGuard)
+  getStats(@Request() req: any) {
+    const userId = req.user.id || req.user.sub;
+    return this.userService.getStats(userId);
+  }
+
+  @Patch('me')
+  @UseGuards(JwtAuthGuard)
+  updateMe(@Request() req: any, @Body() dto: UpdateUserDto) {
+    const userId = req.user.id || req.user.sub;
+    return this.userService.update(userId, dto);
+  }
 
   // POST /api/v1/users
   @Post()

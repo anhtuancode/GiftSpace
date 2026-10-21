@@ -1,5 +1,5 @@
 // frontend/src/features/assets/api/get-assets.ts
-"use server";
+// ⚠️ ĐẢM BẢO KHÔNG CÓ DÒNG "use server"; Ở ĐÂY
 
 export interface AssetItem {
   id: string;
@@ -11,6 +11,7 @@ export interface AssetItem {
   thumbnailUrl: string;
   originalPrice: number | string;
   price: number | string;
+  basePrice?: number | string;
   webDemoUrl: string | null;
   mobileDemoUrl: string | null;
   mobilePerfScore: number;
@@ -20,11 +21,14 @@ export interface AssetItem {
   isPublished: boolean;
   createdAt: string;
   updatedAt: string;
+  creator?: {
+    name?: string;
+  };
 }
 
 const RAW_BASE_URL =
-  process.env.BACKEND_API_URL ||
   process.env.NEXT_PUBLIC_BACKEND_API_URL ||
+  process.env.BACKEND_API_URL ||
   "http://localhost:8000/api/v1";
 
 const BASE_URL = RAW_BASE_URL.replace(/\/+$/, "");

@@ -5,46 +5,47 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/features/auth/actions/get-current-user";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { AdminTopbar } from "@/components/admin/admin-topbar";
-import { AdminStatusBar } from "@/components/admin/admin-status-bar";
+import { AdminStatusFooter } from "@/components/admin/admin-status-footer";
+import { AdminDock } from "@/components/admin/admin-dock"; // <-- IMPORT THÊM ADMIN DOCK
 
 export const metadata: Metadata = {
   title: "GiftSpace Admin — Bảng điều khiển quản trị",
-  description: "Hệ thống quản lý tài nguyên thiết kế, đơn hàng và khách hàng.",
+  description: "Hệ thống quản lý tài nguyên thiết kế, đơn hàng và khách hàng thời gian thực.",
 };
 
 async function AdminAuthGuard({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
 
-  // Nếu chưa đăng nhập hoặc không phải ADMIN -> Đẩy về trang chủ
   if (!user || user.role !== "ADMIN") {
     redirect("/");
   }
 
   return (
     <div className="min-h-screen w-full flex bg-[#fffafa] dark:bg-[#0f0b0e] text-[#1c1917] dark:text-white antialiased">
-      {/* Sidebar điều hướng trái */}
+      {/* 1. Sidebar bên trái (Tự ẩn khi bật chế độ dock) */}
       <AdminSidebar user={user} />
 
-      {/* Cột phải: Topbar + Nội dung + Status Footer */}
-      <div className="flex-1 flex flex-col min-w-0">
+      {/* 2. Cột nội dung chính */}
+      <div className="flex-1 flex flex-col min-w-0 pb-16">
         <AdminTopbar user={user} />
 
         <main className="flex-1 w-full max-w-7xl mx-auto px-6 sm:px-8 py-7 flex flex-col justify-between">
           <div className="w-full">{children}</div>
-          <AdminStatusBar />
+          <AdminStatusFooter />
         </main>
       </div>
+
+      {/* 3. Thanh Dock nổi ở đáy màn hình (Tự hiện khi bật chế độ dock) */}
+      <AdminDock />
     </div>
   );
 }
 
-
-export default async function AdminLayout({
+export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  
   return (
     <Suspense
       fallback={

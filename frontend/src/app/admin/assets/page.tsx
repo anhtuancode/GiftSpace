@@ -19,6 +19,8 @@ import {
 import { AssetFormModal } from "@/features/assets/components/asset-form-modal";
 import { MobilePreviewModal } from "@/features/demo/components/mobile-preview-modal";
 import { useToast } from "@/features/common/store/use-toast";
+import { useConfirmModal } from "@/features/common/store/use-confirm-modal"; 
+
 
 const CATEGORIES = [
   { label: "Tất cả", value: "ALL" },
@@ -35,6 +37,7 @@ export default function AdminAssetsPage() {
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("ALL");
   const [search, setSearch] = useState("");
+  const { confirm } = useConfirmModal();
 
   // State Modal Thêm/Sửa
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -76,6 +79,19 @@ export default function AdminAssetsPage() {
 
   const handleTogglePublish = async (item: AssetItem) => {
     const nextState = !item.isPublished;
+
+    // Nếu đang bán mà muốn ẩn, hiển thị xác nhận dạng warning
+    if (item.isPublished) {
+      const isConfirmed = await confirm({
+        title: "Tạm ẩn sản phẩm",
+        message: `Sản phẩm "${item.title}" sẽ không còn hiển thị cho khách hàng trên trang chủ nữa. Bạn có muốn tiếp tục?`,
+        confirmText: "Ẩn sản phẩm",
+        cancelText: "Hủy",
+        variant: "warning",
+      });
+      if (!isConfirmed) return;
+    }
+
     const res = await updateAssetAction(item.id, { isPublished: nextState });
     if (!res.success) {
       showToast(res.message || "Không thể cập nhật trạng thái hiển thị.", "error");
@@ -86,7 +102,15 @@ export default function AdminAssetsPage() {
   };
 
   const handleDelete = async (item: AssetItem) => {
-    if (!confirm(`Bạn có chắc chắn muốn xóa sản phẩm "${item.title}"?`)) return;
+    const isConfirmed = await confirm({
+      title: "Xóa sản phẩm mẫu",
+      message: `Bạn có chắc chắn muốn xóa "${item.title}"? Dữ liệu sản phẩm sẽ bị xóa vĩnh viễn khỏi kho tài nguyên.`,
+      confirmText: "Xóa vĩnh viễn",
+      cancelText: "Giữ lại",
+      variant: "danger",
+    });
+
+    if (!isConfirmed) return;
 
     const res = await deleteAssetAction(item.id);
     if (!res.success) {
@@ -135,11 +159,10 @@ export default function AdminAssetsPage() {
                 key={cat.value}
                 type="button"
                 onClick={() => setCategory(cat.value)}
-                className={`px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer ${
-                  active
+                className={`px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer ${active
                     ? "bg-primary text-white shadow-2xs font-bold"
                     : "text-[#78716c] font-medium hover:bg-[#fdf2f4] hover:text-[#1c1917] dark:hover:text-white"
-                }`}
+                  }`}
               >
                 {cat.label}
               </button>
@@ -246,11 +269,10 @@ export default function AdminAssetsPage() {
                       <button
                         type="button"
                         onClick={() => handleTogglePublish(item)}
-                        className={`px-3 py-1 rounded-full text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity ${
-                          item.isPublished
+                        className={`px-3 py-1 rounded-full text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity ${item.isPublished
                             ? "bg-emerald-500/10 text-emerald-600"
                             : "bg-gray-200 text-gray-600 dark:bg-neutral-800 dark:text-neutral-400"
-                        }`}
+                          }`}
                       >
                         {item.isPublished ? "Đang bán" : "Đang ẩn"}
                       </button>

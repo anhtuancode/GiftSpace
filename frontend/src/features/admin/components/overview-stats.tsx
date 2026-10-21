@@ -1,109 +1,107 @@
-// frontend/src/features/admin/components/overview-stats.tsx
-import {
-  Wallet,
-  ShoppingBag,
-  Shapes,
-  UserPlus,
-  TrendingUp,
-  CheckCircle2,
-  Layers,
-  Globe,
-} from "lucide-react";
+import { DollarSign, ShoppingBag, Boxes, Users, TrendingUp, TrendingDown } from "lucide-react";
+import { DashboardData } from "@/features/admin/actions/analytics.actions";
 
-export function OverviewStats({ totalTemplates = 46 }: { totalTemplates?: number }) {
+interface OverviewStatsProps {
+  kpis?: DashboardData["kpis"];
+  totalTemplates?: number;
+}
+
+export function OverviewStats({ kpis, totalTemplates }: OverviewStatsProps) {
+  const revenue = kpis?.revenue?.current ?? 0;
+  const revGrowth = kpis?.revenue?.growthRate ?? 0;
+
+  const orders = kpis?.newOrders?.current ?? 0;
+  const completionRate = kpis?.newOrders?.completionRate ?? 100;
+  const orderGrowth = kpis?.newOrders?.growthRate ?? 0;
+
+  const totalAssets = kpis?.activeAssets?.total ?? (totalTemplates ?? 0);
+  const activeCategories = kpis?.activeAssets?.activeCategories ?? 0;
+
+  const customers = kpis?.newCustomers?.current ?? 0;
+  const customerGrowth = kpis?.newCustomers?.growthRate ?? 0;
+
+  const cards = [
+    {
+      title: "Tổng doanh thu",
+      value: `$${revenue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      growth: revGrowth,
+      subtext: "so với kỳ trước",
+      icon: DollarSign,
+      iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400",
+    },
+    {
+      title: "Đơn hàng mới",
+      value: orders.toLocaleString(),
+      growth: orderGrowth,
+      subtext: `${completionRate}% hoàn tất`,
+      icon: ShoppingBag,
+      iconBg: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400",
+    },
+    {
+      title: "Sản phẩm hoạt động",
+      value: totalAssets.toLocaleString(),
+      subtext: `${activeCategories} danh mục đang bán`,
+      icon: Boxes,
+      iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400",
+    },
+    {
+      title: "Khách hàng mới",
+      value: customers.toLocaleString(),
+      growth: customerGrowth,
+      subtext: "so với kỳ trước",
+      icon: Users,
+      iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400",
+    },
+  ];
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      {/* 1. Doanh thu tuần */}
-      <div className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl p-5 shadow-2xs flex flex-col justify-between space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold tracking-wider uppercase text-[#78716c]">
-            DOANH THU TUẦN
-          </span>
-          <div className="w-9 h-9 rounded-full bg-[#fdf2f4] dark:bg-primary/15 text-primary flex items-center justify-center">
-            <Wallet className="w-4 h-4" />
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {cards.map((item, idx) => {
+        const Icon = item.icon;
+        const isPositive = (item.growth ?? 0) >= 0;
+
+        return (
+          <div
+            key={idx}
+            className="p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-[#f3dcdb]/60 dark:border-[#27272a] shadow-xs flex flex-col justify-between gap-4 transition-all hover:shadow-md"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#78716c] dark:text-[#a1a1aa]">
+                {item.title}
+              </span>
+              <div className={`p-2.5 rounded-xl ${item.iconBg}`}>
+                <Icon className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-2xl font-bold tracking-tight text-[#1c1917] dark:text-white">
+                {item.value}
+              </h3>
+
+              <div className="mt-2 flex items-center gap-2 text-xs">
+                {item.growth !== undefined && (
+                  <span
+                    className={`inline-flex items-center gap-0.5 font-bold px-1.5 py-0.5 rounded-md ${
+                      isPositive
+                        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
+                        : "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400"
+                    }`}
+                  >
+                    {isPositive ? (
+                      <TrendingUp className="w-3 h-3" />
+                    ) : (
+                      <TrendingDown className="w-3 h-3" />
+                    )}
+                    {isPositive ? `+${item.growth}%` : `${item.growth}%`}
+                  </span>
+                )}
+                <span className="text-[#a8a29e] dark:text-[#71717a]">{item.subtext}</span>
+              </div>
+            </div>
           </div>
-        </div>
-
-        <div className="font-serif text-3xl font-bold text-[#1c1917] dark:text-white tracking-tight">
-          $38,450<span className="text-lg font-normal">.00</span>
-        </div>
-
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#fdf2f4] dark:bg-[#21161c] text-[11px]">
-          <span className="text-emerald-600 font-bold flex items-center gap-1">
-            <TrendingUp className="w-3 h-3" /> +14.2%
-          </span>
-          <span className="text-[#78716c] leading-tight">so với tuần trước</span>
-        </div>
-      </div>
-
-      {/* 2. Đơn hàng mới */}
-      <div className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl p-5 shadow-2xs flex flex-col justify-between space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold tracking-wider uppercase text-[#78716c]">
-            ĐƠN HÀNG MỚI
-          </span>
-          <div className="w-9 h-9 rounded-full bg-[#fdf2f4] dark:bg-primary/15 text-primary flex items-center justify-center">
-            <ShoppingBag className="w-4 h-4" />
-          </div>
-        </div>
-
-        <div className="font-serif text-3xl font-bold text-[#1c1917] dark:text-white tracking-tight">
-          284 <span className="text-xl font-normal">đơn</span>
-        </div>
-
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#fdf2f4] dark:bg-[#21161c] text-[11px]">
-          <span className="text-emerald-600 font-bold flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3" /> +8.5%
-          </span>
-          <span className="text-[#78716c] leading-tight">tỷ lệ hoàn tất 99%</span>
-        </div>
-      </div>
-
-      {/* 3. Sản phẩm đang bán */}
-      <div className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl p-5 shadow-2xs flex flex-col justify-between space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold tracking-wider uppercase text-[#78716c]">
-            SẢN PHẨM ĐANG BÁN
-          </span>
-          <div className="w-9 h-9 rounded-full bg-[#fdf2f4] dark:bg-primary/15 text-primary flex items-center justify-center">
-            <Shapes className="w-4 h-4" />
-          </div>
-        </div>
-
-        <div className="font-serif text-3xl font-bold text-[#1c1917] dark:text-white tracking-tight">
-          {totalTemplates} <span className="text-xl font-normal">templates</span>
-        </div>
-
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#fdf2f4] dark:bg-[#21161c] text-[11px]">
-          <Layers className="w-3.5 h-3.5 text-primary shrink-0" />
-          <span className="text-[#575053] dark:text-neutral-300 font-medium leading-tight">
-            4 bộ sưu tập hoạt động
-          </span>
-        </div>
-      </div>
-
-      {/* 4. Khách hàng mới */}
-      <div className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl p-5 shadow-2xs flex flex-col justify-between space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold tracking-wider uppercase text-[#78716c]">
-            KHÁCH HÀNG MỚI
-          </span>
-          <div className="w-9 h-9 rounded-full bg-[#fdf2f4] dark:bg-primary/15 text-primary flex items-center justify-center">
-            <UserPlus className="w-4 h-4" />
-          </div>
-        </div>
-
-        <div className="font-serif text-3xl font-bold text-[#1c1917] dark:text-white tracking-tight">
-          1,820
-        </div>
-
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#fdf2f4] dark:bg-[#21161c] text-[11px]">
-          <span className="text-emerald-600 font-bold flex items-center gap-1">
-            <Globe className="w-3 h-3" /> +19.0%
-          </span>
-          <span className="text-[#78716c] leading-tight">người mua toàn cầu</span>
-        </div>
-      </div>
+        );
+      })}
     </div>
   );
 }

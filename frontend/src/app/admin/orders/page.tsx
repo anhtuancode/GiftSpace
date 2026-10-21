@@ -1,76 +1,158 @@
 // frontend/src/app/admin/orders/page.tsx
 "use client";
 
-import { useState } from "react";
-import { ShoppingBag, Phone, Mail, CheckCircle2, Clock, AlertCircle, Edit3, Trash2, Plus, X } from "lucide-react";
+import { useState, useEffect, FormEvent } from "react";
+import {
+  Phone,
+  Mail,
+  Trash2,
+  Edit3,
+  Loader2,
+  ShoppingBag,
+  ExternalLink,
+  X,
+  Search,
+} from "lucide-react";
+import {
+  fetchOrdersAction,
+  updateOrderAction,
+  deleteOrderAction,
+  OrderItem,
+} from "@/features/orders/actions/order-admin.actions";
+import { useToast } from "@/features/common/store/use-toast";
+import { useConfirmModal } from "@/features/common/store/use-confirm-modal";
 
-interface OrderItem {
-  id: string;
-  code: string;
-  customerName: string;
-  phone: string;
-  email: string;
-  productName: string;
-  amount: string;
-  status: "PENDING" | "PAID_CONTACTING" | "IN_PROGRESS" | "COMPLETED";
-  statusLabel: string;
-  note: string;
-  createdAt: string;
-}
+const STATUS_LABELS: Record<string, { label: string; className: string }> = {
+  NEW_REQUEST: {
+    label: "1. Mới yêu cầu",
+    className: "bg-blue-500/10 text-blue-600 border-blue-500/30",
+  },
+  CONTACTED: {
+    label: "2. Đã liên hệ Zalo",
+    className: "bg-amber-500/10 text-amber-600 border-amber-500/30",
+  },
+  IN_PROGRESS: {
+    label: "3. Đang thiết lập (Setup)",
+    className: "bg-primary/10 text-primary border-primary/30",
+  },
+  COMPLETED: {
+    label: "4. Đã hoàn thành",
+    className: "bg-emerald-500/10 text-emerald-600 border-emerald-500/30",
+  },
+  CANCELLED: {
+    label: "Đã hủy",
+    className: "bg-gray-200 text-gray-600 border-gray-300 dark:bg-neutral-800 dark:text-neutral-400",
+  },
+};
 
 export default function AdminOrdersPage() {
-  const [orders, setOrders] = useState<OrderItem[]>([
-    {
-      id: "1",
-      code: "GH-8841",
-      customerName: "Vũ Minh Nhật",
-      phone: "0789496755",
-      email: "minhnhat@example.com",
-      productName: "Minimalist Wedding Invite • Monolith",
-      amount: "$140.00",
-      status: "PAID_CONTACTING",
-      statusLabel: "Đã thanh toán - Chờ liên hệ Zalo",
-      note: "Muốn đổi tông màu hồng và gắn logo riêng.",
-      createdAt: "10 phút trước",
-    },
-    {
-      id: "2",
-      code: "GH-8842",
-      customerName: "Trần Đức Anh",
-      phone: "0912345678",
-      email: "ducanh@example.com",
-      productName: "Nexus SaaS Dashboard",
-      amount: "$59.00",
-      status: "PENDING",
-      statusLabel: "Chờ thanh toán (Pending)",
-      note: "Khách đang quét mã QR VietQR.",
-      createdAt: "25 phút trước",
-    },
-  ]);
+  const { showToast } = useToast();
+  const { confirm } = useConfirmModal();
 
-  const [selectedOrder, setSelectedOrder] = useState<OrderItem | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [orders, setOrders] = useState<OrderItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
-  // Đổi trạng thái đơn hàng
-  const handleStatusChange = (id: string, newStatus: OrderItem["status"]) => {
-    const labels: Record<OrderItem["status"], string> = {
-      PENDING: "Chờ thanh toán (Pending)",
-      PAID_CONTACTING: "Đã thanh toán - Chờ liên hệ Zalo",
-      IN_PROGRESS: "Đang bàn giao setup",
-      COMPLETED: "Đã hoàn thành",
-    };
+  // Modal sửa đơn hàng
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingOrder, setEditingOrder] = useState<OrderItem | null>(null);
 
-    setOrders((prev) =>
-      prev.map((ord) =>
-        ord.id === id ? { ...ord, status: newStatus, statusLabel: labels[newStatus] } : ord
-      )
-    );
+  // Form states sửa đơn
+  const [status, setStatus] = useState<OrderItem["status"]>("NEW_REQUEST");
+  const [totalAmount, setTotalAmount] = useState<string>("0");
+  const [adminNote, setAdminNote] = useState("");
+  const [resultUrl, setResultUrl] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadOrders = async () => {
+    setLoading(true);
+    try {
+      const data = await fetchOrdersAction();
+      setOrders(data);
+    } catch (error) {
+      console.error("Lỗi tải đơn hàng:", error);
+      showToast("Không thể tải danh sách đơn hàng.", "error");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleDelete = (id: string) => {
-    if (!confirm("Bạn có chắc muốn xóa đơn hàng này?")) return;
-    setOrders((prev) => prev.filter((o) => o.id !== id));
+  useEffect(() => {
+    loadOrders();
+  }, []);
+
+  const handleOpenEdit = (order: OrderItem) => {
+    setEditingOrder(order);
+    setStatus(order.status);
+    setTotalAmount(String(order.totalAmount || "0"));
+    setAdminNote(order.adminNote || "");
+    setResultUrl(order.resultUrl || "");
+    setIsEditModalOpen(true);
   };
+
+  // 1. SỰ KIỆN LƯU KHI SỬA ĐƠN HÀNG
+  const handleSaveEdit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editingOrder) return;
+
+    setSubmitting(true);
+    const res = await updateOrderAction(editingOrder.id, {
+      status,
+      totalAmount: Number(totalAmount),
+      adminNote: adminNote.trim() || undefined,
+      resultUrl: resultUrl.trim() || undefined,
+    });
+    setSubmitting(false);
+
+    if (!res.success) {
+      showToast(res.message || "Cập nhật đơn hàng thất bại.", "error");
+      return;
+    }
+
+    showToast("Đã cập nhật đơn hàng thành công!", "success");
+    setIsEditModalOpen(false);
+    await loadOrders();
+  };
+
+  // Đổi nhanh trạng thái trực tiếp trên dropdown
+  const handleQuickStatusChange = async (id: string, newStatus: string) => {
+    const res = await updateOrderAction(id, { status: newStatus });
+    if (!res.success) {
+      showToast(res.message || "Không thể cập nhật trạng thái.", "error");
+      return;
+    }
+    showToast("Đã cập nhật trạng thái đơn hàng!", "success");
+    await loadOrders();
+  };
+
+  // 2. SỰ KIỆN XÓA ĐƠN HÀNG (Dùng ConfirmModal)
+  const handleDelete = async (order: OrderItem) => {
+    const isConfirmed = await confirm({
+      title: "Xóa phiếu đơn hàng",
+      message: `Bạn có chắc chắn muốn xóa đơn hàng mã "${order.orderCode}" của khách "${order.customerName}"? Hành động này sẽ xóa vĩnh viễn phiếu yêu cầu.`,
+      confirmText: "Xóa đơn hàng",
+      cancelText: "Hủy bỏ",
+      variant: "danger",
+    });
+
+    if (!isConfirmed) return;
+
+    const res = await deleteOrderAction(order.id);
+    if (!res.success) {
+      showToast(res.message || "Xóa đơn hàng thất bại.", "error");
+      return;
+    }
+
+    showToast("Đã xóa đơn hàng thành công!", "success");
+    await loadOrders();
+  };
+
+  const filteredOrders = orders.filter(
+    (o) =>
+      o.orderCode.toLowerCase().includes(search.toLowerCase()) ||
+      o.customerName.toLowerCase().includes(search.toLowerCase()) ||
+      o.customerPhone.includes(search)
+  );
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
@@ -79,93 +161,270 @@ export default function AdminOrdersPage() {
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase text-primary">
             <span className="w-2 h-2 rounded-full bg-primary" />
-            <span>QUẢN LÝ GIAO DỊCH & ĐƠN HÀNG</span>
+            <span>XỬ LÝ DỊCH VỤ TRỌN GÓI</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-[#1c1917] dark:text-white tracking-tight">
             Đơn hàng & Trạng thái
           </h1>
           <p className="text-xs text-[#78716c]">
-            Theo dõi đơn hàng đã thanh toán, đơn đang pending và tiến độ bàn giao cho khách
+            Quản lý yêu cầu đặt mua template, liên hệ Zalo trực tiếp, bàn giao link sản phẩm và cập nhật doanh thu
           </p>
         </div>
+      </div>
+
+      {/* Search Bar */}
+      <div className="bg-white dark:bg-[#181216] p-3 rounded-3xl border border-[#f3dcdb] dark:border-[#2a1d25] shadow-2xs flex items-center justify-between">
+        <div className="relative w-full max-w-md">
+          <Search className="w-3.5 h-3.5 text-[#9a8c90] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Tìm theo mã đơn, tên khách hoặc số điện thoại..."
+            className="w-full pl-9 pr-4 py-1.5 text-xs rounded-full bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+          />
+        </div>
+        <span className="text-xs text-[#78716c] px-3">
+          Tổng số: <strong>{filteredOrders.length}</strong> đơn hàng
+        </span>
       </div>
 
       {/* Danh sách đơn hàng */}
       <div className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl p-6 shadow-2xs space-y-4">
         <div className="flex items-center justify-between border-b border-[#f3dcdb] dark:border-[#2a1d25] pb-4">
-          <h2 className="text-sm font-bold">Tổng số đơn hàng ({orders.length})</h2>
-          <span className="text-xs text-[#78716c]">Cập nhật thời gian thực</span>
+          <h2 className="text-sm font-bold flex items-center gap-2">
+            <ShoppingBag className="w-4 h-4 text-primary" />
+            <span>Danh sách yêu cầu đặt hàng</span>
+          </h2>
+          <span className="text-xs text-[#78716c]">Đồng bộ thời gian thực từ MySQL</span>
         </div>
 
-        <div className="space-y-4">
-          {orders.map((order) => {
-            const isPending = order.status === "PENDING";
-            const isCompleted = order.status === "COMPLETED";
+        {loading ? (
+          <div className="py-20 flex flex-col items-center justify-center gap-2 text-[#78716c]">
+            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            <span className="text-xs">Đang đồng bộ dữ liệu đơn hàng...</span>
+          </div>
+        ) : filteredOrders.length === 0 ? (
+          <div className="py-16 text-center text-xs text-[#78716c]">
+            Không tìm thấy đơn hàng nào phù hợp.
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {filteredOrders.map((order) => {
+              const statusCfg = STATUS_LABELS[order.status] || STATUS_LABELS.NEW_REQUEST;
 
-            return (
-              <div
-                key={order.id}
-                className="p-4 rounded-2xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2a1d25] flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    {/* Badge trạng thái thay đổi màu động */}
-                    <select
-                      value={order.status}
-                      onChange={(e) => handleStatusChange(order.id, e.target.value as OrderItem["status"])}
-                      className={`px-3 py-1 rounded-full font-bold text-[10px] focus:outline-none cursor-pointer ${
-                        isPending
-                          ? "bg-amber-500/10 text-amber-600 border border-amber-500/30"
-                          : isCompleted
-                          ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/30"
-                          : "bg-primary/10 text-primary border border-primary/30"
-                      }`}
-                    >
-                      <option value="PENDING">Chờ thanh toán (Pending)</option>
-                      <option value="PAID_CONTACTING">Đã thanh toán - Chờ liên hệ</option>
-                      <option value="IN_PROGRESS">Đang tiến hành setup</option>
-                      <option value="COMPLETED">Đã hoàn thành</option>
-                    </select>
+              return (
+                <div
+                  key={order.id}
+                  className="p-4 rounded-2xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2a1d25] flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      {/* Dropdown đổi nhanh trạng thái */}
+                      <select
+                        value={order.status}
+                        onChange={(e) => handleQuickStatusChange(order.id, e.target.value)}
+                        className={`px-3 py-1 rounded-full font-bold text-[10px] border focus:outline-none cursor-pointer ${statusCfg.className}`}
+                      >
+                        <option value="NEW_REQUEST">1. Mới yêu cầu</option>
+                        <option value="CONTACTED">2. Đã liên hệ Zalo</option>
+                        <option value="IN_PROGRESS">3. Đang thiết lập (Setup)</option>
+                        <option value="COMPLETED">4. Đã hoàn thành</option>
+                        <option value="CANCELLED">Đã hủy</option>
+                      </select>
 
-                    <span className="font-mono font-bold text-primary">{order.code}</span>
-                    <span className="font-bold text-sm text-[#1c1917] dark:text-white">{order.customerName}</span>
-                    <span className="text-[#78716c]">({order.createdAt})</span>
+                      <span className="font-mono font-bold text-primary">{order.orderCode}</span>
+                      <span className="font-bold text-sm text-[#1c1917] dark:text-white">
+                        {order.customerName}
+                      </span>
+                      <span className="text-[#78716c]">
+                        ({new Date(order.createdAt).toLocaleDateString("vi-VN")})
+                      </span>
+                    </div>
+
+                    <p className="text-[#78716c]">
+                      Mẫu sản phẩm:{" "}
+                      <strong className="text-[#1c1917] dark:text-white">
+                        {order.asset?.title || "Template tùy chỉnh"}
+                      </strong>{" "}
+                      — <span className="font-bold text-primary">${Number(order.totalAmount).toFixed(2)}</span>
+                    </p>
+
+                    {/* Ghi chú của khách hàng */}
+                    {order.customerNote && (
+                      <p className="text-[#78716c] italic bg-white dark:bg-[#181216] p-2.5 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25]">
+                        💬 Yêu cầu khách: &quot;{order.customerNote}&quot;
+                      </p>
+                    )}
+
+                    {/* Ghi chú nội bộ của Admin (nếu có) */}
+                    {order.adminNote && (
+                      <p className="text-amber-800 dark:text-amber-300 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20">
+                        📌 Ghi chú Admin: {order.adminNote}
+                      </p>
+                    )}
+
+                    {/* Link bàn giao cho khách (nếu có) */}
+                    {order.resultUrl && (
+                      <div className="flex items-center gap-1.5 pt-0.5">
+                        <span className="text-emerald-600 font-semibold">🌐 Link bàn giao:</span>
+                        <a
+                          href={order.resultUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-primary hover:underline font-mono inline-flex items-center gap-1"
+                        >
+                          <span>{order.resultUrl}</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    )}
                   </div>
 
-                  <p className="text-[#78716c]">
-                    Mẫu đặt: <strong className="text-[#1c1917] dark:text-white">{order.productName}</strong> — <span className="font-bold text-primary">{order.amount}</span>
-                  </p>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={`https://zalo.me/${order.customerPhone}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-bold hover:opacity-95 flex items-center gap-1.5 shadow-sm"
+                    >
+                      <Phone className="w-3.5 h-3.5" />
+                      <span>Zalo ({order.customerPhone})</span>
+                    </a>
 
-                  {order.note && (
-                    <p className="text-[#78716c] italic bg-white dark:bg-[#181216] p-2.5 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25]">
-                      💬 Yêu cầu: &quot;{order.note}&quot;
-                    </p>
-                  )}
+                    <a
+                      href={`mailto:${order.customerEmail}`}
+                      className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-[#fff5f5] text-[#575053] dark:text-neutral-300"
+                      title="Gửi Email"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                    </a>
+
+                    {/* NÚT SỬA ĐƠN HÀNG */}
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEdit(order)}
+                      className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-[#fff5f5] text-[#575053] dark:text-neutral-300 cursor-pointer inline-flex items-center gap-1"
+                      title="Chỉnh sửa đơn hàng"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Sửa</span>
+                    </button>
+
+                    {/* NÚT XÓA ĐƠN HÀNG */}
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(order)}
+                      className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-red-50 text-red-500 cursor-pointer inline-flex items-center gap-1"
+                      title="Xóa đơn hàng"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Xóa</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* MODAL CHỈNH SỬA ĐƠN HÀNG */}
+      {isEditModalOpen && editingOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="fixed inset-0" onClick={() => setIsEditModalOpen(false)} />
+
+          <div className="relative w-full max-w-lg bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl p-6 shadow-2xl z-10 space-y-4 text-xs text-[#1c1917] dark:text-white">
+            <div className="flex items-center justify-between border-b border-[#f3dcdb] dark:border-[#2a1d25] pb-3">
+              <div>
+                <h3 className="font-bold text-sm">
+                  Chỉnh sửa đơn hàng: <span className="font-mono text-primary">{editingOrder.orderCode}</span>
+                </h3>
+                <p className="text-[11px] text-[#78716c]">Khách hàng: {editingOrder.customerName}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsEditModalOpen(false)}
+                className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-neutral-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="space-y-3.5">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-semibold block mb-1">Trạng thái xử lý</label>
+                  <select
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as OrderItem["status"])}
+                    className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary font-bold text-primary"
+                  >
+                    <option value="NEW_REQUEST">1. Mới yêu cầu</option>
+                    <option value="CONTACTED">2. Đã liên hệ Zalo</option>
+                    <option value="IN_PROGRESS">3. Đang thiết lập (Setup)</option>
+                    <option value="COMPLETED">4. Đã hoàn thành</option>
+                    <option value="CANCELLED">Đã hủy</option>
+                  </select>
                 </div>
 
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <a
-                    href={`https://zalo.me/${order.phone}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-4 py-2.5 rounded-xl bg-blue-600 text-white font-bold hover:opacity-95 flex items-center gap-1.5 shadow-sm"
-                  >
-                    <Phone className="w-3.5 h-3.5" />
-                    <span>Zalo ({order.phone})</span>
-                  </a>
-                  <button
-                    onClick={() => handleDelete(order.id)}
-                    className="p-2.5 rounded-xl border border-[#f3dcdb] hover:bg-red-50 text-red-500 transition-colors"
-                    title="Xóa đơn"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                <div>
+                  <label className="font-semibold block mb-1">Tổng tiền thanh toán ($)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    required
+                    value={totalAmount}
+                    onChange={(e) => setTotalAmount(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary font-bold text-primary"
+                  />
                 </div>
               </div>
-            );
-          })}
+
+              <div>
+                <label className="font-semibold block mb-1">Link bàn giao sản phẩm hoàn thiện (Result URL)</label>
+                <input
+                  type="url"
+                  value={resultUrl}
+                  onChange={(e) => setResultUrl(e.target.value)}
+                  placeholder="https://khachhang.giftspace.vn hoặc link Drive bàn giao..."
+                  className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                />
+              </div>
+
+              <div>
+                <label className="font-semibold block mb-1">Ghi chú quản trị (Admin Note)</label>
+                <textarea
+                  rows={3}
+                  value={adminNote}
+                  onChange={(e) => setAdminNote(e.target.value)}
+                  placeholder="Ví dụ: Đã cọc 50%, hạn bàn giao thứ 6 tuần này..."
+                  className="w-full p-2.5 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary resize-none"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#f3dcdb] dark:border-[#2a1d25]">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] font-semibold cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="px-5 py-2 rounded-xl bg-primary text-white font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Lưu thay đổi</span>
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import {
   Body,
   Query,
   UseGuards,
+  Request
 } from '@nestjs/common';
 import { AssetsService } from './assets.service';
 import { QueryAssetDto } from './dto/query-asset.dto';
@@ -20,7 +21,7 @@ import { Role } from '@prisma/client';
 
 @Controller('assets')
 export class AssetsController {
-  constructor(private readonly assetsService: AssetsService) {}
+  constructor(private readonly assetsService: AssetsService) { }
 
   @Get()
   findAll(@Query() query: QueryAssetDto) {
@@ -51,5 +52,44 @@ export class AssetsController {
   @Roles(Role.ADMIN)
   remove(@Param('id') id: string) {
     return this.assetsService.remove(id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('views/recent')
+  getRecentViews(@Request() req: any) {
+    const userId = req.user.id || req.user.sub;
+    return this.assetsService.getRecentViews(userId);
+  }
+
+  // 2. Xóa lịch sử xem: DELETE /assets/views/recent
+  @UseGuards(JwtAuthGuard)
+  @Delete('views/recent')
+  clearRecentViews(@Request() req: any) {
+    const userId = req.user.id || req.user.sub;
+    return this.assetsService.clearRecentViews(userId);
+  }
+
+  // 3. Bộ sưu tập đã lưu: GET /assets/saved
+  @UseGuards(JwtAuthGuard)
+  @Get('saved')
+  getSavedAssets(@Request() req: any) {
+    const userId = req.user.id || req.user.sub;
+    return this.assetsService.getSavedAssets(userId);
+  }
+
+  // 4. Ghi nhận lượt xem: POST /assets/:id/view
+  @UseGuards(JwtAuthGuard)
+  @Post(':id/view')
+  recordView(@Request() req: any, @Param('id') assetId: string) {
+    const userId = req.user.id || req.user.sub;
+    return this.assetsService.recordView(userId, assetId);
+  }
+
+  // 5. Toggle lưu sản phẩm: POST /assets/:id/save
+  @UseGuards(JwtAuthGuard)
+  @Post(':id/save')
+  toggleSave(@Request() req: any, @Param('id') assetId: string) {
+    const userId = req.user.id || req.user.sub;
+    return this.assetsService.toggleSaveAsset(userId, assetId);
   }
 }

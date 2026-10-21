@@ -7,6 +7,8 @@ import { Footer } from "@/components/layout/footer";
 import { ConditionalShell } from "@/components/layout/conditional-shell";
 import { AuthModal } from "@/features/auth/components/auth-modal";
 import { MobileDemoModal } from "@/features/demo/components/mobile-demo-modal";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { ToastContainer } from "@/components/ui/toast-container";
 
 export const metadata: Metadata = {
   title: "GiftSpace — Curated Digital Assets & Web Templates",
@@ -34,6 +36,8 @@ export default function RootLayout({
 
           <AuthModal />
           <MobileDemoModal />
+          <ConfirmModal />
+          <ToastContainer />
         </ThemeProvider>
       </body>
     </html>

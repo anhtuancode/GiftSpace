@@ -8,7 +8,7 @@ import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class AssetsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   // 1. Lấy danh sách sản phẩm (Dùng chung cho cả Public và Admin)
   async findAll(query: QueryAssetDto) {
@@ -21,11 +21,11 @@ export class AssetsService {
       ...(category && category !== 'ALL' ? { category } : {}),
       ...(search
         ? {
-            OR: [
-              { title: { contains: search } },
-              { description: { contains: search } },
-            ],
-          }
+          OR: [
+            { title: { contains: search } },
+            { description: { contains: search } },
+          ],
+        }
         : {}),
     };
 
@@ -113,5 +113,102 @@ export class AssetsService {
     await this.findOne(id);
     await this.prisma.asset.delete({ where: { id } });
     return { deleted: true };
+  }
+
+
+  // 1. Ghi nhận lượt xem sản phẩm (Upsert)
+  async recordView(userId: string, assetId: string) {
+    return this.prisma.$transaction([
+      this.prisma.assetView.upsert({
+        where: { userId_assetId: { userId, assetId } },
+        update: { viewedAt: new Date() },
+        create: { userId, assetId },
+      }),
+      this.prisma.asset.update({
+        where: { id: assetId },
+        data: { viewsCount: { increment: 1 } },
+      }),
+    ]);
+  }
+
+  // 2. Lấy danh sách sản phẩm xem gần đây trong 30 ngày
+  async getRecentViews(userId: string) {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const views = await this.prisma.assetView.findMany({
+      where: {
+        userId,
+        viewedAt: { gte: thirtyDaysAgo },
+      },
+      take: 20,
+      orderBy: { viewedAt: 'desc' },
+      include: {
+        asset: {
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            description: true,
+            price: true,
+            thumbnailUrl: true,
+            webDemoUrl: true,
+            category: true,
+          },
+        },
+      },
+    });
+
+    return views.map((v) => ({
+      assetId: v.assetId,
+      viewedAt: v.viewedAt,
+      ...v.asset,
+      price: Number(v.asset.price),
+    }));
+  }
+
+  // 3. Xóa lịch sử xem
+  async clearRecentViews(userId: string) {
+    await this.prisma.assetView.deleteMany({
+      where: { userId },
+    });
+    return { message: 'Đã xóa toàn bộ lịch sử xem' };
+  }
+
+  // 4. Toggle lưu sản phẩm vào Bộ sưu tập
+  async toggleSaveAsset(userId: string, assetId: string) {
+    const existing = await this.prisma.savedAsset.findUnique({
+      where: { userId_assetId: { userId, assetId } },
+    });
+
+    if (existing) {
+      await this.prisma.savedAsset.delete({
+        where: { userId_assetId: { userId, assetId } },
+      });
+      return { isSaved: false, message: 'Đã bỏ lưu sản phẩm' };
+    }
+
+    await this.prisma.savedAsset.create({
+      data: { userId, assetId },
+    });
+    return { isSaved: true, message: 'Đã lưu vào bộ sưu tập' };
+  }
+
+  // 5. Lấy danh sách Bộ sưu tập đã lưu
+  async getSavedAssets(userId: string) {
+    const saved = await this.prisma.savedAsset.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        asset: true,
+      },
+    });
+
+    return saved.map((s) => ({
+      savedAt: s.createdAt,
+      ...s.asset,
+      price: Number(s.asset.price),
+      originalPrice: Number(s.asset.originalPrice),
+    }));
   }
 }
