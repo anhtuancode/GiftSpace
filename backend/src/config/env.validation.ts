@@ -38,6 +38,22 @@ class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   JWT_REFRESH_EXPIRES_IN: string;
+
+  @IsNumber()
+  @IsOptional()
+  USD_TO_VND_RATE: number = 25000;
+
+  @IsString()
+  @IsOptional()
+  PAYOS_CLIENT_ID?: string;
+
+  @IsString()
+  @IsOptional()
+  PAYOS_API_KEY?: string;
+
+  @IsString()
+  @IsOptional()
+  PAYOS_CHECKSUM_KEY?: string;
 }
 
 export function validate(config: Record<string, unknown>) {

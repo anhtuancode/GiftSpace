@@ -119,3 +119,19 @@ export async function deleteAssetAction(id: string) {
     return { success: false, message: "Lỗi kết nối tới máy chủ backend." };
   }
 }
+
+export async function getAssetBySlugAction(slug: string) {
+  try {
+    const res = await fetch(`${BASE_URL}/assets/${slug}`, {
+      method: "GET",
+      cache: "no-store",
+    });
+
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json?.data || json;
+  } catch (error) {
+    console.error("Lỗi getAssetBySlugAction:", error);
+    return null;
+  }
+}

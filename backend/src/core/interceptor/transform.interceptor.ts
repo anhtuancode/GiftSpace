@@ -8,6 +8,31 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Request, Response } from 'express';
 
+function sanitizeBigInt(value: unknown): unknown {
+  if (typeof value === 'bigint') {
+    const num = Number(value);
+    return Number.isSafeInteger(num) ? num : value.toString();
+  }
+  if (value === null || value === undefined || typeof value !== 'object') {
+    return value;
+  }
+  if (value instanceof Date) {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeBigInt(item));
+  }
+  // Giữ nguyên các đối tượng có custom toJSON (như Prisma Decimal)
+  if (typeof (value as { toJSON?: unknown }).toJSON === 'function') {
+    return value;
+  }
+  const result: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    result[k] = sanitizeBigInt(v);
+  }
+  return result;
+}
+
 @Injectable()
 export class TransformInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
@@ -32,10 +57,10 @@ export class TransformInterceptor implements NestInterceptor {
       map((data) => ({
         status: 'success',
         statusCode,
-        method: req.method,  
-        path: fullPath,      
-        data,                
-        doc: docUrl,         
+        method: req.method,
+        path: fullPath,
+        data: sanitizeBigInt(data),
+        doc: docUrl,
         datetime,
       })),
     );

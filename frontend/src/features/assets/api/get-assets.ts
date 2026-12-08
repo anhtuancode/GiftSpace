@@ -19,6 +19,7 @@ export interface AssetItem {
   viewsCount: number;
   ordersCount: number;
   isPublished: boolean;
+  version?: string;
   createdAt: string;
   updatedAt: string;
   creator?: {
@@ -73,4 +74,20 @@ export async function fetchAssets(params?: {
       totalPages: Number(result?.meta?.totalPages ?? 1),
     },
   };
+}
+
+export async function fetchAssetBySlug(idOrSlug: string): Promise<AssetItem | null> {
+  try {
+    const res = await fetch(`${BASE_URL}/assets/${encodeURIComponent(idOrSlug)}`, {
+      method: "GET",
+      cache: "no-store",
+    });
+
+    if (!res.ok) return null;
+    const json = await res.json();
+    return (json?.data?.data || json?.data || json) as AssetItem;
+  } catch (error) {
+    console.error("Lỗi fetchAssetBySlug:", error);
+    return null;
+  }
 }

@@ -12,7 +12,7 @@ interface ConditionalShellProps {
 export function ConditionalShell({
   header,
   footer,
-  children,
+  children, 
 }: ConditionalShellProps) {
   const pathname = usePathname();
   const isAdminPage = pathname?.startsWith("/admin");

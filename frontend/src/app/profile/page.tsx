@@ -5,7 +5,10 @@ import {
   getMyPurchasedOrdersAction,
   getProfileOverviewAction,
   getRecentViewedAssetsAction,
+  getSavedAssetsAction,
 } from "@/features/profile/actions/profile.actions";
+import { EditProfileButton } from "@/features/profile/components/edit-profile-modal";
+import { SavedAssetsSection } from "@/features/profile/components/saved-assets-section";
 import {
   Sparkles,
   ShoppingBag,
@@ -30,6 +33,7 @@ interface ProfilePageProps {
   searchParams: Promise<{
     category?: string;
     keyword?: string;
+    tab?: string;
   }>;
 }
 
@@ -54,13 +58,15 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
     redirect("/");
   }
 
-  const { category = "ALL", keyword = "" } = await searchParams;
+  const { category = "ALL", keyword = "", tab = "orders" } = await searchParams;
+  const activeTab = tab === "saved" || tab === "recent" ? tab : "orders";
 
   // 2. Gọi song song các Server Actions từ Backend
-  const [overviewData, ordersResult, recentViews] = await Promise.all([
+  const [overviewData, ordersResult, recentViews, savedAssets] = await Promise.all([
     getProfileOverviewAction(),
     getMyPurchasedOrdersAction(category, keyword),
     getRecentViewedAssetsAction(),
+    getSavedAssetsAction(),
   ]);
 
   const stats = overviewData?.stats || {
@@ -136,14 +142,14 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button className="px-4 py-2 rounded-xl border border-border dark:border-[#2a1d25] bg-surface dark:bg-[#1d1419] hover:bg-surface-hover text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer">
-              <Edit3 className="w-3.5 h-3.5" />
-              <span>Chỉnh sửa hồ sơ</span>
-            </button>
-            <button className="px-3.5 py-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
-              <Settings className="w-3.5 h-3.5" />
-              <span>Cài đặt</span>
-            </button>
+            <EditProfileButton
+              user={{
+                name: user.name,
+                phone: user.phone,
+                avatar: user.avatar,
+                email: user.email,
+              }}
+            />
           </div>
         </div>
 
@@ -184,27 +190,50 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
       {/* 3. Section Tabs */}
       <div className="flex items-center justify-between overflow-x-auto pb-1 gap-3 no-scrollbar">
         <div className="flex items-center gap-2">
-          <button className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-semibold text-xs flex items-center gap-2 shadow-sm cursor-pointer">
+          <Link
+            href="/profile?tab=orders"
+            className={`px-4 py-2 rounded-xl font-semibold text-xs flex items-center gap-2 transition-colors whitespace-nowrap ${
+              activeTab === "orders"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] text-muted-foreground hover:text-foreground"
+            }`}
+          >
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>Lịch sử mua hàng</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">
+            <span className="px-1.5 rounded-full bg-black/10 text-[10px]">
               {stats.purchasedCount}
             </span>
-          </button>
-          <button className="px-4 py-2 rounded-xl bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer">
-            <Clock className="w-3.5 h-3.5" />
-            <span>Lịch sử xem gần đây</span>
-            <span className="text-[10px] text-muted-foreground">{recentViews.length}</span>
-          </button>
-          <button className="px-4 py-2 rounded-xl bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer">
+          </Link>
+
+          <Link
+            href="/profile?tab=saved"
+            className={`px-4 py-2 rounded-xl font-semibold text-xs flex items-center gap-2 transition-colors whitespace-nowrap ${
+              activeTab === "saved"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] text-muted-foreground hover:text-foreground"
+            }`}
+          >
             <Bookmark className="w-3.5 h-3.5" />
             <span>Bộ sưu tập đã lưu</span>
-            <span className="text-[10px] text-muted-foreground">{stats.savedCount}</span>
-          </button>
-          <button className="px-4 py-2 rounded-xl bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] text-muted-foreground hover:text-foreground text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer">
-            <Settings className="w-3.5 h-3.5" />
-            <span>Cài đặt & Thanh toán</span>
-          </button>
+            <span className="px-1.5 rounded-full bg-black/10 text-[10px]">
+              {savedAssets.length}
+            </span>
+          </Link>
+
+          <Link
+            href="/profile?tab=recent"
+            className={`px-4 py-2 rounded-xl font-semibold text-xs flex items-center gap-2 transition-colors whitespace-nowrap ${
+              activeTab === "recent"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span>Lịch sử xem gần đây</span>
+            <span className="px-1.5 rounded-full bg-black/10 text-[10px]">
+              {recentViews.length}
+            </span>
+          </Link>
         </div>
 
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground shrink-0 pl-2">
@@ -213,7 +242,8 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         </div>
       </div>
 
-      {/* 4. Filter Bar & Search */}
+      {/* 4. Filter Bar & Search (hiển thị khi ở tab Lịch sử mua hàng) */}
+      {activeTab === "orders" && (
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#181216] p-2.5 rounded-2xl border border-border dark:border-[#2a1d25]">
         {/* Render danh mục thực tế từ backend */}
         <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
@@ -253,11 +283,14 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
           </select>
         </form>
       </div>
+      )}
 
-      {/* 5. Main 2-Column Section (Lịch sử đơn hàng từ OrdersModule) */}
+      {/* 5. Main 2-Column Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
-          {purchasedOrders.length === 0 ? (
+          {activeTab === "saved" ? (
+            <SavedAssetsSection initialAssets={savedAssets} />
+          ) : purchasedOrders.length === 0 ? (
             <div className="p-12 text-center bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] rounded-3xl space-y-3">
               <PackageX className="w-10 h-10 text-muted-foreground mx-auto stroke-1" />
               <p className="text-sm font-bold text-foreground">Chưa có đơn hàng nào</p>
@@ -287,7 +320,9 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
                       </span>
                       <h3 className="font-bold text-sm text-foreground">{item.asset?.title}</h3>
                       <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
-                        <span>Đã thanh toán</span>
+                        <span>
+                          {item.status === "NEW_REQUEST" ? "Chờ thanh toán" : "Đã thanh toán"}
+                        </span>
                         <span>•</span>
                         <span>
                           {Array.isArray(item.asset?.techStack)
@@ -301,15 +336,35 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
 
                   <div className="text-right sm:self-start">
                     <p className="text-base font-bold text-foreground">${item.totalAmount.toFixed(2)}</p>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                      <CheckCircle2 className="w-3 h-3" /> ĐÃ HOÀN TẤT
+                    <span
+                      className={`inline-flex items-center gap-1 text-[10px] font-bold ${
+                        item.status === "COMPLETED"
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : item.status === "NEW_REQUEST"
+                            ? "text-amber-600 dark:text-amber-400"
+                            : "text-primary"
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3 h-3" /> {item.statusLabel || "ĐÃ HOÀN TẤT"}
                     </span>
                   </div>
                 </div>
 
-                {/* Action Buttons: Xem sản phẩm hoàn thiện hoặc xem Demo */}
+                {/* Action Buttons: Theo dõi tiến độ, thanh toán hoặc xem Demo */}
                 <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/60 dark:border-[#2a1d25] flex-wrap">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Link
+                      href={
+                        item.status === "NEW_REQUEST"
+                          ? `/checkout/payment/${item.orderCode}`
+                          : `/order-tracking/${item.orderCode}`
+                      }
+                      className="px-3.5 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold flex items-center gap-1.5 hover:opacity-90 transition-opacity"
+                    >
+                      <span>
+                        {item.status === "NEW_REQUEST" ? "Thanh toán ngay" : "Theo dõi tiến độ"}
+                      </span>
+                    </Link>
                     {item.asset?.webDemoUrl && (
                       <a
                         href={item.asset.webDemoUrl}
@@ -371,7 +426,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
             </div>
 
             <div className="p-3 rounded-2xl bg-primary/5 border border-primary/20 text-[11px] text-muted-foreground leading-relaxed">
-              Mỗi sản phẩm hoàn thiện tại GiftHub đều được hỗ trợ kỹ thuật và bảo hành vận hành 12 tháng.
+              Mỗi sản phẩm hoàn thiện tại GiftSpace đều được hỗ trợ kỹ thuật và bảo hành vận hành 12 tháng.
             </div>
           </div>
 

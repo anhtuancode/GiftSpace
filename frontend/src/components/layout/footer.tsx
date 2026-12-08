@@ -1,13 +1,16 @@
 // src/components/layout/footer.tsx
 import Link from "next/link";
 import { Code2, Compass, Globe, Palette } from "lucide-react";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 export function Footer() {
   return (
     <footer className="w-full border-t border-border/70 bg-transparent py-8 px-4 sm:px-8 mt-20 text-xs text-muted-foreground">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
-        <div>
-          <p>© 2025 GiftSpace. All rights reserved.</p>
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <BrandLogo href="/" size="sm" />
+          <span className="hidden sm:inline text-border">•</span>
+          <p>© 2026 GiftSpace. All rights reserved.</p>
         </div>
         
         <div className="flex flex-wrap items-center justify-center gap-6">

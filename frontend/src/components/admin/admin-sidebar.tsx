@@ -9,6 +9,7 @@ import {
   Package,
   ShoppingBag,
   Users,
+  Ticket,
   Settings,
   LogOut,
   ShieldAlert,
@@ -17,11 +18,13 @@ import {
 import { User } from "@/features/auth/types";
 import { logoutAction } from "@/features/auth/actions/get-current-user";
 import { useAdminNav } from "@/features/admin/store/use-admin-nav";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 export const ADMIN_NAV_ITEMS = [
   { label: "Tổng quan", href: "/admin", icon: LayoutGrid, exact: true },
   { label: "Sản phẩm", href: "/admin/assets", icon: Package },
   { label: "Đơn hàng", href: "/admin/orders", icon: ShoppingBag },
+  { label: "Mã giảm giá", href: "/admin/coupons", icon: Ticket },
   { label: "Khách hàng", href: "/admin/users", icon: Users },
   { label: "Cài đặt", href: "/admin/settings", icon: Settings },
 ];
@@ -47,14 +50,9 @@ export function AdminSidebar({ user }: { user: User | null }) {
     <aside className="w-64 shrink-0 bg-[#fdf2f4] dark:bg-[#140e12] border-r border-[#f3dcdb] dark:border-[#2a1d25] flex flex-col justify-between min-h-screen sticky top-0 select-none z-30 transition-all duration-200">
       {/* Top: Logo & Nav items */}
       <div className="p-5 space-y-7">
-        <Link href="/admin" className="flex items-center gap-2.5 px-1">
-          <span className="text-xl font-bold tracking-tight text-[#1c1917] dark:text-white">
-            GiftSpace
-          </span>
-          <span className="px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-full bg-[#fce4e8] dark:bg-primary/20 text-primary">
-            ADMIN
-          </span>
-        </Link>
+        <div className="px-1">
+          <BrandLogo href="/admin" size="sm" badge="ADMIN" />
+        </div>
 
         <div className="space-y-2">
           <p className="px-3 text-[10px] font-bold tracking-wider uppercase text-[#9a8c90]">

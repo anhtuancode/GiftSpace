@@ -12,7 +12,7 @@ import { generateOrderCode } from '../../common/utils/generate.util';
 
 @Injectable()
 export class OrderService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   // 1. CREATE: Tạo đơn hàng mới
   async create(userId: string, dto: CreateOrderDto) {
@@ -29,35 +29,41 @@ export class OrderService {
     let discountAmount = new Decimal(0);
     let appliedCouponId: string | null = null;
 
-    // Kiểm tra mã giảm giá (nếu có gửi lên)
-    if (dto.couponCode) {
+    // Kiểm tra mã giảm giá (nếu có gửi lên) — throw BadRequestException rõ ràng nếu không hợp lệ
+    if (dto.couponCode?.trim()) {
+      const normalizedCode = dto.couponCode.trim().toUpperCase();
       const coupon = await this.prisma.coupon.findUnique({
-        where: { code: dto.couponCode.toUpperCase() },
+        where: { code: normalizedCode },
       });
 
-      if (
-        coupon &&
-        coupon.isActive &&
-        (!coupon.expiresAt || coupon.expiresAt > new Date()) &&
-        (!coupon.maxUses || coupon.usedCount < coupon.maxUses)
-      ) {
-        appliedCouponId = coupon.id;
-        if (coupon.discountType === 'PERCENTAGE') {
-          discountAmount = originalAmount.mul(coupon.discountValue).div(100);
-        } else {
-          discountAmount = coupon.discountValue;
-        }
+      if (!coupon) {
+        throw new BadRequestException(`Mã giảm giá "${normalizedCode}" không tồn tại`);
+      }
 
-        // Không cho tiền giảm lớn hơn giá trị đơn
-        if (discountAmount.gt(originalAmount)) {
-          discountAmount = originalAmount;
-        }
+      if (!coupon.isActive) {
+        throw new BadRequestException(
+          `Mã giảm giá "${normalizedCode}" hiện đang tạm ngưng hoạt động`,
+        );
+      }
 
-        // Tăng lượt sử dụng mã
-        await this.prisma.coupon.update({
-          where: { id: coupon.id },
-          data: { usedCount: { increment: 1 } },
-        });
+      if (coupon.expiresAt && coupon.expiresAt <= new Date()) {
+        throw new BadRequestException(`Mã giảm giá "${normalizedCode}" đã hết hạn sử dụng`);
+      }
+
+      if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) {
+        throw new BadRequestException(`Mã giảm giá "${normalizedCode}" đã hết lượt sử dụng`);
+      }
+
+      appliedCouponId = coupon.id;
+      if (coupon.discountType === 'PERCENTAGE') {
+        discountAmount = originalAmount.mul(coupon.discountValue).div(100);
+      } else {
+        discountAmount = coupon.discountValue;
+      }
+
+      // Không cho tiền giảm lớn hơn giá trị đơn
+      if (discountAmount.gt(originalAmount)) {
+        discountAmount = originalAmount;
       }
     }
 
@@ -71,8 +77,9 @@ export class OrderService {
       isExisted = await this.prisma.order.findUnique({ where: { orderCode } });
     }
 
-    // Giao dịch tạo đơn và tăng số lượt mua của sản phẩm
-    const [order] = await this.prisma.$transaction([
+    // Chạy nguyên tử trong $transaction: tạo đơn + tăng coupon.usedCount (nếu có)
+    // Không tăng asset.ordersCount ở bước NEW_REQUEST (chỉ tăng khi đơn chuyển COMPLETED)
+    const txOps: any[] = [
       this.prisma.order.create({
         data: {
           orderCode,
@@ -100,11 +107,18 @@ export class OrderService {
           },
         },
       }),
-      this.prisma.asset.update({
-        where: { id: asset.id },
-        data: { ordersCount: { increment: 1 } },
-      }),
-    ]);
+    ];
+
+    if (appliedCouponId) {
+      txOps.push(
+        this.prisma.coupon.update({
+          where: { id: appliedCouponId },
+          data: { usedCount: { increment: 1 } },
+        }),
+      );
+    }
+
+    const [order] = await this.prisma.$transaction(txOps);
 
     return order;
   }
@@ -185,37 +199,75 @@ export class OrderService {
     return order;
   }
 
-  // 4. UPDATE: Cập nhật đơn hàng (Chỉ Admin)
+  // 4. UPDATE: Cập nhật đơn hàng (Chỉ Admin) — Đồng bộ asset.ordersCount theo trạng thái COMPLETED
   async update(id: string, dto: UpdateOrderDto) {
     const order = await this.prisma.order.findUnique({ where: { id } });
     if (!order) {
       throw new NotFoundException(`Không tìm thấy đơn hàng với ID: ${id}`);
     }
 
-    return this.prisma.order.update({
-      where: { id },
-      data: {
-        ...(dto.status && { status: dto.status }),
-        ...(dto.adminNote !== undefined && { adminNote: dto.adminNote }),
-        ...(dto.resultUrl !== undefined && { resultUrl: dto.resultUrl }),
-        ...(dto.totalAmount !== undefined && { totalAmount: new Decimal(dto.totalAmount) }),
-      },
-      include: {
-        asset: {
-          select: {
-            id: true,
-            title: true,
+    const nextStatus = dto.status ?? order.status;
+    const becomingCompleted =
+      order.status !== OrderStatus.COMPLETED && nextStatus === OrderStatus.COMPLETED;
+    const leavingCompleted =
+      order.status === OrderStatus.COMPLETED && nextStatus !== OrderStatus.COMPLETED;
+
+    const txOps: any[] = [
+      this.prisma.order.update({
+        where: { id },
+        data: {
+          ...(dto.status && { status: dto.status }),
+          ...(dto.adminNote !== undefined && { adminNote: dto.adminNote }),
+          ...(dto.resultUrl !== undefined && { resultUrl: dto.resultUrl }),
+          ...(dto.totalAmount !== undefined && { totalAmount: new Decimal(dto.totalAmount) }),
+        },
+        include: {
+          asset: {
+            select: {
+              id: true,
+              title: true,
+            },
           },
         },
-      },
-    });
+      }),
+    ];
+
+    if (becomingCompleted) {
+      txOps.push(
+        this.prisma.asset.update({
+          where: { id: order.assetId },
+          data: { ordersCount: { increment: 1 } },
+        }),
+      );
+    } else if (leavingCompleted) {
+      txOps.push(
+        this.prisma.asset.update({
+          where: { id: order.assetId },
+          data: { ordersCount: { decrement: 1 } },
+        }),
+      );
+    }
+
+    const [updatedOrder] = await this.prisma.$transaction(txOps);
+    return updatedOrder;
   }
 
-  // 5. DELETE: Xóa đơn hàng (Chỉ Admin)
+  // 5. DELETE: Xóa đơn hàng (Chỉ Admin) — Giảm ordersCount nếu đơn đã COMPLETED
   async remove(id: string) {
     const order = await this.prisma.order.findUnique({ where: { id } });
     if (!order) {
       throw new NotFoundException(`Không tìm thấy đơn hàng với ID: ${id}`);
+    }
+
+    if (order.status === OrderStatus.COMPLETED) {
+      const [deletedOrder] = await this.prisma.$transaction([
+        this.prisma.order.delete({ where: { id } }),
+        this.prisma.asset.update({
+          where: { id: order.assetId },
+          data: { ordersCount: { decrement: 1 } },
+        }),
+      ]);
+      return deletedOrder;
     }
 
     return this.prisma.order.delete({
@@ -224,12 +276,23 @@ export class OrderService {
   }
 
 
+  private getStatusLabel(status: OrderStatus): string {
+    const labels: Record<OrderStatus, string> = {
+      [OrderStatus.NEW_REQUEST]: 'CHỜ THANH TOÁN',
+      [OrderStatus.CONTACTED]: 'ĐÃ THANH TOÁN',
+      [OrderStatus.IN_PROGRESS]: 'ĐANG THIẾT LẬP',
+      [OrderStatus.COMPLETED]: 'ĐÃ HOÀN TẤT',
+      [OrderStatus.CANCELLED]: 'ĐÃ HỦY',
+    };
+    return labels[status] ?? status;
+  }
+
   async getMyOrders(userId: string, query: { category?: string; keyword?: string }) {
     const { category, keyword } = query;
 
     const where: any = {
       userId,
-      status: OrderStatus.COMPLETED, // Chỉ hiển thị đơn hàng đã mua hoàn tất
+      status: { not: OrderStatus.CANCELLED },
     };
 
     if (category && category !== 'ALL') {
@@ -265,7 +328,7 @@ export class OrderService {
 
       // Đếm số lượng theo danh mục phục vụ thanh Tab
       this.prisma.order.findMany({
-        where: { userId, status: OrderStatus.COMPLETED },
+        where: { userId, status: { not: OrderStatus.CANCELLED } },
         select: { asset: { select: { category: true } } },
       }),
     ]);
@@ -283,11 +346,25 @@ export class OrderService {
         orderCode: o.orderCode,
         totalAmount: Number(o.totalAmount),
         status: o.status,
-        statusLabel: 'ĐÃ HOÀN TẤT',
+        statusLabel: this.getStatusLabel(o.status),
         createdAt: o.createdAt,
         resultUrl: o.resultUrl, // Link website hoàn thiện bàn giao
         asset: o.asset ? { ...o.asset, price: Number(o.asset.price) } : null,
       })),
     };
+  }
+
+  async findByOrderCode(orderCode: string) {
+    return this.prisma.order.findUnique({
+      where: { orderCode },
+      include: {
+        asset: {
+          select: {
+            title: true,
+            thumbnailUrl: true,
+          },
+        },
+      },
+    });
   }
 }

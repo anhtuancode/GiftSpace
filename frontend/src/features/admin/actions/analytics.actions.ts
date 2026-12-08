@@ -91,9 +91,9 @@ export async function getDashboardAnalyticsAction(
           growthRate: Number(rawData.kpis?.revenue?.growthRate || 0),
         },
         newOrders: {
-          current: Number(rawData.kpis?.newOrders?.current || 0),
-          completionRate: Number(rawData.kpis?.newOrders?.completionRate || 100),
-          growthRate: Number(rawData.kpis?.newOrders?.growthRate || 0),
+          current: Number(rawData.kpis?.newOrders?.current ?? 0),
+          completionRate: Number(rawData.kpis?.newOrders?.completionRate ?? 0),
+          growthRate: Number(rawData.kpis?.newOrders?.growthRate ?? 0),
         },
         activeAssets: {
           total: Number(rawData.kpis?.activeAssets?.total || 0),

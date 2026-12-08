@@ -1,42 +1,52 @@
-// backend/src/modules/payment/payment.controller.ts
+// src/payment/payment.controller.ts
 import {
-  Controller,
-  Post,
-  Get,
   Body,
-  Param,
-  UseGuards,
-  Request,
+  Controller,
+  Get,
   HttpCode,
   HttpStatus,
+  Param,
+  Post,
+  UseGuards,
 } from '@nestjs/common';
 import { PaymentService } from './payment.service';
+import { GetVietQRDto } from './dto/create-payment.dto';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { Role } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/strategies/auth.guard';
+import { RolesGuard } from '../../common/guard/roles.guard';
 
-@Controller('payments')
+@Controller('payment')
 export class PaymentController {
   constructor(private readonly paymentService: PaymentService) {}
 
-  // 1. Tạo Link thanh toán VietQR (Cần login)
-  @UseGuards(JwtAuthGuard)
-  @Post(':orderId/create-vietqr')
-  createPaymentLink(@Param('orderId') orderId: string, @Request() req: any) {
-    const userId = req.user.id || req.user.sub;
-    return this.paymentService.createPaymentLink(orderId, userId);
+  // 1. Lấy mã VietQR cho đơn hàng đã tạo sẵn trong hệ thống
+  @Post('vietqr')
+  getVietQR(@Body() dto: GetVietQRDto) {
+    return this.paymentService.generateVietQRForOrder(dto.orderCode);
   }
 
-  // 2. Tra cứu trạng thái thanh toán để Frontend Polling
-  @UseGuards(JwtAuthGuard)
-  @Get(':orderId/status')
-  checkStatus(@Param('orderId') orderId: string, @Request() req: any) {
-    const userId = req.user.id || req.user.sub;
-    return this.paymentService.checkOrderStatus(orderId, userId);
+  // 2. Client polling trạng thái đơn hàng
+  @Get('status/:orderCode')
+  checkStatus(@Param('orderCode') orderCode: string) {
+    return this.paymentService.checkOrderStatus(orderCode);
   }
 
-  // 3. Webhook nhận tin từ payOS (PUBLIC - Không được dùng JwtAuthGuard)
-  @Post('payos-webhook')
+  // 3. Admin xác nhận thanh toán thành công
+  @Post('approve/:orderCode')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  async approvePayment(
+    @Param('orderCode') orderCode: string,
+    @Body('adminNote') adminNote?: string,
+  ) {
+    return this.paymentService.approvePayment(orderCode, adminNote);
+  }
+
+  // 4. Public PayOS Webhook tự động xác nhận chuyển khoản
+  @Post('webhook/payos')
   @HttpCode(HttpStatus.OK)
-  handlePayOSWebhook(@Body() webhookBody: any) {
-    return this.paymentService.handleWebhook(webhookBody);
+  async handlePayOSWebhook(@Body() payload: any) {
+    return this.paymentService.handlePayOSWebhook(payload);
   }
 }

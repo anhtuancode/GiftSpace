@@ -160,6 +160,12 @@ model Order {
   paymentMethod  PaymentMethod @default(VIETQR) @map("payment_method")
   status         OrderStatus   @default(NEW_REQUEST)
 
+  // Dữ liệu đối soát tự động PayOS
+  payosOrderCode BigInt?       @unique @map("payos_order_code")
+  paymentLinkId  String?       @map("payment_link_id") @db.VarChar(100)
+  paidAt         DateTime?     @map("paid_at")
+  transactionId  String?       @map("transaction_id") @db.VarChar(100)
+
   // Dành cho Admin cập nhật sau khi hỗ trợ xong
   resultUrl      String?       @map("result_url") @db.Text // Link web/sản phẩm đã dựng xong cho khách
   adminNote      String?       @map("admin_note") @db.Text // Ghi chú của Admin (VD: đã thu cọc, hạn bàn giao...)
@@ -198,4 +204,13 @@ model AssetView {
   @@id([userId, assetId])
   @@index([userId, viewedAt])
   @@map("asset_views")
+}
+
+// --- BẢNG 7: SYSTEM_SETTINGS (Cấu hình hệ thống dạng key-value) ---
+model SystemSetting {
+  key       String   @id @db.VarChar(100)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_settings")
 }

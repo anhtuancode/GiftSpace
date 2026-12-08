@@ -8,6 +8,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { Role } from '@prisma/client';
 import { ParseUUIDPipe } from '@nestjs/common';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 
 @Controller('users')
 export class UsersController {
@@ -30,9 +31,8 @@ export class UsersController {
 
   @Patch('me')
   @UseGuards(JwtAuthGuard)
-  updateMe(@Request() req: any, @Body() dto: UpdateUserDto) {
-    const userId = req.user.id || req.user.sub;
-    return this.userService.update(userId, dto);
+  updateMe(@CurrentUser('id') userId: string, @Body() dto: UpdateProfileDto) {
+    return this.userService.updateProfile(userId, dto);
   }
 
   // POST /api/v1/users

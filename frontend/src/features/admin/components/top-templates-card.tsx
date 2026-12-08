@@ -54,7 +54,13 @@ export function TopTemplatesCard({ templates = [] }: TopTemplatesCardProps) {
                   <span className="text-xs font-bold text-[#1c1917] dark:text-white">
                     {tpl.revenue}
                   </span>
-                  <span className="block text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                  <span
+                    className={`block text-[10px] font-semibold ${
+                      tpl.growth?.startsWith("-")
+                        ? "text-red-500"
+                        : "text-emerald-600 dark:text-emerald-400"
+                    }`}
+                  >
                     {tpl.growth}
                   </span>
                 </div>

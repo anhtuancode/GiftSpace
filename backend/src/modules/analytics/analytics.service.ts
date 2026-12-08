@@ -36,8 +36,8 @@ export class AnalyticsService {
     return { now, currentStart, prevStart, prevEnd };
   }
 
-  private calculateGrowth(current: number, prev: number): number {
-    if (prev === 0) return current > 0 ? 100 : 0;
+  private calculateGrowth(current: number, prev: number): number | null {
+    if (prev === 0) return current > 0 ? 100 : null;
     const growth = ((current - prev) / prev) * 100;
     return Math.round(growth * 10) / 10;
   }
@@ -128,19 +128,47 @@ export class AnalyticsService {
         },
       }),
 
-      // 4 sản phẩm bán chạy nhất
-      this.prisma.asset.findMany({
-        take: 4,
-        where: { isPublished: true },
-        orderBy: { ordersCount: 'desc' },
-        select: {
-          id: true,
-          title: true,
-          price: true,
-          ordersCount: true,
+      // 4 sản phẩm có doanh thu thực tế (đơn COMPLETED, đã trừ giảm giá) cao nhất trong kỳ
+      this.prisma.order.groupBy({
+        by: ['assetId'],
+        where: {
+          status: OrderStatus.COMPLETED,
+          createdAt: { gte: currentStart, lte: now },
         },
+        _sum: { totalAmount: true },
+        _count: { _all: true },
+        orderBy: {
+          _sum: { totalAmount: 'desc' },
+        },
+        take: 4,
       }),
     ]);
+
+    // Lấy thông tin Asset & doanh thu kỳ trước cho các sản phẩm bán chạy
+    const topAssetIds = topAssets.map((t) => t.assetId);
+    const [assetMetaList, prevTopStats] =
+      topAssetIds.length > 0
+        ? await Promise.all([
+            this.prisma.asset.findMany({
+              where: { id: { in: topAssetIds } },
+              select: { id: true, title: true },
+            }),
+            this.prisma.order.groupBy({
+              by: ['assetId'],
+              where: {
+                assetId: { in: topAssetIds },
+                status: OrderStatus.COMPLETED,
+                createdAt: { gte: prevStart, lte: prevEnd },
+              },
+              _sum: { totalAmount: true },
+            }),
+          ])
+        : [[], []];
+
+    const assetTitleMap = new Map(assetMetaList.map((a) => [a.id, a.title]));
+    const prevRevenueMap = new Map(
+      prevTopStats.map((p) => [p.assetId, Number(p._sum.totalAmount || 0)]),
+    );
 
     // Xử lý thống kê đơn hàng
     const ordersCurrentCount = ordersCurrent.reduce((acc, curr) => acc + curr._count._all, 0);
@@ -153,23 +181,33 @@ export class AnalyticsService {
     const completionRate =
       ordersCurrentCount > 0
         ? Math.round((completedOrdersCount / ordersCurrentCount) * 1000) / 10
-        : 100;
+        : 0;
 
-    // Chuẩn hoá top bán chạy khớp đúng DashboardData của Frontend
-    const maxSales = topAssets.length > 0 ? Math.max(...topAssets.map((a) => a.ordersCount || 0), 1) : 1;
-    const formattedTopTemplates = topAssets.map((asset, index) => {
-      const sales = asset.ordersCount || 0;
-      const priceNum = Number(asset.price || 0);
-      const totalRev = sales * priceNum;
+    // Chuẩn hoá top bán chạy theo doanh thu thực tế (Order.totalAmount của đơn COMPLETED)
+    const maxRevenue =
+      topAssets.length > 0
+        ? Math.max(...topAssets.map((a) => Number(a._sum.totalAmount || 0)), 1)
+        : 1;
+
+    const formattedTopTemplates = topAssets.map((row, index) => {
+      const sales = row._count._all;
+      const totalRev = Number(row._sum.totalAmount || 0);
+      const prevAssetRev = prevRevenueMap.get(row.assetId) ?? 0;
+      const growthRate = this.calculateGrowth(totalRev, prevAssetRev);
+      const growthLabel =
+        growthRate === null
+          ? 'Mới'
+          : `${growthRate >= 0 ? '+' : ''}${growthRate}%`;
 
       return {
         rank: index + 1,
-        id: asset.id,
-        name: asset.title,
-        revenue: `$${totalRev.toLocaleString()}`,
-        sales: `${sales} lượt mua`,
-        growth: `+${Math.min(25, sales * 2)}%`, // Giữ lại định dạng % tăng trưởng cho card
-        progress: Math.round((sales / maxSales) * 100),
+        id: row.assetId,
+        name: assetTitleMap.get(row.assetId) || 'Sản phẩm đã xóa',
+        revenue: `$${totalRev.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+        sales: `${sales} lượt hoàn tất`,
+        growthRate,
+        growth: growthLabel,
+        progress: Math.round((totalRev / maxRevenue) * 100),
       };
     });
 

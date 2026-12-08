@@ -22,6 +22,9 @@ import { GoogleAuthGuard } from './guard/google-auth.guard';
 import type { Response } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { registerDto } from './dto/register.dto';
+import { ExchangeOAuthCodeDto } from './dto/exchange-oauth-code.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 
 @Controller('auth')
@@ -95,10 +98,10 @@ export class AuthController {
       return res.redirect(`${frontendUrl}/?auth_error=cancelled`);
     }
 
-    const result = await this.authService.loginWithOAuth(req.user);
+    const code = await this.authService.createOAuthCode(req.user);
 
     return res.redirect(
-      `${frontendUrl}/auth/callback?accessToken=${result.tokens.accessToken}&refreshToken=${result.tokens.refreshToken}`,
+      `${frontendUrl}/auth/callback?code=${encodeURIComponent(code)}`,
     );
   }
 
@@ -111,11 +114,34 @@ export class AuthController {
   @Get('github/callback')
   @UseGuards(GitHubAuthGuard)
   async githubAuthCallback(@Req() req: any, @Res() res: Response) {
-    const result = await this.authService.loginWithOAuth(req.user);
-
     const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000');
+
+    if (!req.user) {
+      return res.redirect(`${frontendUrl}/?auth_error=cancelled`);
+    }
+
+    const code = await this.authService.createOAuthCode(req.user);
+
     return res.redirect(
-      `${frontendUrl}/auth/callback?accessToken=${result.tokens.accessToken}&refreshToken=${result.tokens.refreshToken}`,
+      `${frontendUrl}/auth/callback?code=${encodeURIComponent(code)}`,
     );
+  }
+
+  @Post('oauth/exchange')
+  @HttpCode(HttpStatus.OK)
+  exchangeOAuthCode(@Body() dto: ExchangeOAuthCodeDto) {
+    return this.authService.exchangeOAuthCode(dto.code);
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.authService.forgotPassword(dto);
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.resetPassword(dto);
   }
 }

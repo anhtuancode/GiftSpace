@@ -2,13 +2,19 @@
 "use client";
 
 import { useState, useEffect, FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, Monitor, Smartphone, ShoppingBag, Loader2 } from "lucide-react";
+import { Search, Monitor, Smartphone, ShoppingBag, Loader2, Heart } from "lucide-react";
 import { useAuthModal } from "@/features/auth/store/use-auth-modal";
 import { useDemoModal } from "@/features/demo/store/use-demo-modal";
 import { getCurrentUser } from "@/features/auth/actions/get-current-user";
 import { User } from "@/features/auth/types";
 import { fetchAssets, AssetItem } from "@/features/assets/api/get-assets";
+import {
+  getSavedAssetsAction,
+  toggleSaveAssetAction,
+} from "@/features/profile/actions/profile.actions";
+import { useToast } from "@/features/common/store/use-toast";
 
 const CATEGORY_TAGS = [
   { label: "All", value: "ALL" },
@@ -24,27 +30,36 @@ export default function HomePage() {
   const router = useRouter();
   const { openModal } = useAuthModal();
   const { openDemo } = useDemoModal();
+  const { showToast } = useToast();
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [assets, setAssets] = useState<AssetItem[]>([]);
   const [totalAssets, setTotalAssets] = useState<number>(0);
+  const [page, setPage] = useState<number>(1);
+  const [totalPages, setTotalPages] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(true);
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [savingId, setSavingId] = useState<string | null>(null);
 
   // State lọc danh mục & tìm kiếm
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
   const [searchInput, setSearchInput] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  // 1. Lấy thông tin user đang đăng nhập từ Cookie
+  // 1. Lấy thông tin user đang đăng nhập & danh sách đã lưu
   useEffect(() => {
     async function checkAuth() {
       const user = await getCurrentUser();
       setCurrentUser(user);
+      if (user) {
+        const saved = await getSavedAssetsAction();
+        setSavedIds(new Set(saved.map((item: any) => item.id)));
+      }
     }
     checkAuth();
   }, []);
 
-  // 2. Gọi API Backend lấy danh sách sản phẩm theo đúng cấu trúc data.items và data.meta
+  // 2. Gọi API Backend lấy danh sách sản phẩm kèm phân trang
   useEffect(() => {
     async function loadAssets() {
       setLoading(true);
@@ -52,9 +67,12 @@ export default function HomePage() {
         const data = await fetchAssets({
           category: activeCategory,
           search: searchQuery,
+          page,
+          limit: 9,
         });
         setAssets(data.items);
         setTotalAssets(data.meta.total);
+        setTotalPages(Math.max(1, data.meta.totalPages || 1));
       } catch (error) {
         console.error("Lỗi tải danh sách sản phẩm:", error);
       } finally {
@@ -62,12 +80,47 @@ export default function HomePage() {
       }
     }
     loadAssets();
-  }, [activeCategory, searchQuery]);
+  }, [activeCategory, searchQuery, page]);
 
   // Submit thanh tìm kiếm
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
+    setPage(1);
     setSearchQuery(searchInput.trim());
+  };
+
+  // Toggle lưu yêu thích
+  const handleToggleSave = async (tpl: AssetItem) => {
+    if (!currentUser) {
+      openModal({
+        id: tpl.id,
+        title: tpl.title,
+        price: formatPrice(tpl.price ?? tpl.basePrice),
+        license: "Bản quyền thương mại",
+        image: tpl.thumbnailUrl,
+      });
+      return;
+    }
+
+    setSavingId(tpl.id);
+    const res = await toggleSaveAssetAction(tpl.id);
+    setSavingId(null);
+
+    if (!res.success) {
+      showToast(res.message || "Không thể lưu sản phẩm.", "error");
+      return;
+    }
+
+    setSavedIds((prev) => {
+      const next = new Set(prev);
+      if (res.isSaved) next.add(tpl.id);
+      else next.delete(tpl.id);
+      return next;
+    });
+    showToast(
+      res.isSaved ? "Đã lưu vào Bộ sưu tập yêu thích!" : "Đã bỏ lưu sản phẩm.",
+      "success",
+    );
   };
 
   // Định dạng giá tiền chuẩn (VD: 49 -> "$49.00")
@@ -186,7 +239,10 @@ export default function HomePage() {
             return (
               <button
                 key={tag.value}
-                onClick={() => setActiveCategory(tag.value)}
+                onClick={() => {
+                  setActiveCategory(tag.value);
+                  setPage(1);
+                }}
                 className={`px-4 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap cursor-pointer ${isActive
                   ? "bg-primary text-primary-foreground"
                   : "bg-surface border border-border text-foreground/80 hover:bg-surface-hover"
@@ -231,20 +287,36 @@ export default function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {assets.map((tpl) => {
             const authorName = tpl.creator?.name || "Studio Aurora";
-            const formattedPrice = formatPrice(tpl.basePrice);
+            const formattedPrice = formatPrice(tpl.price ?? tpl.basePrice);
+            const isSaved = savedIds.has(tpl.id);
 
             return (
               <div
                 key={tpl.id}
                 className="bg-surface rounded-2xl border border-border overflow-hidden shadow-xs hover:border-primary/40 transition-colors flex flex-col"
               >
-                {/* Ảnh Thumbnail & Badge Giá */}
+                {/* Ảnh Thumbnail, Nút Yêu thích & Badge Giá */}
                 <div className="aspect-[16/10] w-full overflow-hidden bg-muted relative">
-                  <img
-                    src={tpl.thumbnailUrl}
-                    alt={tpl.title}
-                    className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-300"
-                  />
+                  <Link href={`/assets/${tpl.slug}`} className="block w-full h-full">
+                    <img
+                      src={tpl.thumbnailUrl}
+                      alt={tpl.title}
+                      className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-300"
+                    />
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={savingId === tpl.id}
+                    onClick={() => handleToggleSave(tpl)}
+                    title={isSaved ? "Bỏ lưu yêu thích" : "Lưu vào bộ sưu tập"}
+                    className={`absolute top-3 left-3 w-8 h-8 rounded-full backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer ${
+                      isSaved
+                        ? "bg-primary text-white shadow-sm"
+                        : "bg-black/55 text-white hover:bg-primary"
+                    }`}
+                  >
+                    <Heart className={`w-4 h-4 ${isSaved ? "fill-white" : ""}`} />
+                  </button>
                   <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-xs text-white text-xs font-bold">
                     {formattedPrice}
                   </span>
@@ -253,11 +325,15 @@ export default function HomePage() {
                 {/* Nội dung Card */}
                 <div className="p-4 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-1">
-                    <h3 className="font-semibold text-sm text-foreground line-clamp-1">
+                    <Link
+                      href={`/assets/${tpl.slug}`}
+                      className="font-semibold text-sm text-foreground line-clamp-1 hover:text-primary transition-colors block"
+                    >
                       {tpl.title}
-                    </h3>
+                    </Link>
                     <p className="text-xs text-muted-foreground">
-                      by <span className="font-medium text-foreground">{authorName}</span> • {tpl.version}
+                      by <span className="font-medium text-foreground">{authorName}</span>
+                      {tpl.version ? ` • ${tpl.version}` : ""}
                     </p>
                   </div>
 
@@ -300,18 +376,48 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* 4. Pagination / Load More */}
-      <div className="flex flex-col items-center gap-4 pt-6">
-        <button className="px-6 py-2.5 rounded-full border border-border bg-surface text-xs font-semibold text-foreground hover:bg-surface-hover transition-colors cursor-pointer">
-          Load More Assets
-        </button>
+      {/* 4. Pagination */}
+      {totalPages > 1 && (
+        <div className="flex flex-col items-center gap-3 pt-6">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="px-3 h-8 rounded-lg border border-border bg-surface hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              ‹ Trước
+            </button>
 
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <button className="w-7 h-7 rounded border border-border flex items-center justify-center">‹</button>
-          <button className="w-7 h-7 rounded bg-primary text-primary-foreground font-bold flex items-center justify-center">1</button>
-          <button className="w-7 h-7 rounded border border-border flex items-center justify-center">›</button>
+            {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
+              <button
+                key={pageNum}
+                type="button"
+                onClick={() => setPage(pageNum)}
+                className={`w-8 h-8 rounded-lg font-bold flex items-center justify-center transition-colors cursor-pointer ${
+                  pageNum === page
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "border border-border bg-surface hover:bg-surface-hover text-foreground"
+                }`}
+              >
+                {pageNum}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="px-3 h-8 rounded-lg border border-border bg-surface hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              Sau ›
+            </button>
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            Trang {page} / {totalPages} • Tổng {totalAssets} sản phẩm
+          </p>
         </div>
-      </div>
+      )}
     </div>
   );
 }

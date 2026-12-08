@@ -4,7 +4,7 @@ import * as bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Đang đồng bộ dữ liệu mẫu GiftHub (6 bảng tinh gọn)...');
+  console.log('🌱 Đang đồng bộ dữ liệu mẫu GiftSpace (7 bảng tinh gọn)...');
 
   // 1. Tạo tài khoản Admin
   const hashedPassword = await bcrypt.hash('password123', 10);

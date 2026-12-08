@@ -1,5 +1,6 @@
 // frontend/src/app/layout.tsx
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Header } from "@/components/layout/header";
@@ -13,6 +14,11 @@ import { ToastContainer } from "@/components/ui/toast-container";
 export const metadata: Metadata = {
   title: "GiftSpace — Curated Digital Assets & Web Templates",
   description: "Explore a hand-crafted library of production-ready web demos and templates.",
+  icons: {
+    icon: "/favicon.svg",
+    shortcut: "/favicon.svg",
+    apple: "/icons/giftspace-logo.svg",
+  },
 };
 
 
@@ -30,9 +36,11 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <ConditionalShell header={<Header />} footer={<Footer />}>
-            {children}
-          </ConditionalShell>
+          <Suspense fallback={<div className="min-h-screen flex-1 w-full" />}>
+            <ConditionalShell header={<Header />} footer={<Footer />}>
+              {children}
+            </ConditionalShell>
+          </Suspense>
 
           <AuthModal />
           <MobileDemoModal />

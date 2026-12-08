@@ -1,29 +1,29 @@
-# 🎁 GiftSpace - Nền tảng Thương mại Điện tử Quà tặng & Trải nghiệm
+# 🎁 GiftSpace — Nền tảng Thương mại Điện tử Digital Assets & Dịch vụ Thiết lập
 
-* ✍️ **Tác giả:** Nguyễn Anh Tuấn
-* 🛠️ **Dự án:** Nền tảng Thương mại Điện tử Quà tặng GiftSpace (Backend API)
-* 📬 **Liên hệ:** anhtuancode@gmail.com
+- ✍️ **Tác giả:** Nguyễn Anh Tuấn
+- 🛠️ **Dự án:** GiftSpace Full-Stack (NestJS 12 + Prisma 6 + MySQL & Next.js 16 + React 19 + Tailwind CSS v4)
+- 📬 **Liên hệ:** anhtuancode@gmail.com
 
 ---
 
 ## 🚀 Giới thiệu
 
-**GiftSpace** là nền tảng thương mại điện tử chuyên biệt về quà tặng, gói quà tùy biến và trải nghiệm cá nhân hóa. Hệ thống backend được xây dựng trên nền tảng **NestJS** kết hợp với **Prisma ORM** và cơ sở dữ liệu **Mysql**, hướng tới kiến trúc module hóa chuẩn enterprise, xử lý dữ liệu type-safe, bảo mật cao và dễ dàng mở rộng.
+**GiftSpace** là nền tảng thương mại điện tử chuyên biệt về tài nguyên số (Web Templates, Mobile UI Kits, SaaS/E-commerce Kits) kết hợp dịch vụ thiết lập & bàn giao cá nhân hóa.
 
-Hệ thống hỗ trợ phân quyền người dùng đa cấp bậc (**USER**, **ADMIN**), bảo mật phiên đăng nhập bằng cặp token **Access Token & Refresh Token** có cơ chế xoay vòng (Token Rotation), tự động chuẩn hóa dữ liệu trả về và đóng gói triển khai môi trường nhanh chóng bằng **Docker**.
+Hệ thống gồm hai phần chính trong cùng repository:
+- **`backend/`**: REST API xây dựng bằng **NestJS 12**, **Prisma ORM 6** và cơ sở dữ liệu **MySQL**, kiến trúc module hóa, chuẩn hóa phản hồi toàn cục và kiểm tra dữ liệu chặt chẽ với `class-validator`.
+- **`frontend/`**: Ứng dụng web xây dựng bằng **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, **Zustand** và Server Actions, tích hợp Storefront, Mobile Live Demo Simulator, Checkout VietQR, Order Tracking và Admin Portal.
 
 ---
 
 ## 🧩 Tính năng chính
 
-* ✅ **Xác thực hai lớp nâng cao (JWT Authentication):** Đăng ký, đăng nhập bảo mật với Bcrypt; cấp cặp token gồm Access Token (15 phút) và Refresh Token (7 ngày); tự động băm Refresh Token lưu vào database.
-* ✅ **Cơ chế Token Rotation & Thu hồi phiên:** Tự động hủy và cấp mới cặp token khi làm mới phiên (`/auth/refresh`); chủ động thu hồi quyền truy cập khi đăng xuất (`/auth/logout`).
-* ✅ **Phân quyền người dùng (Role-Based Access Control - RBAC):** Kiểm soát truy cập chặt chẽ bằng bộ đôi `@Roles(Role.ADMIN)` metadata và `RolesGuard`.
-* ✅ **Tối ưu hóa Developer Experience với Custom Decorators:** Trích xuất thông tin người dùng sạch sẽ, type-safe bằng `@CurrentUser()`.
-* ✅ **Chuẩn hóa phản hồi API toàn cục (Global Response Interceptor):** Tự động bọc toàn bộ dữ liệu trả về với cấu trúc chuẩn (`status`, `statusCode`, `method`, `path`, `data`, `doc`, `datetime`).
-* ✅ **Xử lý ngoại lệ tập trung (Global Exception Filter):** Bắt và định dạng mọi mã lỗi HTTP (400, 401, 403, 409, 500) đồng nhất với format thành công để tối ưu kết nối với Frontend.
-* ✅ **Kiểm tra dữ liệu đầu vào tự động (Validation Pipes):** Tự động lọc rác và kiểm tra hợp lệ DTO bằng `class-validator`.
-* ✅ **Quản lý dữ liệu quan hệ với Prisma ORM:** Mô hình hóa thực thể, tự động sinh migration và quản trị trực quan với Prisma Studio.
+- ✅ **Xác thực & Bảo mật phiên nâng cao:** Đăng ký/đăng nhập Email-Password (Bcrypt), JWT Access Token (15 phút) & Refresh Token Rotation (7 ngày, hash lưu DB), thu hồi phiên khi đăng xuất, luồng Quên & Đặt lại mật khẩu (`/auth/forgot-password`, `/auth/reset-password`).
+- ✅ **Đăng nhập OAuth an toàn (Google & GitHub):** Sử dụng cơ chế one-time `authCode` (hiệu lực 60 giây, dùng 1 lần) đổi lấy token qua `POST /api/v1/auth/oauth/exchange` và lưu vào HTTP-only Cookie.
+- ✅ **Phân quyền RBAC (`USER` / `ADMIN`):** Bảo vệ route quản trị bằng `@Roles(Role.ADMIN)` & `RolesGuard`, tách biệt `UpdateProfileDto` khỏi `UpdateUserDto` để chống leo thang đặc quyền.
+- ✅ **Quản lý Sản phẩm & Trải nghiệm Live Demo:** Tìm kiếm, lọc danh mục, Web Demo, Mobile Live Demo giả lập khung thiết bị (iPhone 15 Pro, Pixel 8 Pro, iPad Mini), lưu bộ sưu tập & lịch sử xem gần đây.
+- ✅ **Đặt hàng, Mã giảm giá & Thanh toán VietQR:** Quy đổi tỷ giá USD → VNĐ tự động từ cấu hình hệ thống (`SystemSetting`), sinh mã VietQR, polling trạng thái theo thời gian thực và trang theo dõi tiến độ 4 bước (`/order-tracking/[orderCode]`).
+- ✅ **Quản trị Admin toàn diện (`/admin`):** Dashboard Analytics, CRUD Sản phẩm (`/admin/assets`), Quản lý Đơn hàng & Duyệt thanh toán (`/admin/orders`), Quản lý Mã giảm giá (`/admin/coupons`), Quản lý Người dùng (`/admin/users`), và Cài đặt hệ thống lưu DB (`/admin/settings`).
 
 ---
 
@@ -31,84 +31,88 @@ Hệ thống hỗ trợ phân quyền người dùng đa cấp bậc (**USER**, 
 
 | Thành phần | Công nghệ | Vai trò |
 | :--- | :--- | :--- |
-| **Backend Framework** | NestJS (TypeScript) | Kiến trúc Module hóa, Dependency Injection, Controller/Service |
-| **ORM & Data Layer** | Prisma ORM | Quản lý schema dữ liệu, migration và truy vấn type-safe |
-| **Database** | Mysql | Cơ sở dữ liệu quan hệ lưu trữ người dùng, phân quyền, token |
-| **Authentication & Security** | Passport.js, JWT, Bcrypt | Xác thực người dùng, bảo vệ route, mã hóa mật khẩu và token |
-| **Validation & Transform** | class-validator, class-transformer | Ràng buộc kiểu dữ liệu DTO và kiểm tra biến môi trường `.env` |
-| **DevOps & Container** | Docker, Docker Compose | Đóng gói môi trường cơ sở dữ liệu PostgreSQL đồng nhất |
+| **Backend Framework** | NestJS 12 (TypeScript) | Kiến trúc Module hóa, Guards, Interceptors, Exception Filters |
+| **Frontend Framework** | Next.js 16, React 19, Tailwind CSS v4 | Storefront, Checkout, Profile & Admin Portal |
+| **ORM & Data Layer** | Prisma ORM 6 | Quản lý 7 bảng dữ liệu quan hệ (`User`, `Asset`, `Coupon`, `Order`, `SavedAsset`, `AssetView`, `SystemSetting`) |
+| **Database** | **MySQL 8** | Lưu trữ dữ liệu người dùng, sản phẩm, đơn hàng, coupon và cấu hình hệ thống |
+| **Auth & Security** | Passport.js (JWT, Google, GitHub), Bcrypt | Xác thực đa phương thức, Token Rotation, HTTP-only Cookie |
+| **Testing** | Jest | Unit Test cho `AuthService`, `OrderService`, `PaymentService` |
 
 ---
 
-## 🛠️ Thư viện cốt lõi sử dụng trong dự án
-
-
-# Framework & Core
-npm i @nestjs/common @nestjs/core @nestjs/config rxjs
-
-# Cơ sở dữ liệu & ORM
-npm i prisma @prisma/client
-
-# Xác thực & Bảo mật
-npm i @nestjs/passport passport passport-jwt @nestjs/jwt bcrypt
-npm i -D @types/passport-jwt @types/bcrypt
-
-# Kiểm tra dữ liệu (Validation)
-npm i class-validator class-transformer
-
-
 ## 🛠️ Yêu cầu môi trường (Prerequisites)
-Trước khi thiết lập dự án trên máy mới, hãy đảm bảo các công cụ sau đã sẵn sàng:
 
-Node.js: Phiên bản >= 18.x hoặc 20.x LTS (Tải tại nodejs.org)
+- **Node.js:** >= 20.x LTS
+- **MySQL:** >= 8.0 (cài trực tiếp hoặc chạy qua Docker)
+- **npm:** đi kèm Node.js
 
-Package Manager: npm (đi kèm cài đặt Node.js)
+---
 
-Docker & Docker Desktop: Đang bật và chạy ngầm trên máy (Tải tại docker.com)
+## 💻 Hướng dẫn cài đặt & khởi chạy
 
-Git: Dùng để clone mã nguồn dự án
+### 1. Cài đặt và chạy Backend (`backend/`)
 
-## 💻 Hướng dẫn chạy dự án chi tiết từ A - Z (Setup on New Machine)
-Thực hiện tuần tự 7 bước sau để cài đặt và khởi chạy hệ thống:
-
-Bước 1: Tải mã nguồn về máy
-git clone <URL_REPO_CUA_BAN>
+```bash
 cd backend
-
-Bước 2: Cài đặt toàn bộ gói thư viện
 npm install
+```
 
-Bước 3: Thiết lập biến môi trường (.env)
-Tạo một file có tên .env tại thư mục gốc của backend (nằm ngang hàng với package.json), sau đó dán nội dung cấu hình dưới đây:
+Tạo file `backend/.env` (tham khảo `backend/.env.example`):
 
+```env
 PORT=8000
 NODE_ENV=development
-DATABASE_URL="postgresql://postgres:postgres123@localhost:5432/giftspace_db?schema=public"
+API_PREFIX=api/v1
+CLIENT_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:3000
+
+# Chuỗi kết nối MySQL thực tế
+DATABASE_URL="mysql://root:your_password@localhost:3306/giftspace_db"
+
+# JWT Secrets
 JWT_ACCESS_SECRET="GiftSpace_Access_Secret_2026_!@#"
 JWT_ACCESS_EXPIRES_IN="900"
 JWT_REFRESH_SECRET="GiftSpace_Refresh_Secret_2026_$%^"
 JWT_REFRESH_EXPIRES_IN="604800"
 
+# Tỷ giá mặc định quy đổi USD -> VNĐ cho VietQR (có thể chỉnh trong /admin/settings)
+USD_TO_VND_RATE=25000
+```
 
-## Bước 4: Khởi động Cơ sở dữ liệu Mysql bằng Docker
-Đảm bảo Docker Desktop đang mở. Tại thư mục gốc backend/ (nơi chứa file docker-compose.yml), chạy lệnh:
+Áp dụng migration vào MySQL, sinh Prisma Client và chạy server:
 
-docker compose up -d
-
-## Bước 5: Đồng bộ Database Schema & Sinh Prisma Client
-Sau khi PostgreSQL container đã khởi chạy thành công, chạy 2 lệnh sau để tạo bảng trong cơ sở dữ liệu và nạp kiểu dữ liệu TypeScript:
-
-# 1. Chạy migration để áp dụng toàn bộ bảng vào PostgreSQL
-npx prisma migrate dev
-
-# 2. Sinh mã nguồn type-safe cho Prisma Client
+```bash
+npx prisma migrate deploy
 npx prisma generate
-
-
-## Bước 6: Khởi chạy giao diện quản lý cơ sở dữ liệu:
-npx prisma studio
-
-## Bước 7: Khởi chạy ứng dụng Backend
-Khởi chạy server ở chế độ phát triển (hỗ trợ tự động reload khi sửa code):
-
+npx ts-node prisma/seed.ts
 npm run start:dev
+```
+
+Chạy kiểm thử Unit Test & Build Backend:
+
+```bash
+npm test
+npm run build
+```
+
+### 2. Cài đặt và chạy Frontend (`frontend/`)
+
+```bash
+cd frontend
+npm install
+```
+
+Tạo file `frontend/.env.local` (hoặc `.env`):
+
+```env
+NEXT_PUBLIC_BACKEND_API_URL=http://localhost:8000/api/v1
+BACKEND_API_URL=http://localhost:8000/api/v1
+```
+
+Khởi chạy Frontend:
+
+```bash
+npm run dev
+# Hoặc kiểm tra production build:
+npm run build
+```

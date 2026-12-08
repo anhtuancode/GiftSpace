@@ -8,6 +8,7 @@ import { loginAction } from "../actions/login";
 import { AuthState } from "../types";
 import { X, Lock, Mail, Eye, EyeOff, LogIn, ShoppingBag, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { initiateOAuth } from "../utils/oauth";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 export function AuthModal() {
   const { isOpen, closeModal, selectedProduct, view, setView } = useAuthModal();
@@ -55,6 +56,9 @@ export function AuthModal() {
           <div className="space-y-4">
             {/* Header */}
             <div className="text-center space-y-2 pt-1">
+              <div className="flex justify-center pb-1">
+                <BrandLogo href="" size="sm" />
+              </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/20 bg-primary/5 dark:bg-[#251720] text-primary text-xs font-semibold">
                 <Lock className="w-3 h-3" />
                 <span>Xác thực tài khoản</span>

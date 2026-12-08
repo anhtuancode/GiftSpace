@@ -4,6 +4,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import * as bcrypt from 'bcrypt';
 import { AuthProvider, OrderStatus } from '@prisma/client';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 
 export interface OAuthUserPayload {
     email: string;
@@ -232,6 +233,71 @@ export class UserService {
         });
     }
     
+    async updateProfile(userId: string, dto: UpdateProfileDto) {
+        const existingUser = await this.prisma.user.findUnique({
+            where: { id: userId },
+        });
+
+        if (!existingUser) {
+            throw new NotFoundException(`Không tìm thấy người dùng với ID: ${userId}`);
+        }
+
+        const { name, phone, avatar, currentPassword, password } = dto;
+
+        // Kiểm tra trùng số điện thoại với tài khoản khác
+        if (phone) {
+            const conflictUser = await this.prisma.user.findFirst({
+                where: {
+                    AND: [
+                        { id: { not: userId } },
+                        { phone },
+                    ],
+                },
+            });
+
+            if (conflictUser) {
+                throw new ConflictException('Số điện thoại đã được sử dụng bởi tài khoản khác');
+            }
+        }
+
+        // Xác thực mật khẩu cũ khi đổi mật khẩu
+        let hashedPassword: string | undefined;
+        if (password) {
+            if (existingUser.password) {
+                if (!currentPassword) {
+                    throw new BadRequestException('Vui lòng nhập mật khẩu hiện tại để đổi mật khẩu');
+                }
+                const isPasswordValid = await bcrypt.compare(currentPassword, existingUser.password);
+                if (!isPasswordValid) {
+                    throw new BadRequestException('Mật khẩu hiện tại không chính xác');
+                }
+            }
+            const salt = await bcrypt.genSalt(10);
+            hashedPassword = await bcrypt.hash(password, salt);
+        }
+
+        // Chỉ cập nhật tường minh các trường an toàn (tuyệt đối không có role/email)
+        return this.prisma.user.update({
+            where: { id: userId },
+            data: {
+                ...(name !== undefined && { name }),
+                ...(phone !== undefined && { phone }),
+                ...(avatar !== undefined && { avatar }),
+                ...(hashedPassword && { password: hashedPassword }),
+            },
+            select: {
+                id: true,
+                email: true,
+                name: true,
+                phone: true,
+                avatar: true,
+                role: true,
+                createdAt: true,
+                updatedAt: true,
+            },
+        });
+    }
+
     async getMe(userId: string) {
         const user = await this.prisma.user.findUnique({
             where: { id: userId },
@@ -254,7 +320,16 @@ export class UserService {
     async getStats(userId: string) {
         const [purchasedCount, viewedCount, savedCount] = await Promise.all([
             this.prisma.order.count({
-                where: { userId, status: OrderStatus.COMPLETED },
+                where: {
+                    userId,
+                    status: {
+                        in: [
+                            OrderStatus.CONTACTED,
+                            OrderStatus.IN_PROGRESS,
+                            OrderStatus.COMPLETED,
+                        ],
+                    },
+                },
             }),
             this.prisma.assetView.count({
                 where: { userId },

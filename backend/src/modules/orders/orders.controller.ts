@@ -9,7 +9,8 @@ import {
   UseGuards,
   Query,
   Req,
-  Request
+  Request,
+  NotFoundException
 } from '@nestjs/common';
 import { OrderService } from './orders.service';
 import { CreateOrderDto } from './dto/create-order.dto';
@@ -17,14 +18,15 @@ import { UpdateOrderDto } from './dto/update-order.dto';
 import { JwtAuthGuard } from '../auth/strategies/auth.guard';
 import { RolesGuard } from '../../common/guard/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { OrderStatus, Role } from '@prisma/client';
 
 @Controller('orders')
-@UseGuards(JwtAuthGuard, RolesGuard)
 export class OrderController {
-  constructor(private readonly orderService: OrderService) {}
+  constructor(private readonly orderService: OrderService) { }
 
   @Get('my-orders')
+  @UseGuards(JwtAuthGuard)
   getMyOrders(
     @Request() req: any,
     @Query('category') category?: string,
@@ -35,13 +37,16 @@ export class OrderController {
   }
 
   @Post()
-  @Roles(Role.ADMIN)
-  create(@Req() req: any, @Body() createOrderDto: CreateOrderDto) {
-    const userId = req.user?.sub || req.user?.id;
+  @UseGuards(JwtAuthGuard)
+  create(
+    @CurrentUser('id') userId: string,
+    @Body() createOrderDto: CreateOrderDto,
+  ) {
     return this.orderService.create(userId, createOrderDto);
   }
 
   @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   findAll(
     @Req() req: any,
@@ -54,6 +59,7 @@ export class OrderController {
   }
 
   @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   findOne(@Param('id') id: string, @Req() req: any) {
     const userId = req.user?.sub || req.user?.id;
@@ -62,14 +68,39 @@ export class OrderController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   update(@Param('id') id: string, @Body() updateOrderDto: UpdateOrderDto) {
     return this.orderService.update(id, updateOrderDto);
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   remove(@Param('id') id: string) {
     return this.orderService.remove(id);
+  }
+
+  @Get('tracking/:orderCode')
+  async getOrderTracking(@Param('orderCode') orderCode: string) {
+    const order = await this.orderService.findByOrderCode(orderCode);
+    if (!order) {
+      throw new NotFoundException(`Không tìm thấy đơn hàng #${orderCode}`);
+    }
+    return {
+      orderCode: order.orderCode,
+      customerName: order.customerName,
+      customerPhone: order.customerPhone,
+      status: order.status,
+      totalAmount: order.totalAmount,
+      resultUrl: order.resultUrl,
+      adminNote: order.adminNote,
+      createdAt: order.createdAt,
+      updatedAt: order.updatedAt,
+      asset: {
+        title: order.asset.title,
+        thumbnailUrl: order.asset.thumbnailUrl,
+      },
+    };
   }
 }

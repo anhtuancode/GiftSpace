@@ -8,6 +8,7 @@ import {
   Package,
   ShoppingBag,
   Users,
+  Ticket,
   Settings,
   ChevronUp,
   Search,
@@ -18,6 +19,7 @@ const DOCK_ITEMS = [
   { label: "Tổng quan", href: "/admin", icon: LayoutGrid, exact: true },
   { label: "Sản phẩm", href: "/admin/assets", icon: Package },
   { label: "Đơn hàng", href: "/admin/orders", icon: ShoppingBag },
+  { label: "Mã giảm giá", href: "/admin/coupons", icon: Ticket },
   { label: "Khách hàng", href: "/admin/users", icon: Users },
   { label: "Cài đặt", href: "/admin/settings", icon: Settings },
 ];

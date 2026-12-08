@@ -11,6 +11,11 @@ import { AdminDock } from "@/components/admin/admin-dock"; // <-- IMPORT THÊM A
 export const metadata: Metadata = {
   title: "GiftSpace Admin — Bảng điều khiển quản trị",
   description: "Hệ thống quản lý tài nguyên thiết kế, đơn hàng và khách hàng thời gian thực.",
+  icons: {
+    icon: "/favicon.svg",
+    shortcut: "/favicon.svg",
+    apple: "/icons/giftspace-logo.svg",
+  },
 };
 
 async function AdminAuthGuard({ children }: { children: React.ReactNode }) {

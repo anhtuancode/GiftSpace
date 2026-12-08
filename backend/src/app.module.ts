@@ -10,13 +10,15 @@ import { AssetsModule } from './modules/assets/assets.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { PaymentModule } from './modules/payment/payment.module';
+import { CouponsModule } from './modules/coupons/coupons.module';
+import { SettingsModule } from './modules/settings/settings.module';
 
 @Module({
   imports: [ConfigModule.forRoot({
     isGlobal: true,
     validate,
     envFilePath: '.env',
-  }), PrismaModule, UsersModule, AuthModule, AssetsModule, OrdersModule, AnalyticsModule, PaymentModule,],
+  }), PrismaModule, UsersModule, AuthModule, AssetsModule, OrdersModule, AnalyticsModule, PaymentModule, CouponsModule, SettingsModule],
   controllers: [AppController],
   providers: [AppService],
 })

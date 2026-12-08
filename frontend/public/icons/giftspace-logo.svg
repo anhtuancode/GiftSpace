@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="gs-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fb7185" />
+      <stop offset="50%" stop-color="#e11d48" />
+      <stop offset="100%" stop-color="#be123c" />
+    </linearGradient>
+  </defs>
+  <!-- Open Gift Lid -->
+  <path d="M12 20.5C12 18.8431 13.3431 17.5 15 17.5H39C40.6569 17.5 42 18.8431 42 20.5V24C42 25.1046 41.1046 26 40 26H14C12.8954 26 12 25.1046 12 24V20.5Z" transform="rotate(-11 27 21.5)" fill="url(#gs-grad)" />
+  <!-- Ribbon Bow -->
+  <path d="M24.5 15.5C21 11.5 15 11.5 15.5 15.5C16 18.5 22 18 25 17.5M26.5 15C29 10.5 35 10 34.5 14C34 17 28.5 17 26.5 17" transform="rotate(-11 25 15)" stroke="#e11d48" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Gift Box Body -->
+  <rect x="14" y="29" width="28" height="24" rx="4" fill="url(#gs-grad)" />
+  <!-- Vertical Ribbon on Box -->
+  <rect x="25.5" y="29" width="5" height="24" fill="#fff1f2" fill-opacity="0.92" />
+  <!-- Digital Network Nodes -->
+  <circle cx="43" cy="31" r="4.5" fill="#ffffff" stroke="#e11d48" stroke-width="2.6" />
+  <line x1="46.5" y1="28" x2="52" y2="21.5" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="47.5" y1="31" x2="54.5" y2="31" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="46.5" y1="34" x2="52" y2="40.5" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round" />
+  <circle cx="53.5" cy="19.5" r="3" fill="#ffffff" stroke="#e11d48" stroke-width="2.3" />
+  <circle cx="57" cy="31" r="3" fill="#ffffff" stroke="#e11d48" stroke-width="2.3" />
+  <circle cx="53.5" cy="42.5" r="3" fill="#ffffff" stroke="#e11d48" stroke-width="2.3" />
+  <!-- Sparkles -->
+  <path d="M46 9L47.1 12.1L50.2 13.2L47.1 14.3L46 17.4L44.9 14.3L41.8 13.2L44.9 12.1L46 9Z" fill="#fb7185" />
+  <path d="M51 23L51.7 25L53.7 25.7L51.7 26.4L51 28.4L50.3 26.4L48.3 25.7L50.3 25L51 23Z" fill="#f43f5e" />
+</svg>
