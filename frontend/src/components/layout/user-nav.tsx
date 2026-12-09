@@ -83,7 +83,17 @@ export function UserNav({ user }: UserNavProps) {
               <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-transform group-hover:translate-x-0.5 shrink-0" />
             </Link>
 
-            <div className="py-1">
+            <div className="py-1 space-y-0.5">
+              {user.role === "ADMIN" && (
+                <Link
+                  href="/admin"
+                  onClick={() => setIsOpen(false)}
+                  className="w-full px-3 py-2 rounded-xl text-primary hover:bg-primary/10 flex items-center gap-2 transition-colors cursor-pointer text-left font-semibold"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Trang quản trị Admin</span>
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={handleLogout}

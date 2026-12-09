@@ -23,7 +23,7 @@ import {
 export function RegisterView() {
   const { selectedProduct, setView, closeModal } = useAuthModal();
   const [showPassword, setShowPassword] = useState(false);
-  const [password, setPassword] = useState("password123");
+  const [password, setPassword] = useState("");
   const [agreeTerms, setAgreeTerms] = useState(true);
 
   const [state, formAction, isPending] = useActionState<AuthState | null, FormData>(
@@ -126,8 +126,7 @@ export function RegisterView() {
               name="name"
               type="text"
               required
-              defaultValue="Tuan Anh"
-              placeholder="Tuan Anh"
+              placeholder="Nguyễn Văn A"
               className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface dark:bg-[#1d1419] border border-border dark:border-[#2d1e27] focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
             />
           </div>
@@ -142,8 +141,7 @@ export function RegisterView() {
               name="email"
               type="email"
               required
-              defaultValue="lead11122@giftspace.vn"
-              placeholder="lead11122@giftspace.vn"
+              placeholder="name@example.com"
               className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface dark:bg-[#1d1419] border border-border dark:border-[#2d1e27] focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
             />
           </div>
@@ -157,8 +155,7 @@ export function RegisterView() {
             <input
               name="phone"
               type="tel"
-              defaultValue="0789496755"
-              placeholder="0789496755"
+              placeholder="0901234567"
               className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface dark:bg-[#1d1419] border border-border dark:border-[#2d1e27] focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
             />
           </div>
@@ -219,7 +216,6 @@ export function RegisterView() {
               name="confirmPassword"
               type="password"
               required
-              defaultValue="password123"
               placeholder="••••••••••••"
               className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface dark:bg-[#1d1419] border border-border dark:border-[#2d1e27] focus:outline-none focus:border-primary text-foreground"
             />

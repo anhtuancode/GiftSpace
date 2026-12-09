@@ -21,12 +21,18 @@ export function AuthModal() {
     null
   );
 
-  // Tự động đóng modal sau 1 giây khi đăng nhập thành công
+  // Tự động đóng modal và điều hướng theo Role khi đăng nhập thành công
   useEffect(() => {
     if (state?.success) {
+      const targetUrl = state.user?.role === "ADMIN" ? "/admin" : null;
       const timer = setTimeout(() => {
         closeModal();
-      }, 1000);
+        if (targetUrl) {
+          window.location.href = targetUrl;
+        } else {
+          window.location.reload();
+        }
+      }, 600);
       return () => clearTimeout(timer);
     }
   }, [state, closeModal]);
@@ -160,8 +166,7 @@ export function AuthModal() {
                     name="email"
                     type="email"
                     required
-                    defaultValue="lead1122@giftspace.vn"
-                    placeholder="lead1122@giftspace.vn"
+                    placeholder="name@example.com"
                     className="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl bg-surface dark:bg-[#1d1419] border border-border dark:border-[#2d1e27] focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
                   />
                 </div>
@@ -175,7 +180,6 @@ export function AuthModal() {
                     name="password"
                     type={showPassword ? "text" : "password"}
                     required
-                    defaultValue="password123"
                     placeholder="••••••••••••"
                     className="w-full pl-9 pr-9 py-2.5 text-xs rounded-xl bg-surface dark:bg-[#1d1419] border border-border dark:border-[#2d1e27] focus:outline-none focus:border-primary text-foreground"
                   />

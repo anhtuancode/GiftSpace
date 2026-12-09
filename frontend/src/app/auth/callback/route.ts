@@ -41,6 +41,7 @@ export async function GET(request: NextRequest) {
     const payload = json?.data ?? json;
     const accessToken = payload?.accessToken ?? payload?.tokens?.accessToken;
     const refreshToken = payload?.refreshToken ?? payload?.tokens?.refreshToken;
+    const userRole = payload?.user?.role;
 
     if (!accessToken) {
       console.error("❌ Backend không trả về accessToken khi đổi OAuth code");
@@ -69,8 +70,9 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // 3. Điều hướng về trang chủ
-    return NextResponse.redirect(`${origin}/`);
+    // 3. Nếu là ADMIN -> vào thẳng /admin, ngược lại về trang chủ
+    const redirectPath = userRole === "ADMIN" ? "/admin" : "/";
+    return NextResponse.redirect(`${origin}${redirectPath}`);
   } catch (err) {
     console.error("❌ Lỗi kết nối khi đổi OAuth code:", err);
     return NextResponse.redirect(`${origin}/?auth_error=oauth_failed`);
