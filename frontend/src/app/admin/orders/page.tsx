@@ -80,10 +80,22 @@ export default function AdminOrdersPage() {
     loadOrders();
   }, []);
 
+  const cleanInternalNote = (note?: string | null) =>
+    (note || "")
+      .split(/\r?\n/)
+      .filter(
+        (line) =>
+          !line.trim().startsWith("[PayOS") &&
+          !line.trim().startsWith("[Hệ thống]") &&
+          !line.trim().startsWith("[Khách hàng]"),
+      )
+      .join("\n")
+      .trim();
+
   const handleOpenEdit = (order: OrderItem) => {
     setEditingOrder(order);
     setStatus(order.status === "NEW_REQUEST" ? "CONTACTED" : order.status);
-    setAdminNote(order.adminNote || "");
+    setAdminNote(cleanInternalNote(order.adminNote));
     setResultUrl(order.resultUrl || "");
     setIsEditModalOpen(true);
   };
@@ -168,7 +180,7 @@ export default function AdminOrdersPage() {
             Đơn hàng đã thanh toán
           </h1>
           <p className="text-xs text-[#78716c]">
-            Hệ thống chỉ hiển thị các đơn đã được PayOS VietQR tự động xác nhận chuyển khoản thành công
+            Quản lý các đơn hàng đã thanh toán, liên hệ Zalo và bàn giao link thành phẩm
           </p>
         </div>
       </div>
@@ -227,9 +239,8 @@ export default function AdminOrdersPage() {
         <div className="flex items-center justify-between border-b border-[#f3dcdb] dark:border-[#2a1d25] pb-4">
           <h2 className="text-sm font-bold flex items-center gap-2">
             <ShoppingBag className="w-4 h-4 text-primary" />
-            <span>Danh sách đơn hàng đã xác nhận tiền về</span>
+            <span>Danh sách đơn hàng</span>
           </h2>
-          <span className="text-xs text-[#78716c]">Đồng bộ tự động qua PayOS Webhook</span>
         </div>
 
         {loading ? (
@@ -289,7 +300,7 @@ export default function AdminOrdersPage() {
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
                         <ShieldCheck className="w-3 h-3" />
                         <span>
-                          PayOS Auto-Paid
+                          Đã thanh toán
                           {order.transactionId ? ` • GD: ${order.transactionId}` : ""}
                         </span>
                       </span>
@@ -302,10 +313,10 @@ export default function AdminOrdersPage() {
                       </p>
                     )}
 
-                    {/* Ghi chú tự động / Admin */}
-                    {order.adminNote && (
+                    {/* Ghi chú của Admin */}
+                    {cleanInternalNote(order.adminNote) && (
                       <p className="text-amber-800 dark:text-amber-300 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20 whitespace-pre-line">
-                        📌 Log hệ thống / Admin: {order.adminNote}
+                        📌 Ghi chú: {cleanInternalNote(order.adminNote)}
                       </p>
                     )}
 

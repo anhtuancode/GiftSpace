@@ -20,8 +20,8 @@ import {
 import { getSystemSettingsAction } from "@/features/settings/actions/settings.actions";
 
 const STEPS = [
-  { key: "NEW_REQUEST", title: "Khởi tạo QR", desc: "Chờ thanh toán PayOS" },
-  { key: "CONTACTED", title: "Đã thanh toán", desc: "PayOS đã tự động xác nhận tiền" },
+  { key: "NEW_REQUEST", title: "Khởi tạo giao dịch", desc: "Chờ thanh toán VietQR" },
+  { key: "CONTACTED", title: "Đã thanh toán", desc: "Đã xác nhận chuyển khoản" },
   { key: "IN_PROGRESS", title: "Đang thiết lập", desc: "Đang cài đặt & tối ưu mã nguồn" },
   { key: "COMPLETED", title: "Hoàn tất & Bàn giao", desc: "Đã xuất bản link hoàn thiện" },
 ];
@@ -168,12 +168,25 @@ export default function OrderTrackingPage({
             </div>
           )}
 
-          {/* Ghi chú Admin nếu có */}
-          {order.adminNote && (
-            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900">
-              📌 <strong>Cập nhật từ Admin:</strong> {order.adminNote}
-            </div>
-          )}
+          {/* Ghi chú Admin nếu có (lọc bỏ log kỹ thuật nội bộ) */}
+          {(() => {
+            const visibleNote = (order.adminNote || "")
+              .split(/\r?\n/)
+              .filter(
+                (line) =>
+                  !line.trim().startsWith("[PayOS") &&
+                  !line.trim().startsWith("[Hệ thống]") &&
+                  !line.trim().startsWith("[Khách hàng]"),
+              )
+              .join("\n")
+              .trim();
+            if (!visibleNote) return null;
+            return (
+              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900">
+                📌 <strong>Cập nhật từ Admin:</strong> {visibleNote}
+              </div>
+            );
+          })()}
         </div>
 
         {/* Nút hành động phụ */}

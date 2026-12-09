@@ -81,7 +81,7 @@ export async function getVietQRResultAction(orderCode: string): Promise<{
     if (!res.ok) {
       const msg = Array.isArray(json?.message)
         ? json.message[0]
-        : json?.message || `Khởi tạo mã QR PayOS thất bại (HTTP ${res.status})`;
+        : json?.message || `Khởi tạo mã thanh toán VietQR thất bại (HTTP ${res.status})`;
       console.error(`Lỗi getVietQRResultAction HTTP ${res.status}:`, msg);
       return { success: false, data: null, message: msg };
     }

@@ -96,6 +96,19 @@ export class OrderController {
     if (!order) {
       throw new NotFoundException(`Không tìm thấy đơn hàng #${orderCode}`);
     }
+    const cleanedAdminNote = order.adminNote
+      ? order.adminNote
+          .split(/\r?\n/)
+          .filter(
+            (line) =>
+              !line.trim().startsWith('[PayOS') &&
+              !line.trim().startsWith('[Hệ thống]') &&
+              !line.trim().startsWith('[Khách hàng]'),
+          )
+          .join('\n')
+          .trim() || null
+      : null;
+
     return {
       orderCode: order.orderCode,
       customerName: order.customerName,
@@ -105,7 +118,7 @@ export class OrderController {
       paidAt: order.paidAt,
       transactionId: order.transactionId,
       resultUrl: order.resultUrl,
-      adminNote: order.adminNote,
+      adminNote: cleanedAdminNote,
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
       asset: {

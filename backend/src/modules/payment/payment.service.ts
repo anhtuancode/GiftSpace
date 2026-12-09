@@ -309,22 +309,12 @@ export class PaymentService {
             const paidAt = Number.isNaN(parsedPaidAt.getTime()) ? new Date() : parsedPaidAt;
             const txRef = firstTx?.reference || null;
 
-            const autoLog = `[PayOS Auto-Paid] Nhận ${paidAmount.toLocaleString(
-              'vi-VN',
-            )} VNĐ | Mã GD: ${txRef || 'N/A'} | Lúc: ${
-              firstTx?.transactionDateTime || paidAt.toISOString()
-            }`;
-            const mergedAdminNote = order.adminNote
-              ? `${order.adminNote}\n${autoLog}`
-              : autoLog;
-
             const updated = await this.prisma.order.update({
               where: { id: order.id },
               data: {
                 status: OrderStatus.CONTACTED,
                 paidAt,
                 transactionId: txRef,
-                adminNote: mergedAdminNote,
               },
               select: {
                 id: true,
@@ -528,20 +518,12 @@ export class PaymentService {
       : new Date();
     const paidAt = Number.isNaN(parsedPaidAt.getTime()) ? new Date() : parsedPaidAt;
 
-    const autoLog = `[PayOS Auto-Paid] Nhận ${paidAmount.toLocaleString(
-      'vi-VN',
-    )} VNĐ | Mã GD: ${verifiedData.reference || 'N/A'} | Lúc: ${
-      verifiedData.transactionDateTime || paidAt.toISOString()
-    }`;
-    const mergedAdminNote = order.adminNote ? `${order.adminNote}\n${autoLog}` : autoLog;
-
     const updatedOrder = await this.prisma.order.update({
       where: { id: order.id },
       data: {
         status: OrderStatus.CONTACTED,
         paidAt,
         transactionId: verifiedData.reference || null,
-        adminNote: mergedAdminNote,
       },
       include: { asset: { select: { title: true } } },
     });

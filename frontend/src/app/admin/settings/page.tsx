@@ -9,7 +9,6 @@ import {
   Save,
   Sparkles,
   Loader2,
-  ShieldCheck,
 } from "lucide-react";
 import {
   getSystemSettingsAction,
@@ -164,28 +163,6 @@ export default function AdminSettingsPage() {
                 />
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Ghi chú đồng bộ PayOS tự động */}
-        <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <p className="font-bold text-emerald-700 dark:text-emerald-400">
-              Cổng thanh toán VietQR tự động 100% qua PayOS
-            </p>
-            <p className="text-[11px] text-[#78716c] leading-relaxed">
-              Số tài khoản thụ hưởng, mã ngân hàng và mã QR chuyển khoản được đồng bộ trực tiếp từ kênh thanh toán của bạn tại{" "}
-              <a
-                href="https://my.payos.vn"
-                target="_blank"
-                rel="noreferrer"
-                className="font-semibold text-primary hover:underline"
-              >
-                my.payos.vn
-              </a>
-              . Tiền thanh toán tự động đối soát qua Webhook và kích hoạt đơn ngay lập tức.
-            </p>
           </div>
         </div>
 

@@ -280,12 +280,11 @@ describe('PaymentService (PayOS Integration)', () => {
       expect(res.status).toBe(OrderStatus.CONTACTED);
       expect(prisma.order.update).toHaveBeenCalledWith({
         where: { id: 'order-uuid-1' },
-        data: expect.objectContaining({
+        data: {
           status: OrderStatus.CONTACTED,
           transactionId: 'FT261207001',
           paidAt: expect.any(Date),
-          adminNote: expect.stringContaining('[PayOS Auto-Paid]'),
-        }),
+        },
         include: { asset: { select: { title: true } } },
       });
       expect(notificationsService.sendOrderPaidReceiptEmail).toHaveBeenCalledWith(
