@@ -1,7 +1,10 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
 } from '@nestjs/common';
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { CreateOrderDto } from './dto/create-order.dto';
@@ -11,8 +14,83 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { generateOrderCode } from '../../common/utils/generate.util';
 
 @Injectable()
-export class OrderService {
+export class OrderService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(OrderService.name);
+  private readonly ORDER_EXPIRE_MS = 30 * 60 * 1000; // 30 phút chưa thanh toán -> Tự hủy
+  private cleanupTimer: NodeJS.Timeout | null = null;
+
   constructor(private readonly prisma: PrismaService) { }
+
+  onModuleInit() {
+    // Quét tự động mỗi 5 phút để hủy đơn NEW_REQUEST quá 30 phút và hoàn lại lượt Coupon
+    this.cleanupTimer = setInterval(() => {
+      this.cancelExpiredPendingOrders().catch((err) => {
+        this.logger.warn(`Cleanup expired orders skipped: ${String(err)}`);
+      });
+    }, 5 * 60 * 1000);
+    // Không chặn tiến trình Node/Jest thoát
+    this.cleanupTimer.unref?.();
+  }
+
+  onModuleDestroy() {
+    if (this.cleanupTimer) {
+      clearInterval(this.cleanupTimer);
+      this.cleanupTimer = null;
+    }
+  }
+
+  /**
+   * Tự động hủy các đơn hàng NEW_REQUEST quá hạn 30 phút chưa thanh toán và hoàn lại lượt Coupon (nếu có)
+   */
+  async cancelExpiredPendingOrders() {
+    const cutoff = new Date(Date.now() - this.ORDER_EXPIRE_MS);
+    const expiredOrders = await this.prisma.order.findMany({
+      where: {
+        status: OrderStatus.NEW_REQUEST,
+        paidAt: null,
+        createdAt: { lt: cutoff },
+      },
+      select: {
+        id: true,
+        orderCode: true,
+        couponId: true,
+        adminNote: true,
+      },
+    });
+
+    if (expiredOrders.length === 0) return { cancelledCount: 0 };
+
+    const txOps: any[] = [];
+    for (const ord of expiredOrders) {
+      const expireNote = '[Hệ thống] Tự động hủy đơn quá hạn 30 phút chưa thanh toán';
+      const mergedNote = ord.adminNote ? `${ord.adminNote}\n${expireNote}` : expireNote;
+
+      txOps.push(
+        this.prisma.order.update({
+          where: { id: ord.id },
+          data: {
+            status: OrderStatus.CANCELLED,
+            adminNote: mergedNote,
+          },
+        }),
+      );
+
+      if (ord.couponId) {
+        txOps.push(
+          this.prisma.coupon.updateMany({
+            where: { id: ord.couponId, usedCount: { gt: 0 } },
+            data: { usedCount: { decrement: 1 } },
+          }),
+        );
+      }
+    }
+
+    await this.prisma.$transaction(txOps);
+    this.logger.log(
+      `Auto-cancelled ${expiredOrders.length} expired unpaid orders (>30m) and restored coupons.`,
+    );
+    return { cancelledCount: expiredOrders.length };
+  }
 
   // 1. CREATE: Tạo đơn hàng mới
   async create(userId: string, dto: CreateOrderDto) {
@@ -125,6 +203,9 @@ export class OrderService {
 
   // 2. READ ALL: Lấy danh sách đơn (Admin lấy hết, User chỉ lấy đơn của mình)
   async findAll(userId: string, userRole: Role, status?: OrderStatus, search?: string) {
+    // Dọn dẹp nhẹ các đơn quá hạn 30p trước khi trả danh sách cho Admin/User
+    await this.cancelExpiredPendingOrders().catch(() => undefined);
+
     const where: any = {};
 
     // Nếu không phải ADMIN -> Bắt buộc chỉ lấy đơn của user đó

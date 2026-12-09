@@ -10,7 +10,6 @@ import {
   Landmark,
   CreditCard,
   User,
-  DollarSign,
   Sparkles,
   Loader2,
 } from "lucide-react";
@@ -94,7 +93,7 @@ export default function AdminSettingsPage() {
             Cài đặt
           </h1>
           <p className="text-xs text-[#78716c]">
-            Quản lý thông tin thương hiệu, Zalo hotline, email liên hệ, tài khoản VietQR và tỷ giá USD/VND
+            Quản lý thông tin thương hiệu, Zalo hotline, email liên hệ và tài khoản VietQR
           </p>
         </div>
       </div>
@@ -221,23 +220,6 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="font-semibold block">Tỷ giá quy đổi (1 USD → VNĐ)</label>
-              <div className="relative">
-                <DollarSign className="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="number"
-                  min={1000}
-                  step={100}
-                  required
-                  value={form.usdToVndRate}
-                  onChange={(e) =>
-                    setForm({ ...form, usdToVndRate: Number(e.target.value) })
-                  }
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] font-mono focus:outline-none focus:border-primary"
-                />
-              </div>
-            </div>
           </div>
         </div>
 

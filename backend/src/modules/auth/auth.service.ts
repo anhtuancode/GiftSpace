@@ -2,19 +2,14 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
-import { randomBytes } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 import { UserService } from '../users/user.service';
 import { LoginDto } from './dto/login.dto';
 import { registerDto } from './dto/register.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { PrismaService } from '../../core/prisma/prisma.service';
-
-interface PasswordResetEntry {
-  userId: string;
-  email: string;
-  expiresAt: number;
-}
+import { NotificationsService } from '../notifications/notifications.service';
 
 interface OAuthCodeEntry {
   result: {
@@ -35,14 +30,14 @@ export class AuthService {
   private readonly logger = new Logger(AuthService.name);
   private readonly oauthCodes = new Map<string, OAuthCodeEntry>();
   private readonly OAUTH_CODE_TTL_MS = 60 * 1000; // 60 giây
-  private readonly resetTokens = new Map<string, PasswordResetEntry>();
   private readonly RESET_TOKEN_TTL_MS = 15 * 60 * 1000; // 15 phút
 
   constructor(
     private readonly userService: UserService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
-    private readonly prisma: PrismaService
+    private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
   ) { }
 
   private async generateTokens(userId: string, email: string) {
@@ -202,17 +197,11 @@ export class AuthService {
     })
   }
 
-  private pruneExpiredResetTokens() {
-    const now = Date.now();
-    for (const [token, entry] of this.resetTokens.entries()) {
-      if (entry.expiresAt <= now) {
-        this.resetTokens.delete(token);
-      }
-    }
+  private hashResetToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
   }
 
   async forgotPassword(dto: ForgotPasswordDto) {
-    this.pruneExpiredResetTokens();
     const email = dto.email.trim().toLowerCase();
     const user = await this.userService.findByEmail(email);
 
@@ -224,19 +213,31 @@ export class AuthService {
     }
 
     const token = randomBytes(24).toString('hex');
-    this.resetTokens.set(token, {
-      userId: user.id,
-      email: user.email,
-      expiresAt: Date.now() + this.RESET_TOKEN_TTL_MS,
-    });
+    const tokenHash = this.hashResetToken(token);
+    const expiresAt = new Date(Date.now() + this.RESET_TOKEN_TTL_MS);
 
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000');
+    // Dọn token hết hạn/cũ của user và lưu token mới bền vững vào DB
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.deleteMany({
+        where: {
+          OR: [{ userId: user.id }, { expiresAt: { lte: new Date() } }],
+        },
+      }),
+      this.prisma.passwordResetToken.create({
+        data: {
+          tokenHash,
+          userId: user.id,
+          expiresAt,
+        },
+      }),
+    ]);
+
+    const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000').replace(/\/+$/, '');
     const resetLink = `${frontendUrl}/reset-password?token=${token}`;
     const isProduction = this.configService.get<string>('NODE_ENV') === 'production';
 
-    this.logger.log(
-      `[Password Reset] Email: ${user.email} | Token: ${token} | Link: ${resetLink}`,
-    );
+    await this.notificationsService.sendPasswordResetEmail(user.email, resetLink, token);
+    this.logger.log(`[Password Reset] Issued DB token for ${user.email}`);
 
     return {
       message: genericMessage,
@@ -245,30 +246,36 @@ export class AuthService {
   }
 
   async resetPassword(dto: ResetPasswordDto) {
-    this.pruneExpiredResetTokens();
-
     if (dto.newPassword !== dto.confirmPassword) {
       throw new BadRequestException('Mật khẩu mới và xác nhận mật khẩu không khớp');
     }
 
-    const entry = this.resetTokens.get(dto.token.trim());
-    if (!entry || entry.expiresAt <= Date.now()) {
-      this.resetTokens.delete(dto.token.trim());
+    const rawToken = dto.token.trim();
+    const tokenHash = this.hashResetToken(rawToken);
+    const record = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+    });
+
+    if (!record || record.usedAt !== null || record.expiresAt <= new Date()) {
       throw new BadRequestException('Mã đặt lại mật khẩu không hợp lệ hoặc đã hết hạn');
     }
 
-    // Xóa token ngay lập tức để chỉ sử dụng 1 lần
-    this.resetTokens.delete(dto.token.trim());
-
     const hashedPassword = await bcrypt.hash(dto.newPassword, 10);
 
-    await this.prisma.user.update({
-      where: { id: entry.userId },
-      data: {
-        password: hashedPassword,
-        refreshToken: null, // Thu hồi phiên đăng nhập cũ
-      },
-    });
+    // Đánh dấu đã dùng 1 lần, đổi mật khẩu và thu hồi phiên đăng nhập cũ trong $transaction
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.update({
+        where: { id: record.id },
+        data: { usedAt: new Date() },
+      }),
+      this.prisma.user.update({
+        where: { id: record.userId },
+        data: {
+          password: hashedPassword,
+          refreshToken: null,
+        },
+      }),
+    ]);
 
     return {
       message: 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.',

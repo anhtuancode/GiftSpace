@@ -11,6 +11,7 @@ import * as bcrypt from 'bcrypt';
 import { AuthService } from './auth.service';
 import { UserService } from '../users/user.service';
 import { PrismaService } from '../../core/prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -20,7 +21,18 @@ describe('AuthService', () => {
     updateRefreshToken: jest.Mock<any>;
   };
   let jwtService: { signAsync: jest.Mock<any> };
-  let prisma: { user: { update: jest.Mock<any>; findFirst: jest.Mock<any>; create: jest.Mock<any> } };
+  let notificationsService: { sendPasswordResetEmail: jest.Mock<any> };
+  let tokenStore: Map<string, any>;
+  let prisma: {
+    user: { update: jest.Mock<any>; findFirst: jest.Mock<any>; create: jest.Mock<any> };
+    passwordResetToken: {
+      deleteMany: jest.Mock<any>;
+      create: jest.Mock<any>;
+      findUnique: jest.Mock<any>;
+      update: jest.Mock<any>;
+    };
+    $transaction: jest.Mock<any>;
+  };
 
   beforeEach(async () => {
     userService = {
@@ -36,12 +48,41 @@ describe('AuthService', () => {
         .mockResolvedValueOnce('mock-refresh-token'),
     };
 
+    tokenStore = new Map<string, any>();
+
     prisma = {
       user: {
         update: jest.fn().mockResolvedValue({}),
         findFirst: jest.fn(),
         create: jest.fn(),
       },
+      passwordResetToken: {
+        deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+        create: jest.fn().mockImplementation(async ({ data }: any) => {
+          const rec = { id: 'prt-1', usedAt: null, ...data };
+          tokenStore.set(data.tokenHash, rec);
+          return rec;
+        }),
+        findUnique: jest.fn().mockImplementation(async ({ where }: any) => {
+          return tokenStore.get(where.tokenHash) ?? null;
+        }),
+        update: jest.fn().mockImplementation(async ({ where, data }: any) => {
+          for (const rec of tokenStore.values()) {
+            if (rec.id === where.id) {
+              Object.assign(rec, data);
+              return rec;
+            }
+          }
+          return null;
+        }),
+      },
+      $transaction: jest.fn().mockImplementation(async (ops: Promise<any>[]) => {
+        return Promise.all(ops);
+      }),
+    };
+
+    notificationsService = {
+      sendPasswordResetEmail: jest.fn().mockResolvedValue(undefined),
     };
 
     const configService = {
@@ -65,6 +106,7 @@ describe('AuthService', () => {
         { provide: JwtService, useValue: jwtService },
         { provide: ConfigService, useValue: configService },
         { provide: PrismaService, useValue: prisma },
+        { provide: NotificationsService, useValue: notificationsService },
       ],
     }).compile();
 
@@ -143,6 +185,12 @@ describe('AuthService', () => {
 
       const forgotRes = await service.forgotPassword({ email: 'member@giftspace.vn' });
       expect(forgotRes.devResetToken).toBeDefined();
+      expect(notificationsService.sendPasswordResetEmail).toHaveBeenCalledWith(
+        'member@giftspace.vn',
+        expect.stringContaining('/reset-password?token='),
+        forgotRes.devResetToken,
+      );
+      expect(prisma.passwordResetToken.create).toHaveBeenCalledTimes(1);
 
       const resetRes = await service.resetPassword({
         token: forgotRes.devResetToken!,

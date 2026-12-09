@@ -12,13 +12,14 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { CouponsModule } from './modules/coupons/coupons.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 
 @Module({
   imports: [ConfigModule.forRoot({
     isGlobal: true,
     validate,
     envFilePath: '.env',
-  }), PrismaModule, UsersModule, AuthModule, AssetsModule, OrdersModule, AnalyticsModule, PaymentModule, CouponsModule, SettingsModule],
+  }), PrismaModule, NotificationsModule, UsersModule, AuthModule, AssetsModule, OrdersModule, AnalyticsModule, PaymentModule, CouponsModule, SettingsModule],
   controllers: [AppController],
   providers: [AppService],
 })

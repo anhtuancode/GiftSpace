@@ -10,8 +10,14 @@ describe('OrderService', () => {
   let service: OrderService;
   let prisma: {
     asset: { findUnique: jest.Mock<any>; update: jest.Mock<any> };
-    coupon: { findUnique: jest.Mock<any>; update: jest.Mock<any> };
-    order: { findUnique: jest.Mock<any>; create: jest.Mock<any>; update: jest.Mock<any>; delete: jest.Mock<any> };
+    coupon: { findUnique: jest.Mock<any>; update: jest.Mock<any>; updateMany: jest.Mock<any> };
+    order: {
+      findUnique: jest.Mock<any>;
+      findMany: jest.Mock<any>;
+      create: jest.Mock<any>;
+      update: jest.Mock<any>;
+      delete: jest.Mock<any>;
+    };
     $transaction: jest.Mock<any>;
   };
 
@@ -24,9 +30,11 @@ describe('OrderService', () => {
       coupon: {
         findUnique: jest.fn(),
         update: jest.fn(),
+        updateMany: jest.fn(),
       },
       order: {
         findUnique: jest.fn().mockResolvedValue(null),
+        findMany: jest.fn().mockResolvedValue([]),
         create: jest.fn(),
         update: jest.fn(),
         delete: jest.fn(),
@@ -173,6 +181,35 @@ describe('OrderService', () => {
     expect(prisma.asset.update).toHaveBeenCalledWith({
       where: { id: 'asset-1' },
       data: { ordersCount: { decrement: 1 } },
+    });
+  });
+
+  it('tự động hủy các đơn NEW_REQUEST quá hạn 30 phút và hoàn lại lượt Coupon trong cancelExpiredPendingOrders()', async () => {
+    prisma.order.findMany.mockResolvedValue([
+      {
+        id: 'order-stale-1',
+        orderCode: 'GH-30M1',
+        couponId: 'coupon-1',
+        adminNote: null,
+      },
+      {
+        id: 'order-stale-2',
+        orderCode: 'GH-30M2',
+        couponId: null,
+        adminNote: 'Ghi chú sẵn',
+      },
+    ]);
+    prisma.order.update.mockResolvedValue({});
+    prisma.coupon.updateMany.mockResolvedValue({ count: 1 });
+    prisma.$transaction.mockImplementation(async (ops: any[]) => Promise.all(ops));
+
+    const res = await service.cancelExpiredPendingOrders();
+
+    expect(res.cancelledCount).toBe(2);
+    expect(prisma.order.update).toHaveBeenCalledTimes(2);
+    expect(prisma.coupon.updateMany).toHaveBeenCalledWith({
+      where: { id: 'coupon-1', usedCount: { gt: 0 } },
+      data: { usedCount: { decrement: 1 } },
     });
   });
 });

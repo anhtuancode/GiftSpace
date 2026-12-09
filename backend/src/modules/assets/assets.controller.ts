@@ -29,6 +29,11 @@ export class AssetsController {
   }
 
   // Các route tĩnh phải đặt TRƯỚC route động :idOrSlug để tránh route shadowing
+  @Get('demo-check')
+  checkDemoEmbeddable(@Query('url') url: string) {
+    return this.assetsService.checkDemoEmbeddable(url);
+  }
+
   @UseGuards(JwtAuthGuard)
   @Get('views/recent')
   getRecentViews(@Request() req: any) {

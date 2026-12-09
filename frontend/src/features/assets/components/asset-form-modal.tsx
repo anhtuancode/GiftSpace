@@ -237,12 +237,17 @@ export function AssetFormModal({
               />
             </div>
             <div>
-              <label className="font-semibold block mb-1">Link Mobile Live Demo</label>
+              <label className="font-semibold block mb-1">
+                Link Mobile Live Demo{" "}
+                <span className="font-normal text-[11px] text-[#78716c]">
+                  (Tùy chọn — dùng Link Web nếu bỏ trống)
+                </span>
+              </label>
               <input
                 type="url"
                 value={mobileDemoUrl}
                 onChange={(e) => setMobileDemoUrl(e.target.value)}
-                placeholder="https://..."
+                placeholder="https://... (để trống sẽ tự fallback sang Web Demo)"
                 className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
               />
             </div>

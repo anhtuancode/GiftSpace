@@ -11,17 +11,88 @@ import { PayOS, type Webhook } from '@payos/node';
 import * as QRCode from 'qrcode';
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { OrderStatus } from '@prisma/client';
 
 @Injectable()
 export class PaymentService {
   private readonly logger = new Logger(PaymentService.name);
+  private readonly ORDER_EXPIRE_MS = 30 * 60 * 1000; // 30 phút
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly settingsService: SettingsService,
     private readonly configService: ConfigService,
+    private readonly notificationsService: NotificationsService,
   ) {}
+
+  private notifyOrderPaidAsync(
+    order: {
+      orderCode: string;
+      customerName: string;
+      customerEmail: string;
+      customerPhone: string;
+      asset?: { title: string } | null;
+    },
+    paidAmountVnd: number,
+    transactionId: string | null,
+    providerLabel: string,
+  ) {
+    const payload = {
+      orderCode: order.orderCode,
+      customerName: order.customerName,
+      customerEmail: order.customerEmail,
+      customerPhone: order.customerPhone,
+      assetTitle: order.asset?.title || 'Template GiftSpace',
+      paidAmountVnd,
+      transactionId,
+      providerLabel,
+    };
+
+    Promise.allSettled([
+      this.notificationsService.sendOrderPaidReceiptEmail(payload),
+      this.notificationsService.sendAdminTelegramOrderPaidAlert(payload),
+    ]).catch((err) => {
+      this.logger.warn(`Async payment notifications failed: ${String(err)}`);
+    });
+  }
+
+  private async expireOrderIfOverdue(order: {
+    id: string;
+    orderCode: string;
+    status: OrderStatus;
+    paidAt: Date | null;
+    couponId: string | null;
+    adminNote: string | null;
+    createdAt: Date;
+  }): Promise<boolean> {
+    if (order.status !== OrderStatus.NEW_REQUEST || order.paidAt) return false;
+    if (Date.now() - new Date(order.createdAt).getTime() <= this.ORDER_EXPIRE_MS) {
+      return false;
+    }
+
+    const expireNote = '[Hệ thống] Tự động hủy đơn quá hạn 30 phút chưa thanh toán';
+    const mergedNote = order.adminNote ? `${order.adminNote}\n${expireNote}` : expireNote;
+
+    const txOps: any[] = [
+      this.prisma.order.update({
+        where: { id: order.id },
+        data: { status: OrderStatus.CANCELLED, adminNote: mergedNote },
+      }),
+    ];
+
+    if (order.couponId) {
+      txOps.push(
+        this.prisma.coupon.updateMany({
+          where: { id: order.couponId, usedCount: { gt: 0 } },
+          data: { usedCount: { decrement: 1 } },
+        }),
+      );
+    }
+
+    await this.prisma.$transaction(txOps);
+    return true;
+  }
 
   /**
    * Khởi tạo PayOS SDK client từ biến môi trường (tách thành method riêng để dễ mock trong unit test)
@@ -84,6 +155,12 @@ export class PaymentService {
 
     if (order.status === OrderStatus.COMPLETED || order.status === OrderStatus.CANCELLED) {
       throw new BadRequestException(`Đơn hàng #${orderCode} đã hoàn tất hoặc bị hủy`);
+    }
+
+    if (await this.expireOrderIfOverdue(order)) {
+      throw new BadRequestException(
+        `Đơn hàng #${orderCode} đã quá hạn thanh toán 30 phút và đã tự động hủy. Vui lòng tạo đơn mới.`,
+      );
     }
 
     // Giá trong DB đã lưu trực tiếp bằng VNĐ
@@ -218,10 +295,16 @@ export class PaymentService {
         status: true,
         totalAmount: true,
         payosOrderCode: true,
+        couponId: true,
         paidAt: true,
         transactionId: true,
         adminNote: true,
+        customerName: true,
+        customerEmail: true,
+        customerPhone: true,
+        createdAt: true,
         updatedAt: true,
+        asset: { select: { title: true } },
       },
     });
 
@@ -270,10 +353,16 @@ export class PaymentService {
                 status: true,
                 totalAmount: true,
                 payosOrderCode: true,
+                couponId: true,
                 paidAt: true,
                 transactionId: true,
                 adminNote: true,
+                customerName: true,
+                customerEmail: true,
+                customerPhone: true,
+                createdAt: true,
                 updatedAt: true,
+                asset: { select: { title: true } },
               },
             });
 
@@ -281,6 +370,7 @@ export class PaymentService {
             this.logger.log(
               `PayOS active-sync approved order #${order.orderCode} (${paidAmount} VND)`,
             );
+            this.notifyOrderPaidAsync(order, paidAmount, txRef, 'PayOS VietQR (Auto Sync)');
           }
         }
       } catch (error) {
@@ -289,6 +379,11 @@ export class PaymentService {
           `PayOS active-sync check skipped for #${order.orderCode}: ${String(error)}`,
         );
       }
+    }
+
+    // Nếu sau khi hỏi PayOS vẫn chưa thanh toán và đã quá 30 phút -> tự hủy & hoàn lượt Coupon
+    if (await this.expireOrderIfOverdue(order)) {
+      order = { ...order, status: OrderStatus.CANCELLED };
     }
 
     const isPaid =
@@ -300,6 +395,7 @@ export class PaymentService {
       orderCode: order.orderCode,
       status: order.status,
       isPaid,
+      isExpired: order.status === OrderStatus.CANCELLED,
       paidAt: order.paidAt,
       transactionId: order.transactionId,
       updatedAt: order.updatedAt,
@@ -312,6 +408,7 @@ export class PaymentService {
   async approvePayment(orderCode: string, adminNote?: string) {
     const order = await this.prisma.order.findUnique({
       where: { orderCode },
+      include: { asset: { select: { title: true } } },
     });
 
     if (!order) {
@@ -332,7 +429,15 @@ export class PaymentService {
         paidAt: order.paidAt ?? new Date(),
         adminNote: adminNote || 'Đã xác nhận thanh toán thủ công bởi Admin',
       },
+      include: { asset: { select: { title: true } } },
     });
+
+    this.notifyOrderPaidAsync(
+      updatedOrder,
+      Math.round(Number(updatedOrder.totalAmount)),
+      updatedOrder.transactionId ?? null,
+      'Duyệt thủ công bởi Admin',
+    );
 
     return {
       success: true,
@@ -380,6 +485,7 @@ export class PaymentService {
     let order = verifiedData.orderCode
       ? await this.prisma.order.findUnique({
           where: { payosOrderCode: BigInt(verifiedData.orderCode) },
+          include: { asset: { select: { title: true } } },
         })
       : null;
 
@@ -390,6 +496,7 @@ export class PaymentService {
       if (matchedCode) {
         order = await this.prisma.order.findUnique({
           where: { orderCode: matchedCode },
+          include: { asset: { select: { title: true } } },
         });
       }
     }
@@ -472,9 +579,16 @@ export class PaymentService {
         transactionId: verifiedData.reference || null,
         adminNote: mergedAdminNote,
       },
+      include: { asset: { select: { title: true } } },
     });
 
     this.logger.log(`PayOS auto-approved order #${updatedOrder.orderCode}`);
+    this.notifyOrderPaidAsync(
+      updatedOrder,
+      paidAmount,
+      updatedOrder.transactionId ?? null,
+      'PayOS Webhook Tự động',
+    );
 
     return {
       received: true,

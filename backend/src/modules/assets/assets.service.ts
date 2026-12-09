@@ -1,5 +1,12 @@
 // backend/src/modules/assets/assets.service.ts
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { QueryAssetDto } from './dto/query-asset.dto';
 import { CreateAssetDto } from './dto/create-asset.dto';
@@ -210,5 +217,237 @@ export class AssetsService {
       price: Number(s.asset.price),
       originalPrice: Number(s.asset.originalPrice),
     }));
+  }
+
+  // 6. Kiểm tra an toàn URL demo có cho phép nhúng iframe hay không (Chống SSRF)
+  async checkDemoEmbeddable(rawUrl: string) {
+    if (!rawUrl || !rawUrl.trim()) {
+      throw new BadRequestException('Thiếu tham số url để kiểm tra Live Demo');
+    }
+
+    let currentUrl = await this.assertPublicHttpUrl(rawUrl.trim());
+    const maxRedirects = 3;
+
+    try {
+      for (let hop = 0; hop <= maxRedirects; hop++) {
+        const res = await this.fetchHeadersWithTimeout(currentUrl);
+
+        if (res.status >= 300 && res.status < 400) {
+          const location = res.headers.get('location');
+          await res.body?.cancel();
+          if (!location || hop === maxRedirects) {
+            return {
+              url: currentUrl.toString(),
+              embeddable: true,
+              checked: false,
+              reason: null,
+            };
+          }
+          const nextCandidate = new URL(location, currentUrl).toString();
+          currentUrl = await this.assertPublicHttpUrl(nextCandidate);
+          continue;
+        }
+
+        const policyResult = this.evaluateFramePolicy(res.headers);
+        await res.body?.cancel();
+
+        return {
+          url: currentUrl.toString(),
+          embeddable: policyResult.embeddable,
+          checked: true,
+          reason: policyResult.reason,
+        };
+      }
+    } catch (error) {
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+      return {
+        url: currentUrl.toString(),
+        embeddable: true,
+        checked: false,
+        reason: null,
+      };
+    }
+
+    return {
+      url: currentUrl.toString(),
+      embeddable: true,
+      checked: false,
+      reason: null,
+    };
+  }
+
+  private async fetchHeadersWithTimeout(targetUrl: URL): Promise<Response> {
+    const headers = {
+      'User-Agent':
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    };
+
+    const runFetch = async (method: 'HEAD' | 'GET') => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000);
+      try {
+        return await fetch(targetUrl.toString(), {
+          method,
+          headers,
+          redirect: 'manual',
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
+    };
+
+    const headRes = await runFetch('HEAD');
+    if (headRes.status === 405 || headRes.status === 501) {
+      await headRes.body?.cancel();
+      return runFetch('GET');
+    }
+    return headRes;
+  }
+
+  private evaluateFramePolicy(headers: Headers): {
+    embeddable: boolean;
+    reason: string | null;
+  } {
+    const xFrameOptions = (headers.get('x-frame-options') || '').trim().toLowerCase();
+    if (xFrameOptions === 'deny' || xFrameOptions === 'sameorigin') {
+      return {
+        embeddable: false,
+        reason: `Trang web chặn nhúng trong khung giả lập (X-Frame-Options: ${xFrameOptions.toUpperCase()}).`,
+      };
+    }
+
+    const csp = headers.get('content-security-policy') || '';
+    const directives = csp
+      .split(';')
+      .map((part) => part.trim())
+      .filter(Boolean);
+
+    const frameAncestors = directives.find((d) =>
+      d.toLowerCase().startsWith('frame-ancestors'),
+    );
+
+    if (frameAncestors) {
+      const sources = frameAncestors
+        .split(/\s+/)
+        .slice(1)
+        .map((s) => s.toLowerCase());
+
+      const allowsAnyExternal = sources.some(
+        (s) => s === '*' || s === 'https:' || s === 'http:',
+      );
+
+      if (!allowsAnyExternal) {
+        return {
+          embeddable: false,
+          reason:
+            'Trang web áp dụng chính sách Content-Security-Policy (frame-ancestors) không cho phép nhúng từ tên miền ngoài.',
+        };
+      }
+    }
+
+    return { embeddable: true, reason: null };
+  }
+
+  private async assertPublicHttpUrl(rawUrl: string): Promise<URL> {
+    let parsed: URL;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      throw new BadRequestException('URL demo không hợp lệ');
+    }
+
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new BadRequestException('Chỉ hỗ trợ URL HTTP hoặc HTTPS');
+    }
+    if (parsed.username || parsed.password) {
+      throw new BadRequestException('URL không được chứa thông tin đăng nhập');
+    }
+
+    const host = parsed.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+    if (
+      !host ||
+      host === 'localhost' ||
+      host.endsWith('.localhost') ||
+      host.endsWith('.local') ||
+      host.endsWith('.internal')
+    ) {
+      throw new BadRequestException('Không được phép truy cập địa chỉ nội bộ');
+    }
+
+    if (isIP(host) !== 0) {
+      if (this.isPrivateOrReservedIp(host)) {
+        throw new BadRequestException('Không được phép truy cập IP nội bộ');
+      }
+      return parsed;
+    }
+
+    let records: { address: string }[];
+    try {
+      records = await lookup(host, { all: true });
+    } catch {
+      throw new BadRequestException('Không thể phân giải tên miền của URL demo');
+    }
+
+    if (!records.length || records.some((r) => this.isPrivateOrReservedIp(r.address))) {
+      throw new BadRequestException('Tên miền trỏ tới dải IP không hợp lệ');
+    }
+
+    return parsed;
+  }
+
+  private isPrivateOrReservedIp(ip: string): boolean {
+    const normalized = ip.replace(/^\[|\]$/g, '').toLowerCase();
+    const version = isIP(normalized);
+
+    if (version === 4) {
+      const octets = normalized.split('.').map((n) => Number(n));
+      if (octets.length !== 4 || octets.some((n) => Number.isNaN(n))) return true;
+      const [a, b, c] = octets;
+
+      if (a === 0 || a === 10 || a === 127) return true;
+      if (a === 100 && b >= 64 && b <= 127) return true;
+      if (a === 169 && b === 254) return true;
+      if (a === 172 && b >= 16 && b <= 31) return true;
+      if (a === 192 && b === 0 && (c === 0 || c === 2)) return true;
+      if (a === 192 && b === 168) return true;
+      if (a === 198 && (b === 18 || b === 19)) return true;
+      if (a === 198 && b === 51 && c === 100) return true;
+      if (a === 203 && b === 0 && c === 113) return true;
+      if (a >= 224) return true;
+      return false;
+    }
+
+    if (version === 6) {
+      if (normalized === '::' || normalized === '::1') return true;
+      if (normalized.startsWith('::ffff:')) {
+        const mapped = normalized.slice(7);
+        if (isIP(mapped) === 4) {
+          return this.isPrivateOrReservedIp(mapped);
+        }
+        const hexParts = mapped.split(':');
+        if (hexParts.length === 2) {
+          const high = parseInt(hexParts[0], 16);
+          const low = parseInt(hexParts[1], 16);
+          if (!Number.isNaN(high) && !Number.isNaN(low)) {
+            const ipv4 = `${(high >> 8) & 0xff}.${high & 0xff}.${(low >> 8) & 0xff}.${low & 0xff}`;
+            return this.isPrivateOrReservedIp(ipv4);
+          }
+        }
+        return true;
+      }
+
+      const firstHex = normalized.split(':')[0] || '';
+      if (/^fe[89ab][0-9a-f]?$/i.test(firstHex)) return true; // fe80::/10 link-local
+      if (/^f[cd][0-9a-f]{0,2}$/i.test(firstHex)) return true; // fc00::/7 ULA
+      if (/^ff[0-9a-f]{0,2}$/i.test(firstHex)) return true; // ff00::/8 multicast
+      if (/^fec[0-9a-f]?$/i.test(firstHex)) return true; // site-local
+      return false;
+    }
+
+    return true;
   }
 }

@@ -54,6 +54,40 @@ class EnvironmentVariables {
   @IsString()
   @IsOptional()
   PAYOS_CHECKSUM_KEY?: string;
+
+  // Email (Resend hoặc SMTP Nodemailer)
+  @IsString()
+  @IsOptional()
+  RESEND_API_KEY?: string;
+
+  @IsString()
+  @IsOptional()
+  MAIL_FROM?: string;
+
+  @IsString()
+  @IsOptional()
+  SMTP_HOST?: string;
+
+  @IsNumber()
+  @IsOptional()
+  SMTP_PORT?: number;
+
+  @IsString()
+  @IsOptional()
+  SMTP_USER?: string;
+
+  @IsString()
+  @IsOptional()
+  SMTP_PASS?: string;
+
+  // Telegram Bot Alert cho Admin
+  @IsString()
+  @IsOptional()
+  TELEGRAM_BOT_TOKEN?: string;
+
+  @IsString()
+  @IsOptional()
+  TELEGRAM_CHAT_ID?: string;
 }
 
 export function validate(config: Record<string, unknown>) {

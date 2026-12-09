@@ -12,13 +12,20 @@ import { createHmac } from 'crypto';
 import { PaymentService } from './payment.service';
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { SettingsService } from '../settings/settings.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 describe('PaymentService (PayOS Integration)', () => {
   let service: PaymentService;
   let prisma: {
     order: { findUnique: jest.Mock<any>; update: jest.Mock<any> };
+    coupon: { updateMany: jest.Mock<any> };
+    $transaction: jest.Mock<any>;
   };
   let settingsService: { getSettings: jest.Mock<any> };
+  let notificationsService: {
+    sendOrderPaidReceiptEmail: jest.Mock<any>;
+    sendAdminTelegramOrderPaidAlert: jest.Mock<any>;
+  };
   let mockPayosCreate: jest.Mock<any>;
   let mockPayosGet: jest.Mock<any>;
 
@@ -38,6 +45,15 @@ describe('PaymentService (PayOS Integration)', () => {
         findUnique: jest.fn(),
         update: jest.fn(),
       },
+      coupon: {
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+      },
+      $transaction: jest.fn().mockImplementation(async (ops: any[]) => Promise.all(ops)),
+    };
+
+    notificationsService = {
+      sendOrderPaidReceiptEmail: jest.fn().mockResolvedValue(undefined),
+      sendAdminTelegramOrderPaidAlert: jest.fn().mockResolvedValue(undefined),
     };
 
     settingsService = {
@@ -71,6 +87,7 @@ describe('PaymentService (PayOS Integration)', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: SettingsService, useValue: settingsService },
         { provide: ConfigService, useValue: configService },
+        { provide: NotificationsService, useValue: notificationsService },
       ],
     }).compile();
 
@@ -92,6 +109,10 @@ describe('PaymentService (PayOS Integration)', () => {
         orderCode: 'GH-8821',
         totalAmount: new Decimal(1250000),
         status: OrderStatus.NEW_REQUEST,
+        paidAt: null,
+        couponId: null,
+        adminNote: null,
+        createdAt: new Date(),
         customerName: 'Nguyen Van A',
         customerEmail: 'a@example.com',
         customerPhone: '0901234567',
@@ -144,6 +165,10 @@ describe('PaymentService (PayOS Integration)', () => {
         orderCode: 'GH-5555',
         totalAmount: new Decimal(590000),
         status: OrderStatus.NEW_REQUEST,
+        paidAt: null,
+        couponId: null,
+        adminNote: null,
+        createdAt: new Date(),
         customerName: 'Tran B',
         customerEmail: 'b@example.com',
         customerPhone: '0911111111',
@@ -241,6 +266,10 @@ describe('PaymentService (PayOS Integration)', () => {
         id: 'order-uuid-1',
         orderCode: 'GH-8821',
         status: OrderStatus.CONTACTED,
+        customerName: 'Nguyen Van A',
+        customerEmail: 'a@example.com',
+        customerPhone: '0901234567',
+        asset: { title: 'Lumina Portfolio' },
         paidAt: new Date('2026-12-07T19:30:00'),
         transactionId: 'FT261207001',
         adminNote: '[PayOS Auto-Paid] ...',
@@ -265,7 +294,16 @@ describe('PaymentService (PayOS Integration)', () => {
           paidAt: expect.any(Date),
           adminNote: expect.stringContaining('[PayOS Auto-Paid]'),
         }),
+        include: { asset: { select: { title: true } } },
       });
+      expect(notificationsService.sendOrderPaidReceiptEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orderCode: 'GH-8821',
+          customerEmail: 'a@example.com',
+          paidAmountVnd: 1249500,
+        }),
+      );
+      expect(notificationsService.sendAdminTelegramOrderPaidAlert).toHaveBeenCalledTimes(1);
     });
 
     it('cảnh báo và KHÔNG tự động duyệt khi khách chuyển thiếu tiền (underpaid)', async () => {
@@ -357,6 +395,8 @@ describe('PaymentService (PayOS Integration)', () => {
         totalAmount: new Decimal(2550),
         payosOrderCode: BigInt(123456789),
         paidAt: null,
+        couponId: null,
+        createdAt: new Date(),
         transactionId: null,
         adminNote: null,
         updatedAt: new Date(),
@@ -381,8 +421,12 @@ describe('PaymentService (PayOS Integration)', () => {
         id: 'order-uuid-6331',
         orderCode: 'GH-6331',
         status: OrderStatus.CONTACTED,
-        totalAmount: new Decimal(0.1),
+        totalAmount: new Decimal(2550),
         payosOrderCode: BigInt(123456789),
+        customerName: 'Nguyen Van C',
+        customerEmail: 'c@example.com',
+        customerPhone: '0909998887',
+        asset: { title: 'Nexus SaaS' },
         paidAt: new Date('2026-12-08T16:44:00'),
         transactionId: 'FT261208999',
         adminNote: '[PayOS Auto-Paid] ...',
@@ -395,6 +439,40 @@ describe('PaymentService (PayOS Integration)', () => {
       expect(res.isPaid).toBe(true);
       expect(res.status).toBe(OrderStatus.CONTACTED);
       expect(res.transactionId).toBe('FT261208999');
+      expect(notificationsService.sendOrderPaidReceiptEmail).toHaveBeenCalledTimes(1);
+    });
+
+    it('tự động hủy đơn NEW_REQUEST quá hạn 30 phút và hoàn lại lượt Coupon khi kiểm tra trạng thái', async () => {
+      const oldCreatedAt = new Date(Date.now() - 35 * 60 * 1000);
+      prisma.order.findUnique.mockResolvedValue({
+        id: 'order-expired-1',
+        orderCode: 'GH-EX30',
+        status: OrderStatus.NEW_REQUEST,
+        totalAmount: new Decimal(500000),
+        payosOrderCode: null,
+        paidAt: null,
+        couponId: 'coupon-used-1',
+        createdAt: oldCreatedAt,
+        transactionId: null,
+        adminNote: null,
+        updatedAt: oldCreatedAt,
+      });
+
+      const res = await service.checkOrderStatus('GH-EX30');
+
+      expect(res.status).toBe(OrderStatus.CANCELLED);
+      expect(res.isExpired).toBe(true);
+      expect(prisma.order.update).toHaveBeenCalledWith({
+        where: { id: 'order-expired-1' },
+        data: {
+          status: OrderStatus.CANCELLED,
+          adminNote: expect.stringContaining('30 phút'),
+        },
+      });
+      expect(prisma.coupon.updateMany).toHaveBeenCalledWith({
+        where: { id: 'coupon-used-1', usedCount: { gt: 0 } },
+        data: { usedCount: { decrement: 1 } },
+      });
     });
 
     it('chuyển trạng thái NEW_REQUEST -> CONTACTED khi Admin duyệt thủ công', async () => {
@@ -406,6 +484,11 @@ describe('PaymentService (PayOS Integration)', () => {
       prisma.order.update.mockResolvedValue({
         orderCode: 'GH-2002',
         status: OrderStatus.CONTACTED,
+        totalAmount: new Decimal(890000),
+        customerName: 'Le D',
+        customerEmail: 'd@example.com',
+        customerPhone: '0907776665',
+        asset: { title: 'Aurora Landing' },
         adminNote: 'Đã nhận tiền MB',
       });
 
@@ -418,7 +501,9 @@ describe('PaymentService (PayOS Integration)', () => {
           paidAt: expect.any(Date),
           adminNote: 'Đã nhận tiền MB',
         },
+        include: { asset: { select: { title: true } } },
       });
+      expect(notificationsService.sendAdminTelegramOrderPaidAlert).toHaveBeenCalledTimes(1);
     });
   });
 });

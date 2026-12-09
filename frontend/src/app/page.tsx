@@ -166,7 +166,7 @@ export default function HomePage() {
         title: tpl.title,
         author: tpl.creator?.name || "Studio Aurora",
         price: formattedPrice,
-        demoUrl: tpl.mobileDemoUrl || "https://nextjs.org",
+        demoUrl: tpl.mobileDemoUrl || tpl.webDemoUrl || "https://nextjs.org",
         techStack: Array.isArray(tpl.techStack)
           ? tpl.techStack
           : ["Figma", "Next.js 15", "Tailwind"],
