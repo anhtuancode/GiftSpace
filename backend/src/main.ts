@@ -20,10 +20,15 @@ async function bootstrap() {
   const globalPrefix = configService.get<string>('API_PREFIX', 'api/v1');
   app.setGlobalPrefix(globalPrefix);
 
-  // 4. CORS cho Frontend Next.js
-  const clientUrl = configService.get<string>('CLIENT_URL', 'http://localhost:3000');
+  // 4. CORS cho Frontend Next.js (loại bỏ dấu '/' cuối nếu có để khớp Origin header trình duyệt)
+  const rawClientUrl = configService.get<string>('CLIENT_URL', 'http://localhost:3000');
+  const allowedOrigins = rawClientUrl
+    .split(',')
+    .map((u) => u.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
   app.enableCors({
-    origin: clientUrl,
+    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });
