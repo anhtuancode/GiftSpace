@@ -20,6 +20,8 @@ export interface OrderItem {
   customerNote?: string | null;
   adminNote?: string | null;
   resultUrl?: string | null;
+  paidAt?: string | null;
+  transactionId?: string | null;
   totalAmount: number | string;
   status: "NEW_REQUEST" | "CONTACTED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
   createdAt: string;
@@ -35,7 +37,7 @@ export interface CreateOrderPayload {
   customerEmail: string;
   customerNote?: string;
   couponCode?: string;
-  paymentMethod?: "VIETQR" | "ZALO_DIRECT";
+  paymentMethod?: "VIETQR";
 }
 
 async function getAuthHeaders() {
@@ -48,7 +50,7 @@ async function getAuthHeaders() {
   };
 }
 
-// 1. Tạo đơn hàng mới (Dành cho trang Checkout hoặc Admin tạo hộ khách)
+// 1. Tạo phiên thanh toán mới (chỉ xuất hiện lên Admin sau khi PayOS xác nhận đã chuyển tiền)
 export async function createOrderAction(payload: CreateOrderPayload) {
   try {
     const headers = await getAuthHeaders();
@@ -62,12 +64,12 @@ export async function createOrderAction(payload: CreateOrderPayload) {
     if (!res.ok) {
       return {
         success: false,
-        message: json.message || "Tạo đơn hàng thất bại",
+        message: Array.isArray(json?.message)
+          ? json.message[0]
+          : json.message || "Khởi tạo phiên thanh toán thất bại",
       };
     }
 
-    revalidatePath("/admin/orders");
-    revalidatePath("/admin");
     const data = json?.data?.data || json?.data || json;
     return { success: true, data: data as OrderItem };
   } catch (error) {
@@ -76,7 +78,31 @@ export async function createOrderAction(payload: CreateOrderPayload) {
   }
 }
 
-// 2. Lấy danh sách đơn hàng
+// Hủy phiên chờ quét QR trước khi chuyển khoản (hoàn lại mã giảm giá ngay lập tức)
+export async function cancelPendingOrderAction(orderCode: string) {
+  try {
+    const headers = await getAuthHeaders();
+    const res = await fetch(`${BASE_URL}/orders/${encodeURIComponent(orderCode)}/cancel-pending`, {
+      method: "POST",
+      headers,
+    });
+
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        success: false,
+        message: json?.message || "Không thể hủy phiên chờ thanh toán",
+      };
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error("Lỗi cancelPendingOrderAction:", error);
+    return { success: false, message: "Lỗi kết nối Backend" };
+  }
+}
+
+// 2. Lấy danh sách đơn hàng đã thanh toán cho Admin
 export async function fetchOrdersAction(): Promise<OrderItem[]> {
   try {
     const headers = await getAuthHeaders();
@@ -97,15 +123,14 @@ export async function fetchOrdersAction(): Promise<OrderItem[]> {
   }
 }
 
-// 3. Cập nhật đơn hàng
+// 3. Cập nhật tiến độ bàn giao đơn hàng đã thanh toán (chỉ sửa status sau thanh toán, resultUrl, adminNote)
 export async function updateOrderAction(
   id: string,
   payload: {
     status?: string;
-    totalAmount?: number;
     adminNote?: string;
     resultUrl?: string;
-  }
+  },
 ) {
   try {
     const headers = await getAuthHeaders();
@@ -152,35 +177,14 @@ export async function deleteOrderAction(id: string) {
   }
 }
 
-// 5. Duyệt thanh toán nhanh (kích hoạt Polling phía client)
-export async function approveOrderPaymentAction(orderCode: string) {
-  try {
-    const headers = await getAuthHeaders();
-    const res = await fetch(`${BASE_URL}/payment/approve/${orderCode}`, {
-      method: "POST",
-      headers,
-    });
-
-    const json = await res.json();
-    if (!res.ok) {
-      return { success: false, message: json.message || "Không thể duyệt thanh toán" };
-    }
-
-    revalidatePath("/admin/orders");
-    revalidatePath("/admin");
-    return { success: true, data: json.data || json };
-  } catch (error) {
-    console.error("Lỗi approveOrderPaymentAction:", error);
-    return { success: false, message: "Lỗi kết nối Backend" };
-  }
-}
-
 export interface PublicOrderDetail {
   orderCode: string;
   customerName: string;
   customerPhone: string;
   status: "NEW_REQUEST" | "CONTACTED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
   totalAmount: number | string;
+  paidAt?: string | null;
+  transactionId?: string | null;
   resultUrl?: string | null;
   adminNote?: string | null;
   createdAt: string;

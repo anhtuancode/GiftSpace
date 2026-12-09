@@ -1,10 +1,7 @@
 import {
   IsEnum,
-  IsNumber,
   IsOptional,
   IsString,
-  IsUrl,
-  Min,
 } from 'class-validator';
 import { OrderStatus } from '@prisma/client';
 
@@ -20,9 +17,4 @@ export class UpdateOrderDto {
   @IsString()
   @IsOptional()
   resultUrl?: string;
-
-  @IsNumber()
-  @Min(0)
-  @IsOptional()
-  totalAmount?: number;
 }

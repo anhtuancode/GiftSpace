@@ -20,8 +20,8 @@ import {
 import { getSystemSettingsAction } from "@/features/settings/actions/settings.actions";
 
 const STEPS = [
-  { key: "NEW_REQUEST", title: "Khởi tạo đơn", desc: "Chờ thanh toán VietQR" },
-  { key: "CONTACTED", title: "Đã xác nhận", desc: "Admin đã nhận tiền & liên hệ" },
+  { key: "NEW_REQUEST", title: "Khởi tạo QR", desc: "Chờ thanh toán PayOS" },
+  { key: "CONTACTED", title: "Đã thanh toán", desc: "PayOS đã tự động xác nhận tiền" },
   { key: "IN_PROGRESS", title: "Đang thiết lập", desc: "Đang cài đặt & tối ưu mã nguồn" },
   { key: "COMPLETED", title: "Hoàn tất & Bàn giao", desc: "Đã xuất bản link hoàn thiện" },
 ];
@@ -133,7 +133,14 @@ export default function OrderTrackingPage({
           </div>
 
           {/* Hộp Bàn giao kết quả (Nếu đã hoàn thành & có link) */}
-          {order.resultUrl ? (
+          {order.status === "CANCELLED" ? (
+            <div className="p-5 rounded-2xl bg-red-50 border border-red-200 space-y-2 text-xs">
+              <p className="font-bold text-red-700">Phiên thanh toán / đơn hàng đã bị hủy hoặc hết hạn</p>
+              <p className="text-red-600">
+                Mã QR hết hạn 15 phút hoặc giao dịch đã đóng. Bạn có thể quay lại trang chủ để đặt lại bất kỳ lúc nào.
+              </p>
+            </div>
+          ) : order.resultUrl ? (
             <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-500/30 space-y-3">
               <div className="flex items-center gap-2 text-emerald-800 font-bold text-sm">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />

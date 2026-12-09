@@ -11,7 +11,7 @@ export function OverviewStats({ kpis, totalTemplates }: OverviewStatsProps) {
   const revGrowth = kpis?.revenue?.growthRate ?? 0;
 
   const orders = kpis?.newOrders?.current ?? 0;
-  const completionRate = kpis?.newOrders?.completionRate ?? 100;
+  const completionRate = kpis?.newOrders?.completionRate ?? 0;
   const orderGrowth = kpis?.newOrders?.growthRate ?? 0;
 
   const totalAssets = kpis?.activeAssets?.total ?? (totalTemplates ?? 0);

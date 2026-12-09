@@ -67,6 +67,10 @@ export default function CheckoutPaymentPage({
         setTimeout(() => {
           router.push(`/order-tracking/${orderCode}`);
         }, 1500);
+      } else if (statusRes?.isExpired) {
+        if (pollingRef.current) clearInterval(pollingRef.current);
+        showToast("Mã VietQR đã hết hạn hoặc bị hủy. Đang quay về trang thanh toán...", "error");
+        router.push("/checkout");
       }
     }, 2500);
 

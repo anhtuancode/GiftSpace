@@ -45,6 +45,15 @@ export class OrderController {
     return this.orderService.create(userId, createOrderDto);
   }
 
+  @Post(':orderCode/cancel-pending')
+  @UseGuards(JwtAuthGuard)
+  cancelPendingOrder(
+    @Param('orderCode') orderCode: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    return this.orderService.cancelPendingOrder(orderCode, userId);
+  }
+
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
@@ -93,6 +102,8 @@ export class OrderController {
       customerPhone: order.customerPhone,
       status: order.status,
       totalAmount: order.totalAmount,
+      paidAt: order.paidAt,
+      transactionId: order.transactionId,
       resultUrl: order.resultUrl,
       adminNote: order.adminNote,
       createdAt: order.createdAt,

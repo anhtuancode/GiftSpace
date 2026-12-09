@@ -26,6 +26,7 @@ import {
 import { fetchAssets, AssetItem } from "@/features/assets/api/get-assets";
 import {
   createOrderAction,
+  cancelPendingOrderAction,
   OrderItem,
 } from "@/features/orders/actions/order-admin.actions";
 import {
@@ -135,7 +136,7 @@ function CheckoutContent() {
     };
   }, [slug]);
 
-  // 2. Polling kiểm tra trạng thái đơn hàng mỗi 2.5 giây khi đã tạo đơn -> Tự động chuyển hướng sau 1.5s khi đã thanh toán
+  // 2. Polling kiểm tra trạng thái thanh toán mỗi 2.5 giây -> Tự động chuyển hướng sau 1.5s khi PayOS báo đã nhận tiền
   useEffect(() => {
     if (!createdOrder?.orderCode || isPaid) return;
 
@@ -148,6 +149,12 @@ function CheckoutContent() {
         setTimeout(() => {
           router.push(`/order-tracking/${createdOrder.orderCode}`);
         }, 1500);
+      } else if (res?.isExpired) {
+        if (pollingRef.current) clearInterval(pollingRef.current);
+        setCreatedOrder(null);
+        setPaymentData(null);
+        setQrError(null);
+        showToast("Mã VietQR đã hết hạn hoặc bị hủy. Vui lòng tạo lại mã mới.", "error");
       }
     }, 2500);
 
@@ -156,7 +163,7 @@ function CheckoutContent() {
     };
   }, [createdOrder?.orderCode, isPaid, router, showToast]);
 
-  // Hàm khởi tạo / thử lại mã QR PayOS cho đơn hàng đã tạo
+  // Hàm khởi tạo / thử lại mã QR PayOS cho phiên chờ thanh toán
   const generatePayOSQr = async (orderCode: string) => {
     setGeneratingQr(true);
     setQrError(null);
@@ -165,11 +172,7 @@ function CheckoutContent() {
 
     if (qrRes.success && qrRes.data) {
       setPaymentData(qrRes.data);
-      if (qrRes.data.provider === "VIETQR_FALLBACK") {
-        showToast("Đã tạo mã VietQR chuyển khoản trực tiếp!", "success");
-      } else {
-        showToast("Đã khởi tạo mã VietQR động PayOS thành công!", "success");
-      }
+      showToast("Đã khởi tạo mã VietQR động PayOS thành công!", "success");
     } else {
       const msg =
         qrRes.message ||
@@ -179,7 +182,18 @@ function CheckoutContent() {
     }
   };
 
-  // 3. Xử lý tạo đơn hàng & gọi PayOS tạo QR động
+  // Hủy phiên chờ quét QR hiện tại để quay lại sửa thông tin / mã giảm giá
+  const handleCancelPendingSession = async () => {
+    if (!createdOrder) return;
+    if (pollingRef.current) clearInterval(pollingRef.current);
+    await cancelPendingOrderAction(createdOrder.orderCode);
+    setCreatedOrder(null);
+    setPaymentData(null);
+    setQrError(null);
+    showToast("Đã hủy mã QR chờ thanh toán. Bạn có thể chỉnh sửa thông tin và tạo lại.", "success");
+  };
+
+  // 3. Xử lý tạo phiên thanh toán & gọi PayOS tạo QR động
   const handleCreateOrder = async (e: FormEvent) => {
     e.preventDefault();
 
@@ -209,12 +223,12 @@ function CheckoutContent() {
 
     if (!res.success || !res.data) {
       setSubmitting(false);
-      showToast(res.message || "Tạo đơn hàng thất bại.", "error");
+      showToast(res.message || "Khởi tạo thanh toán thất bại.", "error");
       return;
     }
 
     setCreatedOrder(res.data);
-    showToast(`Đã tạo đơn #${res.data.orderCode}, đang sinh mã QR PayOS...`, "success");
+    showToast("Đang khởi tạo mã VietQR động từ cổng PayOS...", "success");
     await generatePayOSQr(res.data.orderCode);
     setSubmitting(false);
   };
@@ -477,54 +491,68 @@ function CheckoutContent() {
                   </div>
 
                   <div className="md:col-span-7 space-y-3 text-xs">
-                    <div>
-                      <span className="text-[#78716c] text-[11px]">NGÂN HÀNG THỤ HƯỞNG</span>
-                      <p className="font-bold text-[#1c1917] text-sm">
-                        {paymentData?.bankInfo?.bankId || settings.bankId}
-                      </p>
-                    </div>
+                    {paymentData ? (
+                      <>
+                        <div>
+                          <span className="text-[#78716c] text-[11px]">NGÂN HÀNG THỤ HƯỞNG (PAYOS)</span>
+                          <p className="font-bold text-[#1c1917] text-sm">
+                            {paymentData.bankInfo.bankId}
+                          </p>
+                        </div>
 
-                    <div>
-                      <span className="text-[#78716c] text-[11px]">SỐ TÀI KHOẢN</span>
-                      <div className="flex items-center justify-between p-2 rounded-xl bg-white border border-[#f3dcdb] mt-0.5">
-                        <span className="font-mono font-bold text-sm text-[#1c1917]">
-                          {paymentData?.bankInfo?.accountNumber || settings.bankAccountNo}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyAccount(paymentData?.bankInfo?.accountNumber || settings.bankAccountNo)}
-                          className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:opacity-80 cursor-pointer"
-                        >
-                          {copiedAccount ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                          <span>{copiedAccount ? "Đã chép" : "Sao chép"}</span>
-                        </button>
+                        <div>
+                          <span className="text-[#78716c] text-[11px]">SỐ TÀI KHOẢN</span>
+                          <div className="flex items-center justify-between p-2 rounded-xl bg-white border border-[#f3dcdb] mt-0.5">
+                            <span className="font-mono font-bold text-sm text-[#1c1917]">
+                              {paymentData.bankInfo.accountNumber}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyAccount(paymentData.bankInfo.accountNumber)}
+                              className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:opacity-80 cursor-pointer"
+                            >
+                              {copiedAccount ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                              <span>{copiedAccount ? "Đã chép" : "Sao chép"}</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <span className="text-[#78716c] text-[11px]">CHỦ TÀI KHOẢN</span>
+                          <p className="font-bold text-[#1c1917] text-sm flex items-center gap-1.5">
+                            <span>{paymentData.bankInfo.accountName}</span>
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                          </p>
+                        </div>
+
+                        <div>
+                          <span className="text-[#78716c] text-[11px]">NỘI DUNG CHUYỂN KHOẢN</span>
+                          <div className="flex items-center justify-between p-2 rounded-xl bg-white border border-[#f3dcdb] mt-0.5">
+                            <span className="font-mono font-bold text-xs text-primary truncate max-w-[180px]">
+                              {currentMemo}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyMemo(currentMemo)}
+                              className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:opacity-80 cursor-pointer shrink-0"
+                            >
+                              {copiedMemo ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                              <span>{copiedMemo ? "Đã chép" : "Sao chép"}</span>
+                            </button>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="p-4 rounded-2xl bg-white border border-[#f3dcdb] space-y-2">
+                        <p className="font-bold text-[#1c1917] text-xs flex items-center gap-1.5">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span>Thanh toán VietQR tự động 100% qua PayOS</span>
+                        </p>
+                        <p className="text-[11px] text-[#78716c] leading-relaxed">
+                          Sau khi bấm <strong>Thanh toán ngay</strong>, hệ thống sẽ cấp mã QR và số tài khoản định danh từ PayOS (hiệu lực 15 phút). Ngay khi chuyển khoản, đơn hàng tự động kích hoạt sau vài giây.
+                        </p>
                       </div>
-                    </div>
-
-                    <div>
-                      <span className="text-[#78716c] text-[11px]">CHỦ TÀI KHOẢN</span>
-                      <p className="font-bold text-[#1c1917] text-sm flex items-center gap-1.5">
-                        <span>{paymentData?.bankInfo?.accountName || settings.bankAccountName}</span>
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      </p>
-                    </div>
-
-                    <div>
-                      <span className="text-[#78716c] text-[11px]">NỘI DUNG CHUYỂN KHOẢN</span>
-                      <div className="flex items-center justify-between p-2 rounded-xl bg-white border border-[#f3dcdb] mt-0.5">
-                        <span className="font-mono font-bold text-xs text-primary truncate max-w-[180px]">
-                          {currentMemo}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyMemo(currentMemo)}
-                          className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:opacity-80 cursor-pointer shrink-0"
-                        >
-                          {copiedMemo ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                          <span>{copiedMemo ? "Đã chép" : "Sao chép"}</span>
-                        </button>
-                      </div>
-                    </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -590,14 +618,21 @@ function CheckoutContent() {
                   </div>
                 </div>
               ) : createdOrder ? (
-                <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center space-y-2">
+                <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center space-y-2.5">
                   <div className="flex items-center justify-center gap-2 text-amber-700 font-bold text-xs">
                     <Clock className="w-4 h-4 animate-spin" />
-                    <span>Đang chờ chuyển khoản cho đơn #{createdOrder.orderCode}...</span>
+                    <span>Đang chờ chuyển khoản cho mã #{createdOrder.orderCode} (hiệu lực 15 phút)...</span>
                   </div>
                   <p className="text-[11px] text-[#78716c]">
-                    Hệ thống tự động kiểm tra mỗi 2.5s. Sau khi chuyển khoản, màn hình sẽ tự động cập nhật ngay.
+                    Đơn hàng chỉ chính thức được ghi nhận ngay sau khi tiền vào PayOS. Hệ thống tự động kiểm tra mỗi 2.5s.
                   </p>
+                  <button
+                    type="button"
+                    onClick={handleCancelPendingSession}
+                    className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-xl border border-[#f3dcdb] bg-white text-[11px] font-semibold text-[#78716c] hover:text-primary transition-colors cursor-pointer"
+                  >
+                    Hủy mã QR &amp; Sửa lại thông tin
+                  </button>
                 </div>
               ) : (
                 <button
@@ -610,7 +645,7 @@ function CheckoutContent() {
                   ) : (
                     <>
                       <Lock className="w-4 h-4" />
-                      <span>Xác nhận & Khởi tạo đơn {formattedVnd}</span>
+                      <span>Thanh toán ngay qua VietQR {formattedVnd}</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}

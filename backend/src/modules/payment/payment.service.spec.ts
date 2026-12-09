@@ -159,7 +159,7 @@ describe('PaymentService (PayOS Integration)', () => {
       });
     });
 
-    it('tự động fallback sang VietQR từ SystemSetting khi PayOS lỗi (VD: code 214 hoặc timeout)', async () => {
+    it('ném BadGatewayException khi PayOS lỗi (không fallback sang QR tĩnh thủ công)', async () => {
       prisma.order.findUnique.mockResolvedValue({
         id: 'order-uuid-2',
         orderCode: 'GH-5555',
@@ -179,17 +179,9 @@ describe('PaymentService (PayOS Integration)', () => {
         new Error('Cổng thanh toán không tồn tại hoặc đã tạm dừng (code: 214)'),
       );
 
-      const res: any = await service.generateVietQRForOrder('GH-5555');
-
-      expect(res.provider).toBe('VIETQR_FALLBACK');
-      expect(res.amountVnd).toBe(590000);
-      expect(res.bankInfo).toEqual({
-        bankId: 'VCB',
-        accountNumber: '1020304050',
-        accountName: 'GIFTSPACE STUDIO',
-      });
-      expect(res.qrImageUrl).toContain('https://img.vietqr.io/image/VCB-1020304050-compact2.png');
-      expect(res.qrImageUrl).toContain('addInfo=GH-5555');
+      await expect(service.generateVietQRForOrder('GH-5555')).rejects.toThrow(
+        BadGatewayException,
+      );
     });
 
     it('ném NotFoundException nếu không tìm thấy đơn hàng', async () => {
@@ -442,11 +434,11 @@ describe('PaymentService (PayOS Integration)', () => {
       expect(notificationsService.sendOrderPaidReceiptEmail).toHaveBeenCalledTimes(1);
     });
 
-    it('tự động hủy đơn NEW_REQUEST quá hạn 30 phút và hoàn lại lượt Coupon khi kiểm tra trạng thái', async () => {
-      const oldCreatedAt = new Date(Date.now() - 35 * 60 * 1000);
+    it('tự động hủy đơn NEW_REQUEST quá hạn 15 phút và hoàn lại lượt Coupon khi kiểm tra trạng thái', async () => {
+      const oldCreatedAt = new Date(Date.now() - 20 * 60 * 1000);
       prisma.order.findUnique.mockResolvedValue({
         id: 'order-expired-1',
-        orderCode: 'GH-EX30',
+        orderCode: 'GH-EX15',
         status: OrderStatus.NEW_REQUEST,
         totalAmount: new Decimal(500000),
         payosOrderCode: null,
@@ -458,7 +450,7 @@ describe('PaymentService (PayOS Integration)', () => {
         updatedAt: oldCreatedAt,
       });
 
-      const res = await service.checkOrderStatus('GH-EX30');
+      const res = await service.checkOrderStatus('GH-EX15');
 
       expect(res.status).toBe(OrderStatus.CANCELLED);
       expect(res.isExpired).toBe(true);
@@ -466,7 +458,7 @@ describe('PaymentService (PayOS Integration)', () => {
         where: { id: 'order-expired-1' },
         data: {
           status: OrderStatus.CANCELLED,
-          adminNote: expect.stringContaining('30 phút'),
+          adminNote: expect.stringContaining('15 phút'),
         },
       });
       expect(prisma.coupon.updateMany).toHaveBeenCalledWith({
@@ -475,35 +467,37 @@ describe('PaymentService (PayOS Integration)', () => {
       });
     });
 
-    it('chuyển trạng thái NEW_REQUEST -> CONTACTED khi Admin duyệt thủ công', async () => {
+    it('tự động hủy phiên chờ và hoàn lượt Coupon ngay khi PayOS báo EXPIRED / CANCELLED', async () => {
       prisma.order.findUnique.mockResolvedValue({
-        orderCode: 'GH-2002',
+        id: 'order-payos-exp',
+        orderCode: 'GH-PEXP',
         status: OrderStatus.NEW_REQUEST,
+        totalAmount: new Decimal(500000),
+        payosOrderCode: BigInt(555555555),
         paidAt: null,
-      });
-      prisma.order.update.mockResolvedValue({
-        orderCode: 'GH-2002',
-        status: OrderStatus.CONTACTED,
-        totalAmount: new Decimal(890000),
-        customerName: 'Le D',
-        customerEmail: 'd@example.com',
-        customerPhone: '0907776665',
-        asset: { title: 'Aurora Landing' },
-        adminNote: 'Đã nhận tiền MB',
+        couponId: 'coupon-2',
+        createdAt: new Date(),
+        transactionId: null,
+        adminNote: null,
+        updatedAt: new Date(),
       });
 
-      const res = await service.approvePayment('GH-2002', 'Đã nhận tiền MB');
-      expect(res.success).toBe(true);
-      expect(prisma.order.update).toHaveBeenCalledWith({
-        where: { orderCode: 'GH-2002' },
-        data: {
-          status: OrderStatus.CONTACTED,
-          paidAt: expect.any(Date),
-          adminNote: 'Đã nhận tiền MB',
-        },
-        include: { asset: { select: { title: true } } },
+      mockPayosGet.mockResolvedValue({
+        orderCode: 555555555,
+        status: 'EXPIRED',
+        amount: 500000,
+        amountPaid: 0,
       });
-      expect(notificationsService.sendAdminTelegramOrderPaidAlert).toHaveBeenCalledTimes(1);
+
+      const res = await service.checkOrderStatus('GH-PEXP');
+
+      expect(res.isPaid).toBe(false);
+      expect(res.isExpired).toBe(true);
+      expect(res.status).toBe(OrderStatus.CANCELLED);
+      expect(prisma.coupon.updateMany).toHaveBeenCalledWith({
+        where: { id: 'coupon-2', usedCount: { gt: 0 } },
+        data: { usedCount: { decrement: 1 } },
+      });
     });
   });
 });

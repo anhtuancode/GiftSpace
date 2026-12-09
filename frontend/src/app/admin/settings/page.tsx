@@ -7,11 +7,9 @@ import {
   Mail,
   Globe,
   Save,
-  Landmark,
-  CreditCard,
-  User,
   Sparkles,
   Loader2,
+  ShieldCheck,
 } from "lucide-react";
 import {
   getSystemSettingsAction,
@@ -56,8 +54,10 @@ export default function AdminSettingsPage() {
     e.preventDefault();
     setSaving(true);
     const res = await updateSystemSettingsAction({
-      ...form,
-      usdToVndRate: Number(form.usdToVndRate),
+      brandName: form.brandName,
+      zaloPhone: form.zaloPhone,
+      contactEmail: form.contactEmail,
+      siteDomain: form.siteDomain,
     });
     setSaving(false);
 
@@ -93,7 +93,7 @@ export default function AdminSettingsPage() {
             Cài đặt
           </h1>
           <p className="text-xs text-[#78716c]">
-            Quản lý thông tin thương hiệu, Zalo hotline, email liên hệ và tài khoản VietQR
+            Quản lý thông tin thương hiệu, số Zalo hotline và email hỗ trợ nền tảng GiftSpace
           </p>
         </div>
       </div>
@@ -102,7 +102,7 @@ export default function AdminSettingsPage() {
         onSubmit={handleSubmit}
         className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl p-6 sm:p-7 shadow-2xs space-y-6 max-w-3xl text-xs"
       >
-        {/* Nhóm 1: Thông tin thương hiệu & Liên hệ */}
+        {/* Thông tin thương hiệu & Liên hệ */}
         <div className="space-y-4">
           <h2 className="text-sm font-bold text-[#1c1917] dark:text-white border-b border-[#f3dcdb] dark:border-[#2a1d25] pb-2">
             Thông tin Thương hiệu & Hỗ trợ
@@ -138,7 +138,7 @@ export default function AdminSettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-semibold block">Email liên hệ / nhận đơn</label>
+              <label className="font-semibold block">Email liên hệ / nhận thông báo</label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
@@ -167,59 +167,25 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
-        {/* Nhóm 2: Thanh toán VietQR & Tỷ giá */}
-        <div className="space-y-4">
-          <h2 className="text-sm font-bold text-[#1c1917] dark:text-white border-b border-[#f3dcdb] dark:border-[#2a1d25] pb-2">
-            Tài khoản Ngân hàng VietQR & Tỷ giá
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="font-semibold block">Mã ngân hàng (VD: MB, VCB, TCB)</label>
-              <div className="relative">
-                <Landmark className="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  required
-                  value={form.bankId}
-                  onChange={(e) =>
-                    setForm({ ...form, bankId: e.target.value.toUpperCase() })
-                  }
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] uppercase focus:outline-none focus:border-primary"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="font-semibold block">Số tài khoản nhận tiền</label>
-              <div className="relative">
-                <CreditCard className="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  required
-                  value={form.bankAccountNo}
-                  onChange={(e) => setForm({ ...form, bankAccountNo: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] font-mono focus:outline-none focus:border-primary"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="font-semibold block">Tên chủ tài khoản (không dấu)</label>
-              <div className="relative">
-                <User className="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  required
-                  value={form.bankAccountName}
-                  onChange={(e) =>
-                    setForm({ ...form, bankAccountName: e.target.value.toUpperCase() })
-                  }
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] uppercase focus:outline-none focus:border-primary"
-                />
-              </div>
-            </div>
-
+        {/* Ghi chú đồng bộ PayOS tự động */}
+        <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 flex items-start gap-3">
+          <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-bold text-emerald-700 dark:text-emerald-400">
+              Cổng thanh toán VietQR tự động 100% qua PayOS
+            </p>
+            <p className="text-[11px] text-[#78716c] leading-relaxed">
+              Số tài khoản thụ hưởng, mã ngân hàng và mã QR chuyển khoản được đồng bộ trực tiếp từ kênh thanh toán của bạn tại{" "}
+              <a
+                href="https://my.payos.vn"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-primary hover:underline"
+              >
+                my.payos.vn
+              </a>
+              . Tiền thanh toán tự động đối soát qua Webhook và kích hoạt đơn ngay lập tức.
+            </p>
           </div>
         </div>
 

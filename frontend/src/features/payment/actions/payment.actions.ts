@@ -12,8 +12,7 @@ const RAW_BASE_URL =
 const BASE_URL = RAW_BASE_URL.replace(/\/+$/, "");
 
 export interface VietQRResponse {
-  provider?: "PAYOS" | "VIETQR_FALLBACK";
-  fallbackReason?: string;
+  provider?: "PAYOS";
   orderCode: string;
   payosOrderCode?: number;
   paymentLinkId?: string;
@@ -44,6 +43,9 @@ export interface CheckOrderStatusResponse {
   orderCode: string;
   status: string;
   isPaid: boolean;
+  isExpired?: boolean;
+  paidAt?: string | null;
+  transactionId?: string | null;
   updatedAt: string;
 }
 

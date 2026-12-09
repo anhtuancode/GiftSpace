@@ -17,7 +17,7 @@ import { OrderStatus } from '@prisma/client';
 @Injectable()
 export class PaymentService {
   private readonly logger = new Logger(PaymentService.name);
-  private readonly ORDER_EXPIRE_MS = 30 * 60 * 1000; // 30 phút
+  private readonly ORDER_EXPIRE_MS = 15 * 60 * 1000; // 15 phút khớp thời hạn mã QR PayOS
 
   constructor(
     private readonly prisma: PrismaService,
@@ -71,7 +71,7 @@ export class PaymentService {
       return false;
     }
 
-    const expireNote = '[Hệ thống] Tự động hủy đơn quá hạn 30 phút chưa thanh toán';
+    const expireNote = '[Hệ thống] Tự động hủy phiên chờ quá hạn 15 phút chưa thanh toán';
     const mergedNote = order.adminNote ? `${order.adminNote}\n${expireNote}` : expireNote;
 
     const txOps: any[] = [
@@ -159,7 +159,7 @@ export class PaymentService {
 
     if (await this.expireOrderIfOverdue(order)) {
       throw new BadRequestException(
-        `Đơn hàng #${orderCode} đã quá hạn thanh toán 30 phút và đã tự động hủy. Vui lòng tạo đơn mới.`,
+        `Phiên thanh toán #${orderCode} đã quá hạn 15 phút và tự động hủy. Vui lòng tạo lại mã mới.`,
       );
     }
 
@@ -247,37 +247,16 @@ export class PaymentService {
         expiredAt: payosResponse.expiredAt ?? expiredAt,
       };
     } catch (error) {
+      if (error instanceof BadRequestException || error instanceof BadGatewayException) {
+        throw error;
+      }
       const errMsg = error instanceof Error ? error.message : String(error);
-      this.logger.warn(
-        `PayOS unavailable for #${order.orderCode} (${errMsg}). Falling back to SystemSetting VietQR.`,
+      this.logger.error(
+        `PayOS createPaymentLink failed for #${order.orderCode}: ${errMsg}`,
       );
-
-      // Fallback an toàn sang VietQR từ cấu hình SystemSetting (/admin/settings) để không chặn khách thanh toán
-      const fallbackMemo = order.orderCode;
-      const fallbackQrUrl = `https://img.vietqr.io/image/${settings.bankId}-${settings.bankAccountNo}-compact2.png?amount=${amountVnd}&addInfo=${encodeURIComponent(
-        fallbackMemo,
-      )}&accountName=${encodeURIComponent(settings.bankAccountName)}`;
-
-      return {
-        provider: 'VIETQR_FALLBACK' as const,
-        fallbackReason: errMsg,
-        orderCode: order.orderCode,
-        amount: amountVnd,
-        amountVnd,
-        status: order.status,
-        customerName: order.customerName,
-        assetTitle: order.asset.title,
-        zaloPhone: settings.zaloPhone,
-        bankInfo: {
-          bankId: settings.bankId,
-          accountNumber: settings.bankAccountNo,
-          accountName: settings.bankAccountName,
-        },
-        transferContent: fallbackMemo,
-        description: fallbackMemo,
-        qrImageUrl: fallbackQrUrl,
-        expiredAt,
-      };
+      throw new BadGatewayException(
+        `Không thể khởi tạo mã VietQR từ cổng thanh toán PayOS (${errMsg}). Vui lòng thử lại sau.`,
+      );
     }
   }
 
@@ -372,6 +351,34 @@ export class PaymentService {
             );
             this.notifyOrderPaidAsync(order, paidAmount, txRef, 'PayOS VietQR (Auto Sync)');
           }
+        } else if (
+          paymentLink &&
+          (paymentLink.status === 'CANCELLED' || paymentLink.status === 'EXPIRED')
+        ) {
+          const reasonNote =
+            paymentLink.status === 'CANCELLED'
+              ? '[PayOS] Phiên thanh toán đã bị hủy trên cổng PayOS'
+              : '[PayOS] Mã QR thanh toán đã hết hạn';
+          const mergedNote = order.adminNote
+            ? `${order.adminNote}\n${reasonNote}`
+            : reasonNote;
+
+          const txOps: any[] = [
+            this.prisma.order.update({
+              where: { id: order.id },
+              data: { status: OrderStatus.CANCELLED, adminNote: mergedNote },
+            }),
+          ];
+          if (order.couponId) {
+            txOps.push(
+              this.prisma.coupon.updateMany({
+                where: { id: order.couponId, usedCount: { gt: 0 } },
+                data: { usedCount: { decrement: 1 } },
+              }),
+            );
+          }
+          await this.prisma.$transaction(txOps);
+          order = { ...order, status: OrderStatus.CANCELLED, adminNote: mergedNote };
         }
       } catch (error) {
         // Không làm lỗi polling nếu PayOS tạm thời không phản hồi
@@ -381,15 +388,16 @@ export class PaymentService {
       }
     }
 
-    // Nếu sau khi hỏi PayOS vẫn chưa thanh toán và đã quá 30 phút -> tự hủy & hoàn lượt Coupon
+    // Nếu sau khi hỏi PayOS vẫn chưa thanh toán và đã quá 15 phút -> tự hủy & hoàn lượt Coupon
     if (await this.expireOrderIfOverdue(order)) {
       order = { ...order, status: OrderStatus.CANCELLED };
     }
 
     const isPaid =
-      order.status === OrderStatus.CONTACTED ||
-      order.status === OrderStatus.IN_PROGRESS ||
-      order.status === OrderStatus.COMPLETED;
+      !!order.paidAt &&
+      (order.status === OrderStatus.CONTACTED ||
+        order.status === OrderStatus.IN_PROGRESS ||
+        order.status === OrderStatus.COMPLETED);
 
     return {
       orderCode: order.orderCode,
@@ -403,51 +411,7 @@ export class PaymentService {
   }
 
   /**
-   * 3. Admin bấm xác nhận thủ công (Fallback khi khách chuyển khoản trực tiếp ngoài PayOS)
-   */
-  async approvePayment(orderCode: string, adminNote?: string) {
-    const order = await this.prisma.order.findUnique({
-      where: { orderCode },
-      include: { asset: { select: { title: true } } },
-    });
-
-    if (!order) {
-      throw new NotFoundException(`Không tìm thấy đơn hàng #${orderCode}`);
-    }
-
-    if (order.status !== OrderStatus.NEW_REQUEST) {
-      return {
-        message: 'Đơn hàng này đã được xác nhận trước đó',
-        status: order.status,
-      };
-    }
-
-    const updatedOrder = await this.prisma.order.update({
-      where: { orderCode },
-      data: {
-        status: OrderStatus.CONTACTED,
-        paidAt: order.paidAt ?? new Date(),
-        adminNote: adminNote || 'Đã xác nhận thanh toán thủ công bởi Admin',
-      },
-      include: { asset: { select: { title: true } } },
-    });
-
-    this.notifyOrderPaidAsync(
-      updatedOrder,
-      Math.round(Number(updatedOrder.totalAmount)),
-      updatedOrder.transactionId ?? null,
-      'Duyệt thủ công bởi Admin',
-    );
-
-    return {
-      success: true,
-      message: `Đã xác nhận thanh toán cho đơn hàng #${orderCode}`,
-      order: updatedOrder,
-    };
-  }
-
-  /**
-   * 4. Public PayOS Webhook: xác thực checksum, chống trùng lặp (idempotency), kiểm tra đủ tiền và tự động cập nhật đơn
+   * 3. Public PayOS Webhook: xác thực checksum, chống trùng lặp (idempotency), kiểm tra đủ tiền và tự động cập nhật đơn
    */
   async handlePayOSWebhook(payload: Webhook) {
     const checksumKey = this.configService.get<string>('PAYOS_CHECKSUM_KEY', '').trim();

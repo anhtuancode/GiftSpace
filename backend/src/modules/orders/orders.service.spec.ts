@@ -152,11 +152,12 @@ describe('OrderService', () => {
     ]);
   });
 
-  it('tăng asset.ordersCount khi đơn chuyển sang COMPLETED và giảm khi hoàn tác', async () => {
+  it('tăng asset.ordersCount khi đơn đã thanh toán chuyển sang COMPLETED và giảm khi hoàn tác', async () => {
     prisma.order.findUnique.mockResolvedValueOnce({
       id: 'order-1',
       assetId: 'asset-1',
       status: OrderStatus.IN_PROGRESS,
+      paidAt: new Date(),
     });
     prisma.order.update.mockReturnValue('update-order-completed');
     prisma.asset.update.mockReturnValue('increment-asset-orders');
@@ -173,6 +174,7 @@ describe('OrderService', () => {
       id: 'order-1',
       assetId: 'asset-1',
       status: OrderStatus.COMPLETED,
+      paidAt: new Date(),
     });
     prisma.$transaction.mockResolvedValueOnce([{ id: 'order-1', status: OrderStatus.CANCELLED }, {}]);
 
@@ -184,7 +186,48 @@ describe('OrderService', () => {
     });
   });
 
-  it('tự động hủy các đơn NEW_REQUEST quá hạn 30 phút và hoàn lại lượt Coupon trong cancelExpiredPendingOrders()', async () => {
+  it('chặn cập nhật thủ công đối với đơn chưa thanh toán PayOS hoặc kéo ngược về NEW_REQUEST', async () => {
+    prisma.order.findUnique.mockResolvedValueOnce({
+      id: 'order-unpaid',
+      assetId: 'asset-1',
+      status: OrderStatus.NEW_REQUEST,
+      paidAt: null,
+    });
+
+    await expect(
+      service.update('order-unpaid', { status: OrderStatus.CONTACTED }),
+    ).rejects.toThrow(BadRequestException);
+
+    prisma.order.findUnique.mockResolvedValueOnce({
+      id: 'order-paid',
+      assetId: 'asset-1',
+      status: OrderStatus.CONTACTED,
+      paidAt: new Date(),
+    });
+
+    await expect(
+      service.update('order-paid', { status: OrderStatus.NEW_REQUEST }),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('chỉ lấy đơn đã chuyển tiền thành công (paidAt != null) trong findAll cho Admin', async () => {
+    prisma.order.findMany.mockResolvedValue([]);
+
+    await service.findAll('admin-1', 'ADMIN' as any);
+
+    expect(prisma.order.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          paidAt: { not: null },
+        }),
+      }),
+    );
+
+    const newReqRes = await service.findAll('admin-1', 'ADMIN' as any, OrderStatus.NEW_REQUEST);
+    expect(newReqRes).toEqual([]);
+  });
+
+  it('tự động hủy các đơn NEW_REQUEST quá hạn 15 phút và hoàn lại lượt Coupon trong cancelExpiredPendingOrders()', async () => {
     prisma.order.findMany.mockResolvedValue([
       {
         id: 'order-stale-1',

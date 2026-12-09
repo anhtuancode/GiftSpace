@@ -44,9 +44,9 @@ export class AnalyticsService {
 
   private getOrderStatusLabel(status: OrderStatus): string {
     const labels: Record<OrderStatus, string> = {
-      [OrderStatus.NEW_REQUEST]: 'Yêu cầu mới',
-      [OrderStatus.CONTACTED]: 'Đã liên hệ',
-      [OrderStatus.IN_PROGRESS]: 'Đang xử lý',
+      [OrderStatus.NEW_REQUEST]: 'Chờ thanh toán',
+      [OrderStatus.CONTACTED]: 'Đã thanh toán',
+      [OrderStatus.IN_PROGRESS]: 'Đang thiết lập',
       [OrderStatus.COMPLETED]: 'Hoàn tất',
       [OrderStatus.CANCELLED]: 'Đã hủy',
     };
@@ -84,15 +84,23 @@ export class AnalyticsService {
         },
       }),
 
-      // Thống kê đơn hàng hiện tại
+      // Thống kê đơn hàng đã thanh toán thành công trong kỳ
       this.prisma.order.groupBy({
         by: ['status'],
-        where: { createdAt: { gte: currentStart, lte: now } },
+        where: {
+          createdAt: { gte: currentStart, lte: now },
+          paidAt: { not: null },
+          status: { not: OrderStatus.NEW_REQUEST },
+        },
         _count: { _all: true },
       }),
-      // Đơn hàng kỳ trước
+      // Đơn hàng đã thanh toán kỳ trước
       this.prisma.order.count({
-        where: { createdAt: { gte: prevStart, lte: prevEnd } },
+        where: {
+          createdAt: { gte: prevStart, lte: prevEnd },
+          paidAt: { not: null },
+          status: { not: OrderStatus.NEW_REQUEST },
+        },
       }),
 
       // Sản phẩm & danh mục đang hoạt động
@@ -119,10 +127,14 @@ export class AnalyticsService {
         },
       }),
 
-      // 5 đơn hàng gần nhất
+      // 5 đơn hàng đã thanh toán gần nhất
       this.prisma.order.findMany({
+        where: {
+          paidAt: { not: null },
+          status: { not: OrderStatus.NEW_REQUEST },
+        },
         take: 5,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { paidAt: 'desc' },
         include: {
           asset: { select: { title: true } },
         },

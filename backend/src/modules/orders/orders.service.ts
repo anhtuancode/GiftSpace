@@ -16,7 +16,7 @@ import { generateOrderCode } from '../../common/utils/generate.util';
 @Injectable()
 export class OrderService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(OrderService.name);
-  private readonly ORDER_EXPIRE_MS = 30 * 60 * 1000; // 30 phút chưa thanh toán -> Tự hủy
+  private readonly ORDER_EXPIRE_MS = 15 * 60 * 1000; // 15 phút chưa thanh toán -> Tự hủy khớp PayOS
   private cleanupTimer: NodeJS.Timeout | null = null;
 
   constructor(private readonly prisma: PrismaService) { }
@@ -62,7 +62,7 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
 
     const txOps: any[] = [];
     for (const ord of expiredOrders) {
-      const expireNote = '[Hệ thống] Tự động hủy đơn quá hạn 30 phút chưa thanh toán';
+      const expireNote = '[Hệ thống] Tự động hủy phiên chờ quá hạn 15 phút chưa thanh toán';
       const mergedNote = ord.adminNote ? `${ord.adminNote}\n${expireNote}` : expireNote;
 
       txOps.push(
@@ -101,6 +101,43 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
 
     if (!asset || !asset.isPublished) {
       throw new NotFoundException('Sản phẩm không tồn tại hoặc đã ngừng cung cấp');
+    }
+
+    // Dọn các phiên chờ quét QR (chưa thanh toán) trước đó của cùng user & asset để tránh trùng đơn/kẹt coupon
+    const stalePendingOrders = await this.prisma.order.findMany({
+      where: {
+        userId,
+        assetId: asset.id,
+        status: OrderStatus.NEW_REQUEST,
+        paidAt: null,
+      },
+      select: { id: true, couponId: true, adminNote: true },
+    });
+
+    if (stalePendingOrders.length > 0) {
+      const cleanupOps: any[] = [];
+      for (const stale of stalePendingOrders) {
+        cleanupOps.push(
+          this.prisma.order.update({
+            where: { id: stale.id },
+            data: {
+              status: OrderStatus.CANCELLED,
+              adminNote: stale.adminNote
+                ? `${stale.adminNote}\n[Hệ thống] Đóng phiên chờ cũ do khách tạo mã QR mới`
+                : '[Hệ thống] Đóng phiên chờ cũ do khách tạo mã QR mới',
+            },
+          }),
+        );
+        if (stale.couponId) {
+          cleanupOps.push(
+            this.prisma.coupon.updateMany({
+              where: { id: stale.couponId, usedCount: { gt: 0 } },
+              data: { usedCount: { decrement: 1 } },
+            }),
+          );
+        }
+      }
+      await this.prisma.$transaction(cleanupOps);
     }
 
     const originalAmount = asset.price;
@@ -201,20 +238,80 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
     return order;
   }
 
-  // 2. READ ALL: Lấy danh sách đơn (Admin lấy hết, User chỉ lấy đơn của mình)
+  // Hủy phiên chờ quét QR trước khi thanh toán và hoàn lại Coupon ngay lập tức
+  async cancelPendingOrder(orderCode: string, userId: string) {
+    const order = await this.prisma.order.findUnique({
+      where: { orderCode },
+      select: {
+        id: true,
+        orderCode: true,
+        userId: true,
+        status: true,
+        paidAt: true,
+        couponId: true,
+        adminNote: true,
+      },
+    });
+
+    if (!order) {
+      throw new NotFoundException(`Không tìm thấy phiên thanh toán #${orderCode}`);
+    }
+
+    if (order.userId !== userId) {
+      throw new BadRequestException('Bạn không có quyền hủy phiên thanh toán này');
+    }
+
+    if (order.paidAt || order.status !== OrderStatus.NEW_REQUEST) {
+      throw new BadRequestException(
+        'Đơn hàng đã thanh toán hoặc đã kết thúc, không thể hủy phiên chờ',
+      );
+    }
+
+    const cancelNote = '[Khách hàng] Hủy phiên chờ quét QR trước khi chuyển khoản';
+    const txOps: any[] = [
+      this.prisma.order.update({
+        where: { id: order.id },
+        data: {
+          status: OrderStatus.CANCELLED,
+          adminNote: order.adminNote ? `${order.adminNote}\n${cancelNote}` : cancelNote,
+        },
+      }),
+    ];
+
+    if (order.couponId) {
+      txOps.push(
+        this.prisma.coupon.updateMany({
+          where: { id: order.couponId, usedCount: { gt: 0 } },
+          data: { usedCount: { decrement: 1 } },
+        }),
+      );
+    }
+
+    await this.prisma.$transaction(txOps);
+    return {
+      cancelled: true,
+      orderCode: order.orderCode,
+      message: 'Đã hủy phiên chờ thanh toán và hoàn lại mã giảm giá (nếu có).',
+    };
+  }
+
+  // 2. READ ALL: Chỉ hiển thị các đơn đã thanh toán thành công (khi nào chuyển tiền mới lên đơn hàng)
   async findAll(userId: string, userRole: Role, status?: OrderStatus, search?: string) {
-    // Dọn dẹp nhẹ các đơn quá hạn 30p trước khi trả danh sách cho Admin/User
+    // Dọn dẹp các phiên chờ quá hạn 15p trước khi trả danh sách
     await this.cancelExpiredPendingOrders().catch(() => undefined);
 
-    const where: any = {};
+    if (status === OrderStatus.NEW_REQUEST) {
+      return [];
+    }
+
+    const where: any = {
+      paidAt: { not: null },
+      status: status ? status : { not: OrderStatus.NEW_REQUEST },
+    };
 
     // Nếu không phải ADMIN -> Bắt buộc chỉ lấy đơn của user đó
     if (userRole !== Role.ADMIN) {
       where.userId = userId;
-    }
-
-    if (status) {
-      where.status = status;
     }
 
     if (search) {
@@ -280,11 +377,23 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
     return order;
   }
 
-  // 4. UPDATE: Cập nhật đơn hàng (Chỉ Admin) — Đồng bộ asset.ordersCount theo trạng thái COMPLETED
+  // 4. UPDATE: Cập nhật trạng thái bàn giao (Chỉ Admin) — Chỉ cho cập nhật đơn đã thanh toán PayOS
   async update(id: string, dto: UpdateOrderDto) {
     const order = await this.prisma.order.findUnique({ where: { id } });
     if (!order) {
       throw new NotFoundException(`Không tìm thấy đơn hàng với ID: ${id}`);
+    }
+
+    if (!order.paidAt || order.status === OrderStatus.NEW_REQUEST) {
+      throw new BadRequestException(
+        'Đơn hàng chưa được PayOS xác nhận thanh toán, không thể cập nhật thủ công.',
+      );
+    }
+
+    if (dto.status === OrderStatus.NEW_REQUEST) {
+      throw new BadRequestException(
+        'Không thể chuyển đơn hàng đã thanh toán về trạng thái chờ thanh toán.',
+      );
     }
 
     const nextStatus = dto.status ?? order.status;
@@ -300,7 +409,6 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
           ...(dto.status && { status: dto.status }),
           ...(dto.adminNote !== undefined && { adminNote: dto.adminNote }),
           ...(dto.resultUrl !== undefined && { resultUrl: dto.resultUrl }),
-          ...(dto.totalAmount !== undefined && { totalAmount: new Decimal(dto.totalAmount) }),
         },
         include: {
           asset: {
@@ -371,9 +479,16 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
   async getMyOrders(userId: string, query: { category?: string; keyword?: string }) {
     const { category, keyword } = query;
 
+    const paidStatuses = [
+      OrderStatus.CONTACTED,
+      OrderStatus.IN_PROGRESS,
+      OrderStatus.COMPLETED,
+    ];
+
     const where: any = {
       userId,
-      status: { not: OrderStatus.CANCELLED },
+      paidAt: { not: null },
+      status: { in: paidStatuses },
     };
 
     if (category && category !== 'ALL') {
@@ -407,9 +522,13 @@ export class OrderService implements OnModuleInit, OnModuleDestroy {
         },
       }),
 
-      // Đếm số lượng theo danh mục phục vụ thanh Tab
+      // Đếm số lượng theo danh mục phục vụ thanh Tab (chỉ tính đơn đã thanh toán)
       this.prisma.order.findMany({
-        where: { userId, status: { not: OrderStatus.CANCELLED } },
+        where: {
+          userId,
+          paidAt: { not: null },
+          status: { in: paidStatuses },
+        },
         select: { asset: { select: { category: true } } },
       }),
     ]);
