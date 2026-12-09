@@ -102,10 +102,10 @@ export default function AssetDetailPage({
     );
   }
 
-  const priceNum = Number(asset.price ?? asset.basePrice ?? 0);
-  const originalPriceNum = Number(asset.originalPrice ?? priceNum);
-  const formattedPrice = `$${priceNum.toFixed(2)}`;
-  const formattedOriginalPrice = `$${originalPriceNum.toFixed(2)}`;
+  const priceNum = Math.round(Number(asset.price ?? asset.basePrice ?? 0));
+  const originalPriceNum = Math.round(Number(asset.originalPrice ?? priceNum));
+  const formattedPrice = `${priceNum.toLocaleString("vi-VN")}đ`;
+  const formattedOriginalPrice = `${originalPriceNum.toLocaleString("vi-VN")}đ`;
   const techStack = Array.isArray(asset.techStack)
     ? asset.techStack
     : ["Figma", "Next.js", "Tailwind CSS"];

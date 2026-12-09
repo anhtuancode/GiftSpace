@@ -42,7 +42,7 @@ export default function AdminCouponsPage() {
   const [code, setCode] = useState("");
   const [description, setDescription] = useState("");
   const [discountType, setDiscountType] = useState<"FIXED" | "PERCENTAGE">("FIXED");
-  const [discountValue, setDiscountValue] = useState("10");
+  const [discountValue, setDiscountValue] = useState("50000");
   const [maxUses, setMaxUses] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
   const [isActive, setIsActive] = useState(true);
@@ -69,7 +69,7 @@ export default function AdminCouponsPage() {
     setCode("");
     setDescription("");
     setDiscountType("FIXED");
-    setDiscountValue("10");
+    setDiscountValue("50000");
     setMaxUses("");
     setExpiresAt("");
     setIsActive(true);
@@ -266,7 +266,7 @@ export default function AdminCouponsPage() {
                       <td className="px-5 py-4 font-bold text-primary">
                         {item.discountType === "PERCENTAGE"
                           ? `-${item.discountValue}%`
-                          : `-$${item.discountValue.toFixed(2)}`}
+                          : `-${Math.round(item.discountValue).toLocaleString("vi-VN")}đ`}
                       </td>
 
                       <td className="px-5 py-4 font-mono">
@@ -383,19 +383,19 @@ export default function AdminCouponsPage() {
                     }
                     className="w-full px-3 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
                   >
-                    <option value="FIXED">Số tiền cố định ($)</option>
+                    <option value="FIXED">Số tiền cố định (VNĐ)</option>
                     <option value="PERCENTAGE">Phần trăm (%)</option>
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="font-semibold block">
-                    Giá trị ({discountType === "PERCENTAGE" ? "%" : "USD"}) *
+                    Giá trị ({discountType === "PERCENTAGE" ? "%" : "VNĐ"}) *
                   </label>
                   <input
                     type="number"
-                    step="0.01"
-                    min="0.01"
+                    step={discountType === "PERCENTAGE" ? "1" : "1000"}
+                    min="1"
                     max={discountType === "PERCENTAGE" ? "100" : undefined}
                     required
                     value={discountValue}

@@ -23,7 +23,7 @@ export function OverviewStats({ kpis, totalTemplates }: OverviewStatsProps) {
   const cards = [
     {
       title: "Tổng doanh thu",
-      value: `$${revenue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      value: `${Math.round(revenue).toLocaleString("vi-VN")}đ`,
       growth: revGrowth,
       subtext: "so với kỳ trước",
       icon: DollarSign,

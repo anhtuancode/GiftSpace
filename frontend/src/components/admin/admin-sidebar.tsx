@@ -11,6 +11,7 @@ import {
   Users,
   Ticket,
   Settings,
+  Home,
   LogOut,
   ShieldAlert,
   PanelBottom,
@@ -106,7 +107,16 @@ export function AdminSidebar({ user }: { user: User | null }) {
           </div>
         </div>
 
-        {/* Nút bấm chuyển sang Dock (Giống hệt ảnh 1) */}
+        {/* Nút quay lại Trang chủ Storefront */}
+        <Link
+          href="/"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#575053] dark:text-neutral-300 bg-white/60 dark:bg-[#1c1419]/60 hover:bg-white dark:hover:bg-[#1c1419] border border-[#f3dcdb] dark:border-[#2a1d25] transition-colors cursor-pointer"
+        >
+          <Home className="w-4 h-4 text-primary" />
+          <span>Về trang chủ</span>
+        </Link>
+
+        {/* Nút bấm chuyển sang Dock */}
         <button
           type="button"
           onClick={() => setMode("dock")}

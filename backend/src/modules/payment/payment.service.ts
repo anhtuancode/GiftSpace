@@ -86,11 +86,9 @@ export class PaymentService {
       throw new BadRequestException(`Đơn hàng #${orderCode} đã hoàn tất hoặc bị hủy`);
     }
 
-    // Ưu tiên lấy tỷ giá từ SystemSetting (DB), fallback sang USD_TO_VND_RATE / 25000
+    // Giá trong DB đã lưu trực tiếp bằng VNĐ
     const settings = await this.settingsService.getSettings();
-    const exchangeRate = settings.usdToVndRate;
-    const amountUsd = Number(order.totalAmount);
-    const amountVnd = Math.round(amountUsd * exchangeRate);
+    const amountVnd = Math.round(Number(order.totalAmount));
 
     if (amountVnd < 2000) {
       throw new BadRequestException(
@@ -151,10 +149,8 @@ export class PaymentService {
         orderCode: order.orderCode,
         payosOrderCode: payosResponse.orderCode,
         paymentLinkId: payosResponse.paymentLinkId,
-        amount: amountUsd,
-        amountUsd,
+        amount: amountVnd,
         amountVnd,
-        exchangeRate,
         status: order.status,
         customerName: order.customerName,
         assetTitle: order.asset.title,
@@ -189,10 +185,8 @@ export class PaymentService {
         provider: 'VIETQR_FALLBACK' as const,
         fallbackReason: errMsg,
         orderCode: order.orderCode,
-        amount: amountUsd,
-        amountUsd,
+        amount: amountVnd,
         amountVnd,
-        exchangeRate,
         status: order.status,
         customerName: order.customerName,
         assetTitle: order.asset.title,
@@ -242,10 +236,7 @@ export class PaymentService {
         const paymentLink = await payos.paymentRequests.get(Number(order.payosOrderCode));
 
         if (paymentLink && paymentLink.status === 'PAID') {
-          const settings = await this.settingsService.getSettings();
-          const expectedAmountVnd = Math.round(
-            Number(order.totalAmount) * settings.usdToVndRate,
-          );
+          const expectedAmountVnd = Math.round(Number(order.totalAmount));
           const paidAmount = Number(paymentLink.amountPaid || paymentLink.amount || 0);
 
           if (paidAmount >= expectedAmountVnd) {
@@ -427,9 +418,8 @@ export class PaymentService {
       };
     }
 
-    // Kiểm tra số tiền thực nhận phải >= số tiền VNĐ quy đổi của đơn hàng
-    const settings = await this.settingsService.getSettings();
-    const expectedAmountVnd = Math.round(Number(order.totalAmount) * settings.usdToVndRate);
+    // Kiểm tra số tiền thực nhận phải >= số tiền VNĐ của đơn hàng
+    const expectedAmountVnd = Math.round(Number(order.totalAmount));
     const paidAmount = Number(verifiedData.amount || 0);
 
     if (paidAmount < expectedAmountVnd) {

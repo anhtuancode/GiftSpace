@@ -26,8 +26,8 @@ export function AssetFormModal({
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [category, setCategory] = useState("WEB_DESIGN");
-  const [originalPrice, setOriginalPrice] = useState("79.00");
-  const [price, setPrice] = useState("49.00");
+  const [originalPrice, setOriginalPrice] = useState("990000");
+  const [price, setPrice] = useState("590000");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [webDemoUrl, setWebDemoUrl] = useState("");
   const [mobileDemoUrl, setMobileDemoUrl] = useState("");
@@ -60,8 +60,8 @@ export function AssetFormModal({
       setTitle("");
       setSlug("");
       setCategory("WEB_DESIGN");
-      setOriginalPrice("79.00");
-      setPrice("49.00");
+      setOriginalPrice("990000");
+      setPrice("590000");
       setThumbnailUrl("https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&auto=format&fit=crop&q=80");
       setWebDemoUrl("https://nextjs.org");
       setMobileDemoUrl("https://nextjs.org");
@@ -188,10 +188,10 @@ export function AssetFormModal({
               </select>
             </div>
             <div>
-              <label className="font-semibold block mb-1">Giá gốc niêm yết ($)</label>
+              <label className="font-semibold block mb-1">Giá gốc niêm yết (VNĐ)</label>
               <input
                 type="number"
-                step="0.01"
+                step="1000"
                 min="0"
                 required
                 value={originalPrice}
@@ -200,10 +200,10 @@ export function AssetFormModal({
               />
             </div>
             <div>
-              <label className="font-semibold block mb-1">Giá bán thực tế ($) *</label>
+              <label className="font-semibold block mb-1">Giá bán thực tế (VNĐ) *</label>
               <input
                 type="number"
-                step="0.01"
+                step="1000"
                 min="0"
                 required
                 value={price}

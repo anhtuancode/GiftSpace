@@ -86,11 +86,11 @@ describe('PaymentService (PayOS Integration)', () => {
   });
 
   describe('generateVietQRForOrder (PayOS Dynamic Payment Link)', () => {
-    it('quy đổi USD -> VNĐ chính xác, gọi PayOS API, lưu payosOrderCode và render qrDataUrl', async () => {
+    it('gọi PayOS API với số tiền VNĐ, lưu payosOrderCode và render qrDataUrl', async () => {
       prisma.order.findUnique.mockResolvedValue({
         id: 'order-uuid-1',
         orderCode: 'GH-8821',
-        totalAmount: new Decimal(49),
+        totalAmount: new Decimal(1250000),
         status: OrderStatus.NEW_REQUEST,
         customerName: 'Nguyen Van A',
         customerEmail: 'a@example.com',
@@ -102,23 +102,21 @@ describe('PaymentService (PayOS Integration)', () => {
         bin: '970422',
         accountNumber: '1020304050',
         accountName: 'GIFTSPACE STUDIO',
-        amount: 1249500,
+        amount: 1250000,
         description: 'GiftSpace GH-8821',
         orderCode: 987654321123,
         currency: 'VND',
         paymentLinkId: 'payos-link-abc',
         status: 'PENDING',
         checkoutUrl: 'https://pay.payos.vn/web/payos-link-abc',
-        qrCode: '00020101021238570010A0000007270127000697042201131020304050208QRIBFTTA5303704540712495005802VN62210817GiftSpace GH-88216304ABCD',
+        qrCode: '00020101021238570010A0000007270127000697042201131020304050208QRIBFTTA5303704540712500005802VN62210817GiftSpace GH-88216304ABCD',
       });
 
       prisma.order.update.mockResolvedValue({});
 
       const res = await service.generateVietQRForOrder('GH-8821');
 
-      expect(res.amountUsd).toBe(49);
-      expect(res.amountVnd).toBe(1249500);
-      expect(res.exchangeRate).toBe(25500);
+      expect(res.amountVnd).toBe(1250000);
       expect(res.payosOrderCode).toBe(987654321123);
       expect(res.paymentLinkId).toBe('payos-link-abc');
       expect(res.checkoutUrl).toBe('https://pay.payos.vn/web/payos-link-abc');
@@ -126,7 +124,7 @@ describe('PaymentService (PayOS Integration)', () => {
 
       expect(mockPayosCreate).toHaveBeenCalledWith(
         expect.objectContaining({
-          amount: 1249500,
+          amount: 1250000,
           description: 'GiftSpace GH-8821',
           returnUrl: 'http://localhost:3000/order-tracking/GH-8821',
         }),
@@ -144,7 +142,7 @@ describe('PaymentService (PayOS Integration)', () => {
       prisma.order.findUnique.mockResolvedValue({
         id: 'order-uuid-2',
         orderCode: 'GH-5555',
-        totalAmount: new Decimal(39),
+        totalAmount: new Decimal(590000),
         status: OrderStatus.NEW_REQUEST,
         customerName: 'Tran B',
         customerEmail: 'b@example.com',
@@ -159,7 +157,7 @@ describe('PaymentService (PayOS Integration)', () => {
       const res: any = await service.generateVietQRForOrder('GH-5555');
 
       expect(res.provider).toBe('VIETQR_FALLBACK');
-      expect(res.amountVnd).toBe(Math.round(39 * 25500));
+      expect(res.amountVnd).toBe(590000);
       expect(res.bankInfo).toEqual({
         bankId: 'VCB',
         accountNumber: '1020304050',
@@ -233,7 +231,7 @@ describe('PaymentService (PayOS Integration)', () => {
       prisma.order.findUnique.mockResolvedValue({
         id: 'order-uuid-1',
         orderCode: 'GH-8821',
-        totalAmount: new Decimal(49),
+        totalAmount: new Decimal(1249500),
         status: OrderStatus.NEW_REQUEST,
         paidAt: null,
         adminNote: null,
@@ -287,7 +285,7 @@ describe('PaymentService (PayOS Integration)', () => {
       prisma.order.findUnique.mockResolvedValue({
         id: 'order-uuid-1',
         orderCode: 'GH-8821',
-        totalAmount: new Decimal(49),
+        totalAmount: new Decimal(1249500),
         status: OrderStatus.NEW_REQUEST,
         paidAt: null,
         adminNote: null,
@@ -356,7 +354,7 @@ describe('PaymentService (PayOS Integration)', () => {
         id: 'order-uuid-6331',
         orderCode: 'GH-6331',
         status: OrderStatus.NEW_REQUEST,
-        totalAmount: new Decimal(0.1),
+        totalAmount: new Decimal(2550),
         payosOrderCode: BigInt(123456789),
         paidAt: null,
         transactionId: null,

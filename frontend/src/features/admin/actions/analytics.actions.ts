@@ -112,8 +112,8 @@ export async function getDashboardAnalyticsAction(
             product: String(tx.product || tx.productTitle || "Template tùy chỉnh"),
             amount:
               typeof tx.amount === "number"
-                ? `$${tx.amount.toFixed(2)}`
-                : String(tx.amount || "$0.00"),
+                ? `${Math.round(tx.amount).toLocaleString("vi-VN")}đ`
+                : String(tx.amount || "0đ"),
             status: String(tx.status || "COMPLETED"),
             statusLabel: String(tx.statusLabel || "Hoàn tất"),
             initials: String(tx.initials || "KH"),
@@ -126,8 +126,8 @@ export async function getDashboardAnalyticsAction(
             name: String(item.name || item.title || ""),
             revenue:
               typeof item.revenue === "number"
-                ? `$${item.revenue.toLocaleString()}`
-                : String(item.revenue || "$0"),
+                ? `${Math.round(item.revenue).toLocaleString("vi-VN")}đ`
+                : String(item.revenue || "0đ"),
             sales:
               typeof item.sales === "number"
                 ? `${item.sales} lượt mua`

@@ -18,7 +18,7 @@ export interface VietQRResponse {
   payosOrderCode?: number;
   paymentLinkId?: string;
   amount: number;
-  amountUsd: number;
+  amountUsd?: number;
   amountVnd: number;
   exchangeRate?: number;
   status: string;

@@ -247,9 +247,9 @@ export default function AdminAssetsPage() {
                     </td>
 
                     <td className="py-4 px-4 font-bold text-primary">
-                      ${Number(item.price).toFixed(2)}
+                      {Math.round(Number(item.price || 0)).toLocaleString("vi-VN")}đ
                       <span className="text-[11px] text-[#9a8c90] line-through ml-1.5 font-normal">
-                        ${Number(item.originalPrice).toFixed(2)}
+                        {Math.round(Number(item.originalPrice || 0)).toLocaleString("vi-VN")}đ
                       </span>
                     </td>
 

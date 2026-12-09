@@ -123,11 +123,11 @@ export default function HomePage() {
     );
   };
 
-  // Định dạng giá tiền chuẩn (VD: 49 -> "$49.00")
+  // Định dạng giá tiền chuẩn VNĐ (VD: 590000 -> "590.000đ")
   const formatPrice = (price?: string | number) => {
-    if (price === undefined || price === null) return "$0.00";
+    if (price === undefined || price === null) return "0đ";
     const num = Number(price);
-    return isNaN(num) ? "$0.00" : `$${num.toFixed(2)}`;
+    return isNaN(num) ? "0đ" : `${Math.round(num).toLocaleString("vi-VN")}đ`;
   };
 
   // 3. Sự kiện bấm nút Web Demo

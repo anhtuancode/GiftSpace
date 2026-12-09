@@ -84,9 +84,9 @@ model Asset {
 
   thumbnailUrl     String       @map("thumbnail_url") @db.Text
 
-  // Giá hiển thị
-  originalPrice    Decimal      @map("original_price") @db.Decimal(10, 2) // Giá gốc gạch ngang ($79)
-  price            Decimal      @db.Decimal(10, 2)                        // Giá bán thực tế ($49)
+  // Giá hiển thị (VNĐ)
+  originalPrice    Decimal      @map("original_price") @db.Decimal(15, 2) // Giá gốc gạch ngang (VNĐ)
+  price            Decimal      @db.Decimal(15, 2)                        // Giá bán thực tế (VNĐ)
 
   // Phục vụ khách trải nghiệm Web Demo & Mobile Live Demo
   webDemoUrl       String?      @map("web_demo_url") @db.Text
@@ -116,7 +116,7 @@ model Coupon {
   code          String       @unique @db.VarChar(50) // VD: "CREATOR10"
   description   String?      @db.VarChar(255)
   discountType  DiscountType @default(FIXED) @map("discount_type")
-  discountValue Decimal      @map("discount_value") @db.Decimal(10, 2)
+  discountValue Decimal      @map("discount_value") @db.Decimal(15, 2)
 
   maxUses       Int?         @map("max_uses")
   usedCount     Int          @default(0) @map("used_count")
@@ -152,10 +152,10 @@ model Order {
   customerEmail  String        @map("customer_email") @db.VarChar(191)
   customerNote   String?       @map("customer_note") @db.Text          // Ghi chú yêu cầu riêng của khách
 
-  // Chi phí đơn hàng
-  originalAmount Decimal       @map("original_amount") @db.Decimal(10, 2)
-  discountAmount Decimal       @default(0) @map("discount_amount") @db.Decimal(10, 2)
-  totalAmount    Decimal       @map("total_amount") @db.Decimal(10, 2)
+  // Chi phí đơn hàng (VNĐ)
+  originalAmount Decimal       @map("original_amount") @db.Decimal(15, 2)
+  discountAmount Decimal       @default(0) @map("discount_amount") @db.Decimal(15, 2)
+  totalAmount    Decimal       @map("total_amount") @db.Decimal(15, 2)
 
   paymentMethod  PaymentMethod @default(VIETQR) @map("payment_method")
   status         OrderStatus   @default(NEW_REQUEST)

@@ -203,7 +203,7 @@ export class AnalyticsService {
         rank: index + 1,
         id: row.assetId,
         name: assetTitleMap.get(row.assetId) || 'Sản phẩm đã xóa',
-        revenue: `$${totalRev.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+        revenue: `${Math.round(totalRev).toLocaleString('vi-VN')}đ`,
         sales: `${sales} lượt hoàn tất`,
         growthRate,
         growth: growthLabel,
@@ -225,7 +225,7 @@ export class AnalyticsService {
         code: ord.orderCode || `ORD-${ord.id.slice(-6).toUpperCase()}`,
         name: rawName, // Khớp với trường name của component
         product: ord.asset?.title || 'Template tùy chỉnh', // Khớp với trường product
-        amount: `$${Number(ord.totalAmount || 0).toFixed(2)}`,
+        amount: `${Math.round(Number(ord.totalAmount || 0)).toLocaleString('vi-VN')}đ`,
         status: ord.status,
         statusLabel: this.getOrderStatusLabel(ord.status),
         initials,

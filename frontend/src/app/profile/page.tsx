@@ -335,7 +335,9 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
                   </div>
 
                   <div className="text-right sm:self-start">
-                    <p className="text-base font-bold text-foreground">${item.totalAmount.toFixed(2)}</p>
+                    <p className="text-base font-bold text-foreground">
+                      {Math.round(Number(item.totalAmount || 0)).toLocaleString("vi-VN")}đ
+                    </p>
                     <span
                       className={`inline-flex items-center gap-1 text-[10px] font-bold ${
                         item.status === "COMPLETED"

@@ -317,7 +317,7 @@ export default function AdminOrdersPage() {
                       <strong className="text-[#1c1917] dark:text-white">
                         {order.asset?.title || "Template tùy chỉnh"}
                       </strong>{" "}
-                      — <span className="font-bold text-primary">${Number(order.totalAmount).toFixed(2)}</span>
+                      — <span className="font-bold text-primary">{Math.round(Number(order.totalAmount || 0)).toLocaleString("vi-VN")}đ</span>
                     </p>
 
                     {/* Ghi chú của khách */}
@@ -460,10 +460,10 @@ export default function AdminOrdersPage() {
                 </div>
 
                 <div>
-                  <label className="font-semibold block mb-1">Tổng tiền thanh toán ($)</label>
+                  <label className="font-semibold block mb-1">Tổng tiền thanh toán (VNĐ)</label>
                   <input
                     type="number"
-                    step="0.01"
+                    step="1000"
                     min="0"
                     required
                     value={totalAmount}

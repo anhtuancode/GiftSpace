@@ -253,18 +253,16 @@ function CheckoutContent() {
     setAppliedCoupon(res.data);
     setCouponCode(res.data.code);
     showToast(
-      `Đã áp dụng mã ${res.data.code} (-$${res.data.discountAmount.toFixed(2)})!`,
+      `Đã áp dụng mã ${res.data.code} (-${Math.round(res.data.discountAmount).toLocaleString("vi-VN")}đ)!`,
       "success",
     );
   };
 
-  // Tính toán giá tiền (ưu tiên số tiền đã quy đổi từ Backend sau khi tạo đơn, kế đến là coupon đã validate)
-  const originalPriceUsd = Number(asset?.price ?? asset?.basePrice ?? 49);
-  const discountUsd = appliedCoupon?.discountAmount ?? 0;
-  const priceUsd = paymentData?.amountUsd ?? Math.max(0, originalPriceUsd - discountUsd);
-  const formattedOriginalUsd = `$${originalPriceUsd.toFixed(2)}`;
-  const formattedUsd = `$${priceUsd.toFixed(2)}`;
-  const priceVnd = paymentData?.amountVnd ?? Math.round(priceUsd * settings.usdToVndRate);
+  // Tính toán giá tiền VNĐ trực tiếp
+  const originalPriceVnd = Math.round(Number(asset?.price ?? asset?.basePrice ?? 590000));
+  const discountVnd = Math.round(appliedCoupon?.discountAmount ?? 0);
+  const priceVnd = paymentData?.amountVnd ?? Math.max(0, originalPriceVnd - discountVnd);
+  const formattedOriginalVnd = `${originalPriceVnd.toLocaleString("vi-VN")}đ`;
   const formattedVnd = `${priceVnd.toLocaleString("vi-VN")} VNĐ`;
 
   // Cấu hình mã QR động PayOS (chỉ render ảnh QR sau khi khởi tạo giao dịch PayOS)
@@ -612,7 +610,7 @@ function CheckoutContent() {
                   ) : (
                     <>
                       <Lock className="w-4 h-4" />
-                      <span>Xác nhận & Khởi tạo đơn {formattedUsd} (~{formattedVnd})</span>
+                      <span>Xác nhận & Khởi tạo đơn {formattedVnd}</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -688,7 +686,7 @@ function CheckoutContent() {
                     ✓ Đang áp dụng mã <strong className="font-mono">{appliedCoupon.code}</strong>: Giảm{" "}
                     {appliedCoupon.discountType === "PERCENTAGE"
                       ? `${appliedCoupon.discountValue}%`
-                      : `$${appliedCoupon.discountValue.toFixed(2)}`}
+                      : `${Math.round(appliedCoupon.discountValue).toLocaleString("vi-VN")}đ`}
                   </p>
                 )}
               </div>
@@ -697,17 +695,17 @@ function CheckoutContent() {
               <div className="border-t border-[#f3dcdb] pt-3 space-y-2 text-xs">
                 <div className="flex justify-between text-[#78716c]">
                   <span>Giá niêm yết:</span>
-                  <span>{formattedOriginalUsd}</span>
+                  <span>{formattedOriginalVnd}</span>
                 </div>
-                {discountUsd > 0 && (
+                {discountVnd > 0 && (
                   <div className="flex justify-between text-emerald-600 font-semibold">
                     <span>Giảm giá ({appliedCoupon?.code}):</span>
-                    <span>-${discountUsd.toFixed(2)}</span>
+                    <span>-{discountVnd.toLocaleString("vi-VN")}đ</span>
                   </div>
                 )}
                 <div className="flex justify-between text-[#78716c]">
                   <span>Thuế VAT:</span>
-                  <span>$0.00</span>
+                  <span>0đ</span>
                 </div>
 
                 <div className="border-t border-[#f3dcdb] pt-3 flex items-baseline justify-between">
@@ -716,8 +714,7 @@ function CheckoutContent() {
                     <p className="text-[10px] text-[#78716c]">Bao gồm quyền sở hữu trọn gói</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-bold text-primary">{formattedUsd}</p>
-                    <p className="text-[11px] text-[#78716c]">~ {formattedVnd}</p>
+                    <p className="text-2xl font-bold text-primary">{formattedVnd}</p>
                   </div>
                 </div>
               </div>

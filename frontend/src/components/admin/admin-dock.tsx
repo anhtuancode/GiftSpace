@@ -10,12 +10,14 @@ import {
   Users,
   Ticket,
   Settings,
+  Home,
   ChevronUp,
   Search,
 } from "lucide-react";
 import { useAdminNav } from "@/features/admin/store/use-admin-nav";
 
 const DOCK_ITEMS = [
+  { label: "Trang chủ", href: "/", icon: Home, exact: true },
   { label: "Tổng quan", href: "/admin", icon: LayoutGrid, exact: true },
   { label: "Sản phẩm", href: "/admin/assets", icon: Package },
   { label: "Đơn hàng", href: "/admin/orders", icon: ShoppingBag },

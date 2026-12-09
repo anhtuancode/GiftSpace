@@ -160,14 +160,9 @@ export default function CheckoutPaymentPage({
 
           <div className="flex items-center justify-between p-3 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2a1d25]">
             <span className="text-[#78716c]">Số tiền thanh toán:</span>
-            <div className="text-right">
-              <strong className="font-mono font-bold text-base text-primary block">
-                {(paymentData.amountVnd ?? Math.round((paymentData.amountUsd ?? paymentData.amount) * 25000)).toLocaleString("vi-VN")} VNĐ
-              </strong>
-              <span className="text-[11px] text-[#78716c] font-mono">
-                (${(paymentData.amountUsd ?? paymentData.amount).toFixed(2)} USD)
-              </span>
-            </div>
+            <strong className="font-mono font-bold text-base text-primary">
+              {Math.round(paymentData.amountVnd ?? paymentData.amount).toLocaleString("vi-VN")} VNĐ
+            </strong>
           </div>
 
           <div className="flex items-center justify-between p-3 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2a1d25]">

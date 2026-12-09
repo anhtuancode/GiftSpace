@@ -93,7 +93,7 @@ export function SavedAssetsSection({
               )}
             </button>
             <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/70 text-white text-xs font-bold">
-              ${Number(item.price).toFixed(2)}
+              {Math.round(Number(item.price || 0)).toLocaleString("vi-VN")}đ
             </span>
           </div>
 
