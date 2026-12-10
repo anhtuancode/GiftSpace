@@ -179,8 +179,8 @@ export default function AssetDetailPage({
           <span>Quay lại kho mẫu GiftSpace</span>
         </Link>
 
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-bold">
-          <Layers className="w-3.5 h-3.5" />
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-badge-bg border border-badge-border text-badge-text text-[11px] font-bold">
+          <Layers className="w-3.5 h-3.5 text-primary" />
           <span>{asset.category}</span>
         </span>
       </div>
@@ -213,7 +213,7 @@ export default function AssetDetailPage({
                 {techStack.map((tech) => (
                   <span
                     key={tech}
-                    className="px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20"
+                    className="px-3 py-1 rounded-full text-xs font-semibold bg-badge-bg text-badge-text border border-badge-border"
                   >
                     {tech}
                   </span>
@@ -249,21 +249,21 @@ export default function AssetDetailPage({
                   {formattedOriginalPrice}
                 </span>
               )}
-              <span className="ml-auto text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2.5 py-0.5 rounded-full">
+              <span className="ml-auto text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full">
                 Bản quyền thương mại
               </span>
             </div>
 
             {/* Performance Metrics */}
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-2xl bg-background border border-border flex items-center gap-2.5">
-                <Gauge className="w-5 h-5 text-emerald-600 shrink-0" />
+              <div className="p-3 rounded-2xl bg-surface-recessed border border-border flex items-center gap-2.5">
+                <Gauge className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <div>
                   <p className="font-bold text-foreground">{asset.mobilePerfScore}/100</p>
                   <p className="text-[10px] text-muted-foreground">Điểm hiệu năng Mobile</p>
                 </div>
               </div>
-              <div className="p-3 rounded-2xl bg-background border border-border flex items-center gap-2.5">
+              <div className="p-3 rounded-2xl bg-surface-recessed border border-border flex items-center gap-2.5">
                 <Zap className="w-5 h-5 text-amber-500 shrink-0" />
                 <div>
                   <p className="font-bold text-foreground">{asset.interactiveSpeed}</p>
@@ -287,7 +287,7 @@ export default function AssetDetailPage({
                 <button
                   type="button"
                   onClick={handleOpenWebDemo}
-                  className="py-2.5 px-3 rounded-xl border border-border bg-background hover:bg-surface-hover font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl border border-border-elevated bg-surface-elevated hover:bg-surface-elevated-hover font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Monitor className="w-4 h-4 text-primary" />
                   <span>Web Demo</span>
@@ -295,7 +295,7 @@ export default function AssetDetailPage({
                 <button
                   type="button"
                   onClick={handleOpenMobileDemo}
-                  className="py-2.5 px-3 rounded-xl border border-border bg-background hover:bg-surface-hover font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl border border-border-elevated bg-surface-elevated hover:bg-surface-elevated-hover font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Smartphone className="w-4 h-4 text-primary" />
                   <span>Mobile Simulator</span>
@@ -308,8 +308,8 @@ export default function AssetDetailPage({
                 onClick={handleToggleSave}
                 className={`w-full py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   isSaved
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-background hover:bg-surface-hover text-foreground"
+                    ? "border-primary bg-badge-bg text-primary dark:text-[#ff5c8d]"
+                    : "border-border-elevated bg-surface-elevated hover:bg-surface-elevated-hover text-foreground"
                 }`}
               >
                 <Heart className={`w-4 h-4 ${isSaved ? "fill-primary text-primary" : ""}`} />
@@ -320,11 +320,11 @@ export default function AssetDetailPage({
             {/* Guarantees */}
             <div className="pt-3 border-t border-border space-y-2 text-xs text-muted-foreground">
               <p className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>Tùy biến giao diện & nội dung theo yêu cầu riêng</span>
               </p>
               <p className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>Bàn giao link hoàn thiện & hỗ trợ kỹ thuật qua Zalo</span>
               </p>
             </div>

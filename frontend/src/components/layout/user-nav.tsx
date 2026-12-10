@@ -56,12 +56,12 @@ export function UserNav({ user }: UserNavProps) {
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] p-2 shadow-2xl z-50 text-xs animate-in fade-in zoom-in-95 duration-150">
+          <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-surface border border-border-elevated p-2 shadow-2xl z-50 text-xs animate-in fade-in zoom-in-95 duration-150">
             {/* Nhấp vào họ tên sẽ chuyển sang /profile */}
             <Link
               href="/profile"
               onClick={() => setIsOpen(false)}
-              className="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-hover dark:hover:bg-[#231920] transition-colors border-b border-border/60 dark:border-[#2a1d25] cursor-pointer group"
+              className="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-elevated-hover transition-colors border-b border-border/60 cursor-pointer group"
             >
               <div className="min-w-0 pr-2">
                 <div className="flex items-center gap-1.5">
@@ -73,8 +73,8 @@ export function UserNav({ user }: UserNavProps) {
                       <ShieldCheck className="w-2.5 h-2.5" /> ADMIN
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-0.5 text-[9px] font-medium px-1.5 py-0.2 rounded-full bg-primary/10 text-primary">
-                      <UserCheck className="w-2.5 h-2.5" /> USER
+                    <span className="inline-flex items-center gap-0.5 text-[9px] font-medium px-1.5 py-0.2 rounded-full bg-badge-bg border border-badge-border text-badge-text">
+                      <UserCheck className="w-2.5 h-2.5 text-primary" /> USER
                     </span>
                   )}
                 </div>

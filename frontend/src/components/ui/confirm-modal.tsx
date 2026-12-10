@@ -17,12 +17,12 @@ export function ConfirmModal() {
       {/* Click vùng ngoài để đóng / hủy */}
       <div className="fixed inset-0" onClick={handleCancel} />
 
-      <div className="relative w-full max-w-md bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl p-6 shadow-2xl z-10 space-y-4 text-xs text-[#1c1917] dark:text-white animate-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-md bg-surface border border-border-elevated rounded-3xl p-6 shadow-2xl z-10 space-y-4 text-xs text-foreground animate-in zoom-in-95 duration-150">
         {/* Nút đóng X */}
         <button
           type="button"
           onClick={handleCancel}
-          className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-[#fdf2f4] dark:hover:bg-[#251821] text-[#78716c] transition-colors cursor-pointer"
+          className="absolute top-4 right-4 p-1.5 rounded-full bg-surface-elevated border border-border-elevated hover:bg-surface-elevated-hover text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -32,10 +32,10 @@ export function ConfirmModal() {
           <div
             className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
               isDanger
-                ? "bg-red-500/10 text-red-600 border border-red-500/20"
+                ? "bg-red-500/10 dark:bg-[#2e1621] text-red-600 dark:text-[#f47296] border border-red-500/20 dark:border-[#532336]"
                 : isWarning
-                ? "bg-amber-500/10 text-amber-600 border border-amber-500/20"
-                : "bg-primary/10 text-primary border border-primary/20"
+                ? "bg-amber-500/10 dark:bg-[#2a1720] text-amber-600 dark:text-[#f4b4c6] border border-amber-500/20 dark:border-[#4d2436]"
+                : "bg-badge-bg text-primary border border-badge-border"
             }`}
           >
             {isDanger && <AlertTriangle className="w-5 h-5" />}
@@ -44,21 +44,21 @@ export function ConfirmModal() {
           </div>
 
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-[#1c1917] dark:text-white">
+            <h3 className="text-sm font-bold text-foreground">
               {options.title}
             </h3>
-            <p className="text-[#78716c] leading-relaxed">
+            <p className="text-muted-foreground leading-relaxed">
               {options.message}
             </p>
           </div>
         </div>
 
         {/* Cụm nút bấm */}
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#f3dcdb] dark:border-[#2a1d25]">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
           <button
             type="button"
             onClick={handleCancel}
-            className="px-4 py-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] font-semibold text-[#575053] dark:text-neutral-300 hover:bg-[#fdf2f4] dark:hover:bg-[#251821] transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-border-elevated bg-surface-elevated font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-elevated-hover transition-colors cursor-pointer"
           >
             {options.cancelText}
           </button>

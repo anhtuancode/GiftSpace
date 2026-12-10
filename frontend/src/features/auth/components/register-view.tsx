@@ -58,12 +58,12 @@ export function RegisterView() {
     <div className="space-y-4 text-foreground">
       {/* 1. Header */}
       <div className="text-center space-y-2 pt-1">
-        <div className="inline-flex items-center gap-1.5 p-1 rounded-full border border-primary/20 bg-primary/5 dark:bg-[#251720] text-xs">
-          <span className="flex items-center gap-1 px-2.5 py-0.5 text-foreground/90 font-medium text-[11px]">
+        <div className="inline-flex items-center gap-1.5 p-1 rounded-full border border-badge-border bg-badge-bg text-xs">
+          <span className="flex items-center gap-1 px-2.5 py-0.5 text-badge-text font-medium text-[11px]">
             <Sparkles className="w-3 h-3 text-primary" />
             <span>Đăng ký thành viên</span>
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-primary/20 text-primary font-bold text-[10px]">
+          <span className="px-2 py-0.5 rounded-full bg-primary/20 dark:bg-[#3a1929] text-primary dark:text-[#ff5c8d] font-bold text-[10px]">
             -10% đơn đầu
           </span>
         </div>
@@ -75,12 +75,12 @@ export function RegisterView() {
 
       {/* 2. Mini Box sản phẩm đang mua */}
       {selectedProduct && (
-        <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-[#fff5f5] dark:bg-[#1d1419] border border-primary/20 dark:border-[#2d1e27]">
+        <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-surface-elevated border border-border-elevated">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src={selectedProduct.image}
               alt={selectedProduct.title}
-              className="w-10 h-10 rounded-xl object-cover border border-border/80 dark:border-[#2d1e27] shrink-0"
+              className="w-10 h-10 rounded-xl object-cover border border-border shrink-0"
             />
             <div className="min-w-0 text-left">
               <p className="text-xs font-bold truncate text-foreground">
@@ -127,7 +127,7 @@ export function RegisterView() {
               type="text"
               required
               placeholder="Nguyễn Văn A"
-              className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface dark:bg-[#1d1419] border border-border dark:border-[#2d1e27] focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
+              className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface-recessed border border-border focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
             />
           </div>
         </div>
@@ -142,7 +142,7 @@ export function RegisterView() {
               type="email"
               required
               placeholder="name@example.com"
-              className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface dark:bg-[#1d1419] border border-border dark:border-[#2d1e27] focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
+              className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface-recessed border border-border focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
             />
           </div>
         </div>
@@ -156,7 +156,7 @@ export function RegisterView() {
               name="phone"
               type="tel"
               placeholder="0901234567"
-              className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface dark:bg-[#1d1419] border border-border dark:border-[#2d1e27] focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
+              className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface-recessed border border-border focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
             />
           </div>
         </div>
@@ -173,7 +173,7 @@ export function RegisterView() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="w-full pl-9 pr-9 py-2 text-xs rounded-xl bg-surface dark:bg-[#1d1419] border border-border dark:border-[#2d1e27] focus:outline-none focus:border-primary text-foreground"
+              className="w-full pl-9 pr-9 py-2 text-xs rounded-xl bg-surface-recessed border border-border focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
             />
             <button
               type="button"
@@ -198,7 +198,7 @@ export function RegisterView() {
                     className={`rounded-full h-full transition-colors ${
                       strength.score >= step
                         ? "bg-primary"
-                        : "bg-muted dark:bg-[#2a1d25]"
+                        : "bg-muted"
                     }`}
                   />
                 ))}
@@ -217,7 +217,7 @@ export function RegisterView() {
               type="password"
               required
               placeholder="••••••••••••"
-              className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface dark:bg-[#1d1419] border border-border dark:border-[#2d1e27] focus:outline-none focus:border-primary text-foreground"
+              className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface-recessed border border-border focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
             />
           </div>
         </div>

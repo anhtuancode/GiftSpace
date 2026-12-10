@@ -134,7 +134,7 @@ export default function AdminAssetsPage() {
           <h1 className="text-3xl sm:text-4xl font-bold text-[#1c1917] dark:text-white tracking-tight">
             Sản phẩm & Mẫu Demo
           </h1>
-          <p className="text-xs text-[#78716c]">
+          <p className="text-xs text-[#78716c] dark:text-[#a89fa5]">
             Thêm, sửa, xóa template, xem thử trực tiếp trên khung điện thoại di động
           </p>
         </div>
@@ -160,8 +160,8 @@ export default function AdminAssetsPage() {
                 type="button"
                 onClick={() => setCategory(cat.value)}
                 className={`px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer ${active
-                    ? "bg-primary text-white shadow-2xs font-bold"
-                    : "text-[#78716c] font-medium hover:bg-[#fdf2f4] hover:text-[#1c1917] dark:hover:text-white"
+                    ? "bg-primary dark:bg-[#281921] dark:border dark:border-[#452635] text-white shadow-2xs font-bold"
+                    : "text-[#78716c] dark:text-[#a89fa5] font-medium hover:bg-[#fdf2f4] dark:hover:bg-[#1f161c] hover:text-[#1c1917] dark:hover:text-white"
                   }`}
               >
                 {cat.label}
@@ -177,15 +177,15 @@ export default function AdminAssetsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Tìm theo tên template..."
-            className="w-full pl-9 pr-4 py-1.5 text-xs rounded-full bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+            className="w-full pl-9 pr-4 py-1.5 text-xs rounded-full bg-[#fffafa] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] text-[#1c1917] dark:text-white placeholder:text-[#9a8c90] focus:outline-none focus:border-primary"
           />
         </div>
       </div>
 
       {/* 3. Bảng Danh sách Sản phẩm */}
-      <div className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl overflow-hidden shadow-2xs">
+      <div className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d24] rounded-3xl overflow-hidden shadow-2xs">
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center gap-2 text-[#78716c]">
+          <div className="py-20 flex flex-col items-center justify-center gap-2 text-[#78716c] dark:text-[#a89fa5]">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
             <span className="text-xs">Đang đồng bộ dữ liệu sản phẩm...</span>
           </div>
@@ -206,7 +206,7 @@ export default function AdminAssetsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#f3dcdb] dark:border-[#2a1d25] bg-[#fffafa] dark:bg-[#1f161c] text-[#78716c] font-bold uppercase text-[10px] tracking-wider">
+                <tr className="border-b border-[#f3dcdb] dark:border-[#2a1d24] bg-[#fffafa] dark:bg-[#140e12] text-[#78716c] dark:text-[#a89fa5] font-bold uppercase text-[10px] tracking-wider">
                   <th className="py-4 px-6">Template</th>
                   <th className="py-4 px-4">Danh mục</th>
                   <th className="py-4 px-4">Giá bán</th>
@@ -241,7 +241,7 @@ export default function AdminAssetsPage() {
                     </td>
 
                     <td className="py-4 px-4">
-                      <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary font-bold text-[10px]">
+                      <span className="px-2.5 py-1 rounded-full bg-primary/10 dark:bg-[#26171f] dark:border dark:border-[#3b222e] text-primary dark:text-[#f47296] font-bold text-[10px]">
                         {item.category}
                       </span>
                     </td>
@@ -253,12 +253,12 @@ export default function AdminAssetsPage() {
                       </span>
                     </td>
 
-                    <td className="py-4 px-4 text-[#78716c]">
+                    <td className="py-4 px-4 text-[#78716c] dark:text-[#a89fa5]">
                       <span>⚡ {item.interactiveSpeed || "< 0.6s"}</span> •{" "}
                       <span>📱 {item.mobilePerfScore || 99}pt</span>
                     </td>
 
-                    <td className="py-4 px-4 text-[#78716c]">
+                    <td className="py-4 px-4 text-[#78716c] dark:text-[#a89fa5]">
                       <span>{item.viewsCount} xem</span> •{" "}
                       <strong className="text-[#1c1917] dark:text-white">
                         {item.ordersCount} đơn
@@ -270,8 +270,8 @@ export default function AdminAssetsPage() {
                         type="button"
                         onClick={() => handleTogglePublish(item)}
                         className={`px-3 py-1 rounded-full text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity ${item.isPublished
-                            ? "bg-emerald-500/10 text-emerald-600"
-                            : "bg-gray-200 text-gray-600 dark:bg-neutral-800 dark:text-neutral-400"
+                            ? "bg-emerald-500/10 text-emerald-600 dark:bg-[#221a1f] dark:border dark:border-[#362930] dark:text-[#e6dce1]"
+                            : "bg-gray-200 text-gray-600 dark:bg-[#1b1418] dark:border dark:border-[#2b2026] dark:text-[#9c8e95]"
                           }`}
                       >
                         {item.isPublished ? "Đang bán" : "Đang ẩn"}
@@ -285,7 +285,7 @@ export default function AdminAssetsPage() {
                           type="button"
                           onClick={() => setPreviewAsset(item)}
                           disabled={!item.mobileDemoUrl && !item.webDemoUrl}
-                          className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-[#fff5f5] text-primary transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2f2229] dark:bg-[#1d151a] hover:bg-[#fff5f5] dark:hover:bg-[#281d23] text-primary dark:text-[#f47296] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                           title="Demo Mobile (Mô phỏng điện thoại)"
                         >
                           <Smartphone className="w-4 h-4" />
@@ -297,7 +297,7 @@ export default function AdminAssetsPage() {
                             href={item.webDemoUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-[#fff5f5] text-[#575053] dark:text-neutral-300 hover:text-primary transition-colors"
+                            className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2f2229] dark:bg-[#1d151a] hover:bg-[#fff5f5] dark:hover:bg-[#281d23] text-[#575053] dark:text-[#dfd5da] hover:text-primary transition-colors"
                             title="Demo Website (Mở trang web sang tab mới)"
                           >
                             <Globe className="w-4 h-4" />
@@ -306,7 +306,7 @@ export default function AdminAssetsPage() {
                           <button
                             type="button"
                             disabled
-                            className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] text-gray-300 dark:text-neutral-700 cursor-not-allowed"
+                            className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d24] text-gray-300 dark:text-[#55474f] cursor-not-allowed"
                             title="Chưa có link Web Demo"
                           >
                             <Globe className="w-4 h-4" />
@@ -317,7 +317,7 @@ export default function AdminAssetsPage() {
                         <button
                           type="button"
                           onClick={() => handleOpenEdit(item)}
-                          className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-[#fff5f5] text-[#575053] dark:text-neutral-300 cursor-pointer inline-flex items-center gap-1"
+                          className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2f2229] dark:bg-[#1d151a] hover:bg-[#fff5f5] dark:hover:bg-[#281d23] text-[#575053] dark:text-[#dfd5da] cursor-pointer inline-flex items-center gap-1 transition-colors"
                           title="Chỉnh sửa thông tin"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
@@ -328,7 +328,7 @@ export default function AdminAssetsPage() {
                         <button
                           type="button"
                           onClick={() => handleDelete(item)}
-                          className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-red-50 text-red-500 cursor-pointer inline-flex items-center gap-1"
+                          className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#3d2430] dark:bg-[#22151c] hover:bg-red-50 dark:hover:bg-[#2e1823] text-red-500 dark:text-[#f47296] cursor-pointer inline-flex items-center gap-1 transition-colors"
                           title="Xóa sản phẩm"
                         >
                           <Trash2 className="w-3.5 h-3.5" />

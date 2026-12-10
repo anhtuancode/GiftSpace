@@ -20,20 +20,20 @@ export function ToastContainer() {
             key={toast.id}
             className={`pointer-events-auto flex items-center justify-between gap-3 p-4 rounded-2xl shadow-xl border backdrop-blur-md transition-all animate-in slide-in-from-bottom-4 fade-in duration-200 ${
               isSuccess
-                ? "bg-white/95 dark:bg-[#181216]/95 border-emerald-500/30 text-emerald-900 dark:text-emerald-300"
+                ? "bg-surface/95 border-emerald-500/30 text-emerald-900 dark:text-emerald-300"
                 : isError
-                ? "bg-white/95 dark:bg-[#181216]/95 border-red-500/30 text-red-900 dark:text-red-300"
-                : "bg-white/95 dark:bg-[#181216]/95 border-[#f3dcdb] dark:border-[#2a1d25] text-[#1c1917] dark:text-white"
+                ? "bg-surface/95 border-red-500/30 text-red-900 dark:text-red-300"
+                : "bg-surface/95 border-border text-foreground"
             }`}
           >
             <div className="flex items-center gap-3 min-w-0">
               {isSuccess && (
-                <div className="w-7 h-7 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-4 h-4" />
                 </div>
               )}
               {isError && (
-                <div className="w-7 h-7 rounded-full bg-red-500/10 text-red-600 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
                   <AlertCircle className="w-4 h-4" />
                 </div>
               )}
@@ -51,7 +51,7 @@ export function ToastContainer() {
             <button
               type="button"
               onClick={() => removeToast(toast.id)}
-              className="text-[#78716c] hover:text-[#1c1917] dark:hover:text-white transition-colors cursor-pointer shrink-0 p-1"
+              className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0 p-1"
             >
               <X className="w-3.5 h-3.5" />
             </button>

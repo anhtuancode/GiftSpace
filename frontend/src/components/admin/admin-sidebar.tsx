@@ -48,7 +48,7 @@ export function AdminSidebar({ user }: { user: User | null }) {
   if (mode === "dock") return null;
 
   return (
-    <aside className="w-64 shrink-0 bg-[#fdf2f4] dark:bg-[#140e12] border-r border-[#f3dcdb] dark:border-[#2a1d25] flex flex-col justify-between min-h-screen sticky top-0 select-none z-30 transition-all duration-200">
+    <aside className="w-64 shrink-0 bg-[#fdf2f4] dark:bg-[#120d10] border-r border-[#f3dcdb] dark:border-[#241a20] flex flex-col justify-between min-h-screen sticky top-0 select-none z-30 transition-all duration-200">
       {/* Top: Logo & Nav items */}
       <div className="p-5 space-y-7">
         <div className="px-1">
@@ -56,7 +56,7 @@ export function AdminSidebar({ user }: { user: User | null }) {
         </div>
 
         <div className="space-y-2">
-          <p className="px-3 text-[10px] font-bold tracking-wider uppercase text-[#9a8c90]">
+          <p className="px-3 text-[10px] font-bold tracking-wider uppercase text-[#9a8c90] dark:text-[#7f7178]">
             ĐIỀU HƯỚNG CHÍNH
           </p>
 
@@ -73,11 +73,11 @@ export function AdminSidebar({ user }: { user: User | null }) {
                   href={item.href}
                   className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-medium transition-all ${
                     isActive
-                      ? "bg-primary text-white shadow-sm font-semibold"
-                      : "text-[#575053] dark:text-neutral-300 hover:bg-[#fae5e8] dark:hover:bg-[#21171e] hover:text-[#1c1917]"
+                      ? "bg-primary dark:bg-[#271920] dark:border dark:border-[#3d2531] text-white shadow-sm font-semibold"
+                      : "text-[#575053] dark:text-[#b6aab0] hover:bg-[#fae5e8] dark:hover:bg-[#1e151a] hover:text-[#1c1917] dark:hover:text-white"
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? "dark:text-[#f47296]" : ""}`} />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -89,9 +89,9 @@ export function AdminSidebar({ user }: { user: User | null }) {
       {/* Bottom: Profile card + Nút Chuyển sang Dock + Đăng xuất */}
       <div className="p-4 space-y-2.5">
         {/* User Card */}
-        <div className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-white dark:bg-[#1c1419] border border-[#f3dcdb] dark:border-[#2a1d25] shadow-2xs">
+        <div className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d24] shadow-2xs">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#fce4e8] text-primary flex items-center justify-center shrink-0 font-bold text-xs overflow-hidden">
+            <div className="w-9 h-9 rounded-xl bg-[#fce4e8] dark:bg-[#2a1721] dark:border dark:border-[#422331] text-primary dark:text-[#f47296] flex items-center justify-center shrink-0 font-bold text-xs overflow-hidden">
               {user?.avatar ? (
                 <img src={user.avatar} alt={user.name || "Admin"} className="w-full h-full object-cover" />
               ) : (
@@ -110,9 +110,9 @@ export function AdminSidebar({ user }: { user: User | null }) {
         {/* Nút quay lại Trang chủ Storefront */}
         <Link
           href="/"
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#575053] dark:text-neutral-300 bg-white/60 dark:bg-[#1c1419]/60 hover:bg-white dark:hover:bg-[#1c1419] border border-[#f3dcdb] dark:border-[#2a1d25] transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#575053] dark:text-[#c8bec3] bg-white/60 dark:bg-[#181216] hover:bg-white dark:hover:bg-[#22181e] border border-[#f3dcdb] dark:border-[#2a1d24] transition-colors cursor-pointer"
         >
-          <Home className="w-4 h-4 text-primary" />
+          <Home className="w-4 h-4 text-primary dark:text-[#f47296]" />
           <span>Về trang chủ</span>
         </Link>
 
@@ -120,9 +120,9 @@ export function AdminSidebar({ user }: { user: User | null }) {
         <button
           type="button"
           onClick={() => setMode("dock")}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#575053] dark:text-neutral-300 bg-white/60 dark:bg-[#1c1419]/60 hover:bg-white dark:hover:bg-[#1c1419] border border-[#f3dcdb] dark:border-[#2a1d25] transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#575053] dark:text-[#c8bec3] bg-white/60 dark:bg-[#181216] hover:bg-white dark:hover:bg-[#22181e] border border-[#f3dcdb] dark:border-[#2a1d24] transition-colors cursor-pointer"
         >
-          <PanelBottom className="w-4 h-4 text-primary" />
+          <PanelBottom className="w-4 h-4 text-primary dark:text-[#f47296]" />
           <span>Chuyển sang Dock</span>
         </button>
 
@@ -130,7 +130,7 @@ export function AdminSidebar({ user }: { user: User | null }) {
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 border border-transparent hover:border-red-200 transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 border border-transparent hover:border-red-200 dark:hover:border-red-500/30 transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span>Đăng xuất</span>

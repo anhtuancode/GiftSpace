@@ -245,7 +245,7 @@ function CheckoutContent() {
 
   if (loadingAsset) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-xs text-[#78716c]">
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-xs text-muted-foreground">
         <Loader2 className="w-7 h-7 animate-spin text-primary" />
         <span>Đang kết nối kho dữ liệu sản phẩm...</span>
       </div>
@@ -253,12 +253,12 @@ function CheckoutContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fff9f9] text-[#1c1917] py-8">
+    <div className="min-h-screen text-foreground py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#f3dcdb] pb-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs text-[#78716c]">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Link href="/" className="hover:text-primary transition-colors">
                 Digital Assets Hub
               </Link>
@@ -270,11 +270,11 @@ function CheckoutContent() {
               <span className="text-primary font-medium">Thanh toán an toàn</span>
             </div>
 
-            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-primary/20 bg-primary/5 text-primary text-[10px] font-bold tracking-wider uppercase">
+            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-badge-border bg-badge-bg text-badge-text text-[10px] font-bold tracking-wider uppercase">
               XÁC THỰC GIAO DỊCH &amp; BẢN QUYỀN
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1c1917]">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
               Thanh toán
             </h1>
           </div>
@@ -285,27 +285,27 @@ function CheckoutContent() {
           {/* CỘT TRÁI (7 COLS): Thông tin nhận sản phẩm & Phương thức thanh toán */}
           <div className="lg:col-span-7 space-y-6">
             {/* Box 1: Thông tin người mua */}
-            <div className="bg-white border border-[#f3dcdb] rounded-3xl p-6 sm:p-7 shadow-xs space-y-4">
+            <div className="bg-surface border border-border rounded-3xl p-6 sm:p-7 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
+                  <span className="w-6 h-6 rounded-full bg-badge-bg border border-badge-border text-primary dark:text-[#f47296] flex items-center justify-center text-xs font-bold">
                     1
                   </span>
-                  <h2 className="text-base font-bold text-[#1c1917]">
+                  <h2 className="text-base font-bold text-foreground">
                     Thông tin nhận sản phẩm &amp; Giấy phép
                   </h2>
                 </div>
-                <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md uppercase">
+                <span className="text-[10px] font-bold text-badge-text bg-badge-bg border border-badge-border px-2 py-0.5 rounded-md uppercase">
                   BẮT BUỘC
                 </span>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#1c1917]">
+                <label className="text-xs font-semibold text-foreground">
                   Email nhận sản phẩm *
                 </label>
                 <div className="relative">
-                  <AtSign className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#78716c]" />
+                  <AtSign className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <input
                     type="email"
                     required
@@ -313,18 +313,18 @@ function CheckoutContent() {
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     placeholder="email@example.com"
-                    className="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl bg-[#fff5f5] border border-primary/20 focus:outline-none focus:border-primary text-[#1c1917] disabled:opacity-60"
+                    className="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl bg-surface-recessed border border-border focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground disabled:opacity-60"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#1c1917]">
+                  <label className="text-xs font-semibold text-foreground">
                     Họ và tên người sở hữu *
                   </label>
                   <div className="relative">
-                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#78716c]" />
+                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <input
                       type="text"
                       required
@@ -332,17 +332,17 @@ function CheckoutContent() {
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="Nguyễn Văn A"
-                      className="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl bg-[#fff5f5] border border-primary/20 focus:outline-none focus:border-primary text-[#1c1917] disabled:opacity-60"
+                      className="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl bg-surface-recessed border border-border focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground disabled:opacity-60"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#1c1917]">
+                  <label className="text-xs font-semibold text-foreground">
                     Số điện thoại (Zalo) *
                   </label>
                   <div className="relative">
-                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#78716c]" />
+                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <input
                       type="tel"
                       required
@@ -350,7 +350,7 @@ function CheckoutContent() {
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       placeholder="0987654321"
-                      className="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl bg-[#fff5f5] border border-primary/20 focus:outline-none focus:border-primary text-[#1c1917] disabled:opacity-60"
+                      className="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl bg-surface-recessed border border-border focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground disabled:opacity-60"
                     />
                   </div>
                 </div>
@@ -358,24 +358,24 @@ function CheckoutContent() {
             </div>
 
             {/* Box 2: Chọn phương thức thanh toán gọn gàng (Popup QR chỉ hiện khi bấm Xác nhận) */}
-            <div className="bg-white border border-[#f3dcdb] rounded-3xl p-6 sm:p-7 shadow-xs space-y-4">
+            <div className="bg-surface border border-border rounded-3xl p-6 sm:p-7 shadow-xs space-y-4">
               <div className="flex items-center gap-2.5">
-                <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
+                <span className="w-6 h-6 rounded-full bg-badge-bg border border-badge-border text-primary dark:text-[#f47296] flex items-center justify-center text-xs font-bold">
                   2
                 </span>
-                <h2 className="text-base font-bold text-[#1c1917]">Phương thức thanh toán</h2>
+                <h2 className="text-base font-bold text-foreground">Phương thức thanh toán</h2>
               </div>
 
-              <div className="p-4 rounded-2xl border-2 border-primary bg-[#fff5f5]/70 flex items-center justify-between gap-3">
+              <div className="p-4 rounded-2xl border-2 border-primary bg-surface-recessed flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-sm shadow-primary/25">
                     <QrCode className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#1c1917]">
+                    <p className="text-xs font-bold text-foreground">
                       Chuyển khoản ngân hàng (VietQR)
                     </p>
-                    <p className="text-[11px] text-[#78716c] mt-0.5">
+                    <p className="text-[11px] text-muted-foreground mt-0.5">
                       Hỗ trợ quét mã trên mọi ứng dụng Ngân hàng và Ví điện tử tại Việt Nam
                     </p>
                   </div>
@@ -391,18 +391,18 @@ function CheckoutContent() {
                   type="checkbox"
                   checked={agreeTerms}
                   onChange={(e) => setAgreeTerms(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded accent-primary border-[#f3dcdb]"
+                  className="mt-0.5 w-4 h-4 rounded accent-primary border-border"
                 />
-                <span className="text-[#78716c] text-[11px] leading-tight">
+                <span className="text-muted-foreground text-[11px] leading-tight">
                   Tôi đồng ý với các điều khoản dịch vụ và xác nhận đơn hàng thuộc giấy phép{" "}
-                  <strong className="text-[#1c1917]">Commercial Standard License</strong>.
+                  <strong className="text-foreground">Commercial Standard License</strong>.
                 </span>
               </label>
 
               <button
                 type="submit"
                 disabled={submitting || isPopupOpen}
-                className="w-full py-3.5 rounded-2xl bg-primary text-white font-bold text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-lg shadow-primary/25 cursor-pointer disabled:opacity-60"
+                className="w-full py-3.5 rounded-2xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-lg shadow-primary/25 cursor-pointer disabled:opacity-60"
               >
                 {submitting ? (
                   <>
@@ -422,10 +422,10 @@ function CheckoutContent() {
 
           {/* CỘT PHẢI (5 COLS): Tóm tắt sản phẩm */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white border border-[#f3dcdb] rounded-3xl p-6 sm:p-7 shadow-xs space-y-5">
-              <div className="flex items-center justify-between border-b border-[#f3dcdb] pb-3">
-                <h2 className="text-base font-bold text-[#1c1917]">Tóm tắt đơn hàng</h2>
-                <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md uppercase">
+            <div className="bg-surface border border-border rounded-3xl p-6 sm:p-7 shadow-xs space-y-5">
+              <div className="flex items-center justify-between border-b border-border pb-3">
+                <h2 className="text-base font-bold text-foreground">Tóm tắt đơn hàng</h2>
+                <span className="text-[10px] font-bold text-badge-text bg-badge-bg border border-badge-border px-2 py-0.5 rounded-md uppercase">
                   1 ASSET ĐƯỢC CHỌN
                 </span>
               </div>
@@ -435,29 +435,29 @@ function CheckoutContent() {
                   <img
                     src={asset.thumbnailUrl}
                     alt={asset.title}
-                    className="w-16 h-16 rounded-2xl object-cover border border-[#f3dcdb] shrink-0"
+                    className="w-16 h-16 rounded-2xl object-cover border border-border shrink-0"
                   />
                   <div className="space-y-1 min-w-0">
-                    <span className="text-[10px] font-bold tracking-wider text-primary uppercase">
+                    <span className="text-[10px] font-bold tracking-wider text-primary dark:text-[#f47296] uppercase">
                       {asset.category || "TEMPLATE SUITE"}
                     </span>
-                    <h3 className="font-bold text-sm text-[#1c1917] leading-tight line-clamp-2">
+                    <h3 className="font-bold text-sm text-foreground leading-tight line-clamp-2">
                       {asset.title}
                     </h3>
-                    <p className="text-[11px] text-[#78716c]">
+                    <p className="text-[11px] text-muted-foreground">
                       Bởi {asset.creator?.name || "GiftSpace Studio"}
                     </p>
                   </div>
                 </div>
               ) : (
-                <div className="py-6 text-center text-xs text-[#78716c]">
+                <div className="py-6 text-center text-xs text-muted-foreground">
                   Không tìm thấy thông tin sản phẩm.
                 </div>
               )}
 
               {/* Nhập mã giảm giá */}
-              <div className="border-t border-[#f3dcdb] pt-3 space-y-2 text-xs">
-                <label className="font-semibold text-[#1c1917] block">
+              <div className="border-t border-border pt-3 space-y-2 text-xs">
+                <label className="font-semibold text-foreground block">
                   Mã giảm giá (Coupon)
                 </label>
                 <div className="flex items-center gap-2">
@@ -470,20 +470,20 @@ function CheckoutContent() {
                       if (appliedCoupon) setAppliedCoupon(null);
                     }}
                     placeholder="Nhập mã (VD: CREATOR10)"
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#fff5f5] border border-[#f3dcdb] font-mono uppercase text-xs focus:outline-none focus:border-primary disabled:opacity-60"
+                    className="flex-1 px-3 py-2 rounded-xl bg-surface-recessed border border-border font-mono uppercase text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary disabled:opacity-60"
                   />
                   <button
                     type="button"
                     disabled={isPopupOpen || validatingCoupon}
                     onClick={handleApplyCoupon}
-                    className="px-4 py-2 rounded-xl bg-primary/10 text-primary font-bold hover:bg-primary/20 transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center gap-1"
+                    className="px-4 py-2 rounded-xl bg-surface-elevated border border-border-elevated text-primary dark:text-badge-text font-bold hover:bg-surface-elevated-hover transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center gap-1"
                   >
                     {validatingCoupon && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     <span>Áp dụng</span>
                   </button>
                 </div>
                 {appliedCoupon && (
-                  <p className="text-[11px] text-emerald-600 font-medium">
+                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
                     ✓ Đang áp dụng mã <strong className="font-mono">{appliedCoupon.code}</strong>: Giảm{" "}
                     {appliedCoupon.discountType === "PERCENTAGE"
                       ? `${appliedCoupon.discountValue}%`
@@ -493,26 +493,26 @@ function CheckoutContent() {
               </div>
 
               {/* Bảng giá */}
-              <div className="border-t border-[#f3dcdb] pt-3 space-y-2 text-xs">
-                <div className="flex justify-between text-[#78716c]">
+              <div className="border-t border-border pt-3 space-y-2 text-xs">
+                <div className="flex justify-between text-muted-foreground">
                   <span>Giá niêm yết:</span>
                   <span>{formattedOriginalVnd}</span>
                 </div>
                 {discountVnd > 0 && (
-                  <div className="flex justify-between text-emerald-600 font-semibold">
+                  <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
                     <span>Giảm giá ({appliedCoupon?.code}):</span>
                     <span>-{discountVnd.toLocaleString("vi-VN")}đ</span>
                   </div>
                 )}
-                <div className="flex justify-between text-[#78716c]">
+                <div className="flex justify-between text-muted-foreground">
                   <span>Thuế VAT:</span>
                   <span>0đ</span>
                 </div>
 
-                <div className="border-t border-[#f3dcdb] pt-3 flex items-baseline justify-between">
+                <div className="border-t border-border pt-3 flex items-baseline justify-between">
                   <div>
-                    <p className="text-xs font-bold text-[#1c1917]">TỔNG THANH TOÁN</p>
-                    <p className="text-[10px] text-[#78716c]">Bao gồm quyền sở hữu trọn gói</p>
+                    <p className="text-xs font-bold text-foreground">TỔNG THANH TOÁN</p>
+                    <p className="text-[10px] text-muted-foreground">Bao gồm quyền sở hữu trọn gói</p>
                   </div>
                   <div className="text-right">
                     <p className="text-2xl font-bold text-primary">{formattedVnd}</p>
@@ -520,8 +520,8 @@ function CheckoutContent() {
                 </div>
               </div>
 
-              <div className="border-t border-[#f3dcdb] pt-3 space-y-1.5 text-xs text-[#78716c]">
-                <p className="font-bold text-[#1c1917] text-[11px] uppercase tracking-wider">
+              <div className="border-t border-border pt-3 space-y-1.5 text-xs text-muted-foreground">
+                <p className="font-bold text-foreground text-[11px] uppercase tracking-wider">
                   BÀN GIAO SAU THANH TOÁN:
                 </p>
                 <p className="flex items-center gap-2">✓ Thay đổi hình ảnh phù hợp theo nhu cầu</p>
@@ -551,7 +551,7 @@ export default function CheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center text-xs text-[#78716c] bg-[#fff9f9]">
+        <div className="min-h-screen flex items-center justify-center text-xs text-muted-foreground bg-background">
           <Loader2 className="w-6 h-6 animate-spin text-primary mr-2" />
           <span>Đang chuẩn bị trang thanh toán an toàn...</span>
         </div>

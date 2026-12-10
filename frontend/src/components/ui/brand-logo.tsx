@@ -49,7 +49,7 @@ export function BrandLogo({
       )}
 
       {badge && (
-        <span className="px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-full bg-[#fce4e8] dark:bg-primary/20 text-primary">
+        <span className="px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-full bg-[#fce4e8] dark:bg-badge-bg dark:border dark:border-badge-border text-primary dark:text-badge-text">
           {badge}
         </span>
       )}

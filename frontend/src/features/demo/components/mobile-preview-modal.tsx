@@ -31,16 +31,16 @@ export function MobilePreviewModal({
 
       <div className="relative z-10 flex flex-col items-center">
         {/* Thanh công cụ trên đầu khung máy */}
-        <div className="w-[375px] mb-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] flex items-center justify-between shadow-lg text-xs">
+        <div className="w-[375px] mb-3 px-4 py-2.5 rounded-2xl bg-surface border border-border flex items-center justify-between shadow-lg text-xs">
           <div className="flex items-center gap-2 min-w-0">
             <Smartphone className="w-4 h-4 text-primary shrink-0" />
-            <span className="font-bold truncate text-[#1c1917] dark:text-white max-w-[140px]">
+            <span className="font-bold truncate text-foreground max-w-[140px]">
               {title}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 font-bold text-[10px]">
+            <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">
               {perfScore}pt
             </span>
             <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold text-[10px]">
@@ -48,7 +48,7 @@ export function MobilePreviewModal({
             </span>
             <button
               onClick={() => setIframeKey((prev) => prev + 1)}
-              className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800 text-[#78716c] cursor-pointer"
+              className="p-1 rounded-lg hover:bg-surface-hover text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               title="Tải lại"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -57,14 +57,14 @@ export function MobilePreviewModal({
               href={url}
               target="_blank"
               rel="noreferrer"
-              className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800 text-[#78716c] hover:text-primary cursor-pointer"
+              className="p-1 rounded-lg hover:bg-surface-hover text-muted-foreground hover:text-primary transition-colors cursor-pointer"
               title="Mở tab mới"
             >
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <button
               onClick={onClose}
-              className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800 text-[#78716c] cursor-pointer"
+              className="p-1 rounded-lg hover:bg-surface-hover text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

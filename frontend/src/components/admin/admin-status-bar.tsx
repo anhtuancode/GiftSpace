@@ -5,7 +5,7 @@ import { RotateCw } from "lucide-react";
 
 export function AdminStatusBar() {
   return (
-    <footer className="mt-10 px-5 py-3 rounded-2xl bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#78716c] shadow-2xs">
+    <footer className="mt-10 px-5 py-3 rounded-2xl bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#78716c] dark:text-[#a89fa5] shadow-2xs">
       <div className="flex items-center gap-2.5 flex-wrap">
         <span className="w-2 h-2 rounded-full bg-emerald-500" />
         <strong className="text-[#1c1917] dark:text-white font-semibold">

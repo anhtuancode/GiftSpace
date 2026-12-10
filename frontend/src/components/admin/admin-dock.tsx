@@ -40,7 +40,7 @@ export function AdminDock() {
         type="button"
         onClick={() => setMode("sidebar")}
         title="Quay lại Sidebar bên trái"
-        className="mb-1.5 p-1 rounded-full bg-white/90 dark:bg-[#181216]/90 border border-[#f3dcdb] dark:border-[#2a1d25] shadow-sm hover:scale-110 text-[#78716c] hover:text-primary transition-all cursor-pointer"
+        className="mb-1.5 p-1 rounded-full bg-white/90 dark:bg-[#181216]/90 border border-[#f3dcdb] dark:border-[#2a1d25] shadow-sm hover:scale-110 text-[#78716c] dark:text-[#a89fa5] hover:text-primary transition-all cursor-pointer"
       >
         <ChevronUp className="w-3.5 h-3.5" />
       </button>
@@ -54,7 +54,7 @@ export function AdminDock() {
             const searchInput = document.querySelector<HTMLInputElement>("header input[type='text']");
             searchInput?.focus();
           }}
-          className="p-2.5 rounded-xl text-[#78716c] hover:text-[#1c1917] hover:bg-[#fdf2f4] dark:hover:bg-[#251821] transition-colors cursor-pointer"
+          className="p-2.5 rounded-xl text-[#78716c] dark:text-[#a89fa5] hover:text-[#1c1917] dark:hover:text-white hover:bg-[#fdf2f4] dark:hover:bg-[#251821] transition-colors cursor-pointer"
           title="Tìm kiếm (⌘K)"
         >
           <Search className="w-4 h-4" />
@@ -83,7 +83,7 @@ export function AdminDock() {
               <Icon className="w-4 h-4" />
               {/* Chấm tròn nhỏ dưới icon đang active */}
               {isActive && (
-                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary ring-2 ring-white" />
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary ring-2 ring-white dark:ring-[#181216]" />
               )}
             </Link>
           );

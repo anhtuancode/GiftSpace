@@ -198,8 +198,8 @@ export default function HomePage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
       {/* 1. Hero Section */}
       <div className="text-center space-y-4 max-w-3xl mx-auto pt-4">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-medium">
-          <span>‹</span> Production-Ready Assets & UI Kits
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border border-badge-border bg-badge-bg text-badge-text text-xs font-medium">
+          <span className="text-primary">‹</span> Production-Ready Assets & UI Kits
         </div>
 
         <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-foreground leading-[1.15]">
@@ -212,7 +212,7 @@ export default function HomePage() {
 
         {/* Thanh tìm kiếm */}
         <form onSubmit={handleSearchSubmit} className="pt-4 max-w-2xl mx-auto">
-          <div className="flex items-center gap-2 bg-surface border border-border rounded-full p-1.5 pl-5 shadow-xs focus-within:border-primary transition-colors">
+          <div className="flex items-center gap-2 bg-surface border border-border rounded-full p-1.5 pl-5 shadow-xs focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/25 transition-colors">
             <Search className="w-4 h-4 text-muted-foreground shrink-0" />
             <input
               type="text"
@@ -223,7 +223,7 @@ export default function HomePage() {
             />
             <button
               type="submit"
-              className="bg-primary text-primary-foreground text-xs font-bold px-6 py-2.5 rounded-full hover:opacity-90 transition-opacity shrink-0 flex items-center gap-1.5 cursor-pointer"
+              className="bg-primary text-primary-foreground text-xs font-bold px-6 py-2.5 rounded-full hover:opacity-90 transition-opacity shrink-0 flex items-center gap-1.5 cursor-pointer shadow-md shadow-primary/25"
             >
               <span>Search</span>
             </button>
@@ -244,8 +244,8 @@ export default function HomePage() {
                   setPage(1);
                 }}
                 className={`px-4 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap cursor-pointer ${isActive
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-surface border border-border text-foreground/80 hover:bg-surface-hover"
+                  ? "bg-primary text-primary-foreground shadow-sm shadow-primary/25"
+                  : "bg-surface border border-border text-foreground/80 hover:bg-surface-hover hover:text-foreground"
                   }`}
               >
                 {tag.label}
@@ -343,7 +343,7 @@ export default function HomePage() {
                       <button
                         type="button"
                         onClick={() => handleOpenWebDemo(tpl)}
-                        className="border border-border rounded-lg py-1.5 flex items-center justify-center gap-1.5 text-muted-foreground hover:text-foreground hover:bg-surface-hover transition-colors cursor-pointer"
+                        className="border border-border-elevated bg-surface-elevated rounded-lg py-1.5 flex items-center justify-center gap-1.5 text-muted-foreground dark:text-[#dfd5da] hover:text-foreground hover:bg-surface-elevated-hover transition-colors cursor-pointer"
                       >
                         <Monitor className="w-3.5 h-3.5" />
                         <span>Web Demo</span>
@@ -351,7 +351,7 @@ export default function HomePage() {
                       <button
                         type="button"
                         onClick={() => handleOpenMobileDemo(tpl)}
-                        className="border border-border rounded-lg py-1.5 flex items-center justify-center gap-1.5 text-muted-foreground hover:text-foreground hover:bg-surface-hover transition-colors cursor-pointer"
+                        className="border border-border-elevated bg-surface-elevated rounded-lg py-1.5 flex items-center justify-center gap-1.5 text-muted-foreground dark:text-[#dfd5da] hover:text-foreground hover:bg-surface-elevated-hover transition-colors cursor-pointer"
                       >
                         <Smartphone className="w-3.5 h-3.5" />
                         <span>Mobile Demo</span>
@@ -361,7 +361,7 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => handlePurchase(tpl)}
-                      className="w-full bg-primary text-primary-foreground text-xs font-bold py-2.5 rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full bg-primary text-primary-foreground text-xs font-bold py-2.5 rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5 cursor-pointer shadow-md shadow-primary/20"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span>
@@ -396,7 +396,7 @@ export default function HomePage() {
                 onClick={() => setPage(pageNum)}
                 className={`w-8 h-8 rounded-lg font-bold flex items-center justify-center transition-colors cursor-pointer ${
                   pageNum === page
-                    ? "bg-primary text-primary-foreground shadow-xs"
+                    ? "bg-primary text-primary-foreground shadow-sm shadow-primary/25"
                     : "border border-border bg-surface hover:bg-surface-hover text-foreground"
                 }`}
               >

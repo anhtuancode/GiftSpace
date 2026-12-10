@@ -89,8 +89,8 @@ export function ForgotPasswordView() {
     <div className="space-y-4 text-foreground">
       {/* 1. Header */}
       <div className="text-center space-y-2 pt-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-semibold">
-          <KeyRound className="w-3.5 h-3.5" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-badge-border bg-badge-bg text-badge-text text-xs font-semibold">
+          <KeyRound className="w-3.5 h-3.5 text-primary" />
           <span>Khôi phục tài khoản</span>
         </div>
 
@@ -107,7 +107,7 @@ export function ForgotPasswordView() {
 
       {/* 2. Mini Box sản phẩm đang chọn */}
       {selectedProduct && (
-        <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#fff5f5] dark:bg-[#221a20] border border-primary/20 text-left">
+        <div className="flex items-center gap-3 p-3 rounded-2xl bg-surface-elevated border border-border-elevated text-left">
           <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
             <ShoppingBag className="w-4 h-4" />
           </div>
@@ -130,7 +130,7 @@ export function ForgotPasswordView() {
       )}
 
       {errorMessage && (
-        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 text-xs text-left">
+        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs text-left">
           {errorMessage}
         </div>
       )}
@@ -150,7 +150,7 @@ export function ForgotPasswordView() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
                 required
-                className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-surface border border-border focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
+                className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-surface-recessed border border-border focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -180,7 +180,7 @@ export function ForgotPasswordView() {
               onChange={(e) => setToken(e.target.value)}
               placeholder="Dán mã khôi phục từ email / console..."
               required
-              className="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl bg-surface border border-border focus:outline-none focus:border-primary text-foreground"
+              className="w-full px-3.5 py-2.5 text-xs font-mono rounded-xl bg-surface-recessed border border-border focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
@@ -197,7 +197,7 @@ export function ForgotPasswordView() {
                 placeholder="Tối thiểu 6 ký tự"
                 minLength={6}
                 required
-                className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-surface border border-border focus:outline-none focus:border-primary text-foreground"
+                className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-surface-recessed border border-border focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -215,7 +215,7 @@ export function ForgotPasswordView() {
                 placeholder="Nhập lại mật khẩu mới"
                 minLength={6}
                 required
-                className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-surface border border-border focus:outline-none focus:border-primary text-foreground"
+                className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-surface-recessed border border-border focus:outline-none focus:border-primary text-foreground placeholder:text-muted-foreground"
               />
             </div>
           </div>

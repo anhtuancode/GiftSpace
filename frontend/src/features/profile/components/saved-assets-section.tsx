@@ -46,7 +46,7 @@ export function SavedAssetsSection({
 
   if (items.length === 0) {
     return (
-      <div className="bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] rounded-3xl p-12 text-center space-y-3">
+      <div className="bg-surface border border-border rounded-3xl p-12 text-center space-y-3">
         <Bookmark className="w-10 h-10 mx-auto text-primary/40" />
         <h3 className="text-sm font-bold text-foreground">
           Bộ sưu tập của bạn đang trống
@@ -69,7 +69,7 @@ export function SavedAssetsSection({
       {items.map((item) => (
         <div
           key={item.id}
-          className="bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] rounded-2xl overflow-hidden flex flex-col shadow-2xs hover:border-primary/40 transition-colors"
+          className="bg-surface border border-border rounded-2xl overflow-hidden flex flex-col shadow-2xs hover:border-primary/40 transition-colors"
         >
           <div className="relative aspect-[16/9] bg-muted overflow-hidden">
             <Link href={`/assets/${item.slug}`} className="block w-full h-full">
@@ -113,13 +113,13 @@ export function SavedAssetsSection({
             <div className="flex items-center gap-2">
               <Link
                 href={`/assets/${item.slug}`}
-                className="flex-1 py-2 rounded-xl border border-border text-center text-xs font-semibold hover:bg-surface-hover transition-colors"
+                className="flex-1 py-2 rounded-xl border border-border-elevated bg-surface-elevated text-center text-xs font-semibold hover:bg-surface-elevated-hover transition-colors"
               >
                 Xem chi tiết
               </Link>
               <Link
                 href={`/checkout?slug=${item.slug}`}
-                className="flex-1 py-2 rounded-xl bg-primary text-primary-foreground text-center text-xs font-bold hover:opacity-90 inline-flex items-center justify-center gap-1.5"
+                className="flex-1 py-2 rounded-xl bg-primary text-primary-foreground text-center text-xs font-bold hover:opacity-90 shadow-sm shadow-primary/20 inline-flex items-center justify-center gap-1.5"
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
                 <span>Mua ngay</span>

@@ -27,7 +27,7 @@ export function OverviewStats({ kpis, totalTemplates }: OverviewStatsProps) {
       growth: revGrowth,
       subtext: "so với kỳ trước",
       icon: DollarSign,
-      iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400",
+      iconBg: "bg-emerald-50 text-emerald-600 dark:bg-[#26171f] dark:border dark:border-[#3b222e] dark:text-[#f27999]",
     },
     {
       title: "Đơn hàng mới",
@@ -35,14 +35,14 @@ export function OverviewStats({ kpis, totalTemplates }: OverviewStatsProps) {
       growth: orderGrowth,
       subtext: `${completionRate}% hoàn tất`,
       icon: ShoppingBag,
-      iconBg: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400",
+      iconBg: "bg-blue-50 text-blue-600 dark:bg-[#26171f] dark:border dark:border-[#3b222e] dark:text-[#f27999]",
     },
     {
       title: "Sản phẩm hoạt động",
       value: totalAssets.toLocaleString(),
       subtext: `${activeCategories} danh mục đang bán`,
       icon: Boxes,
-      iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400",
+      iconBg: "bg-amber-50 text-amber-600 dark:bg-[#26171f] dark:border dark:border-[#3b222e] dark:text-[#f27999]",
     },
     {
       title: "Khách hàng mới",
@@ -50,7 +50,7 @@ export function OverviewStats({ kpis, totalTemplates }: OverviewStatsProps) {
       growth: customerGrowth,
       subtext: "so với kỳ trước",
       icon: Users,
-      iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400",
+      iconBg: "bg-rose-50 text-rose-600 dark:bg-[#26171f] dark:border dark:border-[#3b222e] dark:text-[#f27999]",
     },
   ];
 
@@ -63,10 +63,10 @@ export function OverviewStats({ kpis, totalTemplates }: OverviewStatsProps) {
         return (
           <div
             key={idx}
-            className="p-5 rounded-2xl bg-white dark:bg-[#18181b] border border-[#f3dcdb]/60 dark:border-[#27272a] shadow-xs flex flex-col justify-between gap-4 transition-all hover:shadow-md"
+            className="p-5 rounded-2xl bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d24] shadow-xs flex flex-col justify-between gap-4 transition-all hover:shadow-md"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#78716c] dark:text-[#a1a1aa]">
+              <span className="text-xs font-semibold text-[#78716c] dark:text-[#a89fa5]">
                 {item.title}
               </span>
               <div className={`p-2.5 rounded-xl ${item.iconBg}`}>
@@ -84,8 +84,8 @@ export function OverviewStats({ kpis, totalTemplates }: OverviewStatsProps) {
                   <span
                     className={`inline-flex items-center gap-0.5 font-bold px-1.5 py-0.5 rounded-md ${
                       isPositive
-                        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
-                        : "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400"
+                        ? "bg-emerald-50 text-emerald-700 dark:bg-[#24191f] dark:text-[#e6dce1]"
+                        : "bg-rose-50 text-rose-700 dark:bg-[#2e1621] dark:text-[#f47296]"
                     }`}
                   >
                     {isPositive ? (
@@ -96,7 +96,7 @@ export function OverviewStats({ kpis, totalTemplates }: OverviewStatsProps) {
                     {isPositive ? `+${item.growth}%` : `${item.growth}%`}
                   </span>
                 )}
-                <span className="text-[#a8a29e] dark:text-[#71717a]">{item.subtext}</span>
+                <span className="text-[#a8a29e] dark:text-[#a89fa5]">{item.subtext}</span>
               </div>
             </div>
           </div>

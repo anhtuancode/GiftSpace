@@ -58,14 +58,14 @@ export default function AdminOverviewPage() {
             Tổng quan
           </h1>
 
-          <p className="text-xs text-[#78716c] max-w-md leading-relaxed">
+          <p className="text-xs text-[#78716c] dark:text-[#a89fa5] max-w-md leading-relaxed">
             Cập nhật tình hình kinh doanh thời gian thực của nền tảng GiftSpace
           </p>
         </div>
 
         {/* Nút lọc & nút Tạo sản phẩm */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center lg:flex-col lg:items-end gap-3">
-          <div className="inline-flex items-center p-1 rounded-full bg-[#fdf2f4] dark:bg-[#1c1419] border border-[#f3dcdb] dark:border-[#2a1d25]">
+          <div className="inline-flex items-center p-1 rounded-full bg-[#fdf2f4] dark:bg-[#140f12] border border-[#f3dcdb] dark:border-[#2a1d24]">
             {TIME_RANGES.map((item) => {
               const isActive = range === item.value;
               return (
@@ -75,8 +75,8 @@ export default function AdminOverviewPage() {
                   onClick={() => setRange(item.value)}
                   className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
                     isActive
-                      ? "bg-white dark:bg-[#2a1d25] text-primary shadow-2xs font-bold"
-                      : "text-[#78716c] font-semibold hover:text-[#1c1917] dark:hover:text-white"
+                      ? "bg-white dark:bg-[#271a21] dark:border dark:border-[#3d2531] text-primary dark:text-white shadow-2xs font-bold"
+                      : "text-[#78716c] dark:text-[#a89fa5] font-semibold hover:text-[#1c1917] dark:hover:text-white"
                   }`}
                 >
                   {item.label}
@@ -88,7 +88,7 @@ export default function AdminOverviewPage() {
           <button
             type="button"
             onClick={() => setIsCreateModalOpen(true)}
-            className="px-5 py-2.5 rounded-full bg-primary text-white text-xs font-bold hover:opacity-90 transition-opacity inline-flex items-center gap-2 shadow-md shadow-primary/25 cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-primary text-white text-xs font-bold hover:opacity-90 transition-opacity inline-flex items-center gap-2 shadow-md shadow-primary/25 dark:shadow-lg dark:shadow-primary/30 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Tạo sản phẩm</span>
@@ -97,7 +97,7 @@ export default function AdminOverviewPage() {
       </div>
 
       {loading && !dashboardData ? (
-        <div className="py-24 flex flex-col items-center justify-center gap-2 text-[#78716c]">
+        <div className="py-24 flex flex-col items-center justify-center gap-2 text-[#78716c] dark:text-[#a89fa5]">
           <Loader2 className="w-6 h-6 animate-spin text-primary" />
           <span className="text-xs">Đang đồng bộ số liệu thống kê thời gian thực...</span>
         </div>

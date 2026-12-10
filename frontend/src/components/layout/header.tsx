@@ -20,7 +20,7 @@ function UserNavSkeleton() {
 
 export function Header() {
   return (
-    <header className="w-full bg-transparent border-b border-border/80 py-3.5 px-4 sm:px-8 sticky top-0 z-40 backdrop-blur-md">
+    <header className="w-full bg-background/85 border-b border-border/80 py-3.5 px-4 sm:px-8 sticky top-0 z-40 backdrop-blur-md">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         {/* Logo GiftSpace */}
         <BrandLogo href="/" size="md" />

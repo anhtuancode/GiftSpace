@@ -26,19 +26,19 @@ import { useConfirmModal } from "@/features/common/store/use-confirm-modal";
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   CONTACTED: {
     label: "1. Đã thanh toán (Chờ liên hệ)",
-    className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+    className: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30 dark:bg-[#2a1720] dark:text-[#f47296] dark:border-[#4d2436]",
   },
   IN_PROGRESS: {
     label: "2. Đang thiết lập (Setup)",
-    className: "bg-primary/10 text-primary border-primary/30",
+    className: "bg-primary/10 text-primary border-primary/30 dark:bg-[#2e1621] dark:text-[#ff5c8d] dark:border-[#592338]",
   },
   COMPLETED: {
     label: "3. Đã hoàn thành",
-    className: "bg-blue-500/10 text-blue-600 border-blue-500/30",
+    className: "bg-blue-500/10 text-blue-600 border-blue-500/30 dark:bg-[#221a1f] dark:text-[#e6dce1] dark:border-[#362930]",
   },
   CANCELLED: {
     label: "Đã hủy",
-    className: "bg-gray-200 text-gray-600 border-gray-300 dark:bg-neutral-800 dark:text-neutral-400",
+    className: "bg-gray-200 text-gray-600 border-gray-300 dark:bg-[#1e171b] dark:text-[#9c8e95] dark:border-[#2d2228]",
   },
 };
 
@@ -179,14 +179,14 @@ export default function AdminOrdersPage() {
           <h1 className="text-3xl sm:text-4xl font-bold text-[#1c1917] dark:text-white tracking-tight">
             Đơn hàng đã thanh toán
           </h1>
-          <p className="text-xs text-[#78716c]">
+          <p className="text-xs text-[#78716c] dark:text-[#a89fa5]">
             Quản lý các đơn hàng đã thanh toán, liên hệ Zalo và bàn giao link thành phẩm
           </p>
         </div>
       </div>
 
       {/* 2. Thanh tìm kiếm & Tabs lọc trạng thái */}
-      <div className="bg-white dark:bg-[#181216] p-4 rounded-3xl border border-[#f3dcdb] dark:border-[#2a1d25] shadow-2xs space-y-3">
+      <div className="bg-white dark:bg-[#181216] p-4 rounded-3xl border border-[#f3dcdb] dark:border-[#2a1d24] shadow-2xs space-y-3">
         <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="relative w-full md:max-w-md">
             <Search className="w-3.5 h-3.5 text-[#9a8c90] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -195,17 +195,17 @@ export default function AdminOrdersPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm theo mã đơn, tên khách hoặc số điện thoại..."
-              className="w-full pl-9 pr-4 py-2 text-xs rounded-full bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+              className="w-full pl-9 pr-4 py-2 text-xs rounded-full bg-[#fffafa] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] text-[#1c1917] dark:text-white placeholder:text-[#9a8c90] focus:outline-none focus:border-primary"
             />
           </div>
 
-          <span className="text-xs text-[#78716c] whitespace-nowrap self-end md:self-center">
+          <span className="text-xs text-[#78716c] dark:text-[#a89fa5] whitespace-nowrap self-end md:self-center">
             Hiển thị: <strong className="text-[#1c1917] dark:text-white">{filteredOrders.length}</strong> / {orders.length} đơn đã thanh toán
           </span>
         </div>
 
         {/* Lọc theo Tab (chỉ các trạng thái sau khi đã nhận tiền) */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 border-t border-[#f3dcdb]/60 dark:border-[#2a1d25]">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 border-t border-[#f3dcdb]/60 dark:border-[#2a1d24]">
           {(
             [
               { label: "Tất cả", value: "ALL" },
@@ -223,8 +223,8 @@ export default function AdminOrdersPage() {
                 onClick={() => setStatusFilter(tab.value)}
                 className={`px-3 py-1 text-xs rounded-full whitespace-nowrap transition-colors cursor-pointer ${
                   isActive
-                    ? "bg-primary text-white font-bold"
-                    : "bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2a1d25] text-[#78716c] hover:text-[#1c1917] dark:hover:text-white"
+                    ? "bg-primary dark:bg-[#281921] dark:border dark:border-[#452635] text-white font-bold"
+                    : "bg-[#fffafa] dark:bg-[#140e12] border border-[#f3dcdb] dark:border-[#2a1d24] text-[#78716c] dark:text-[#b6aab0] hover:text-[#1c1917] dark:hover:text-white"
                 }`}
               >
                 {tab.label}
@@ -235,8 +235,8 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* 3. Bảng / Danh sách đơn hàng */}
-      <div className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl p-6 shadow-2xs space-y-4">
-        <div className="flex items-center justify-between border-b border-[#f3dcdb] dark:border-[#2a1d25] pb-4">
+      <div className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d24] rounded-3xl p-6 shadow-2xs space-y-4">
+        <div className="flex items-center justify-between border-b border-[#f3dcdb] dark:border-[#2a1d24] pb-4">
           <h2 className="text-sm font-bold flex items-center gap-2">
             <ShoppingBag className="w-4 h-4 text-primary" />
             <span>Danh sách đơn hàng</span>
@@ -244,12 +244,12 @@ export default function AdminOrdersPage() {
         </div>
 
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center gap-2 text-[#78716c]">
+          <div className="py-20 flex flex-col items-center justify-center gap-2 text-[#78716c] dark:text-[#a89fa5]">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
             <span className="text-xs">Đang đồng bộ dữ liệu đơn hàng...</span>
           </div>
         ) : filteredOrders.length === 0 ? (
-          <div className="py-16 text-center text-xs text-[#78716c]">
+          <div className="py-16 text-center text-xs text-[#78716c] dark:text-[#a89fa5]">
             Chưa có đơn hàng nào đã thanh toán phù hợp với bộ lọc.
           </div>
         ) : (
@@ -260,7 +260,7 @@ export default function AdminOrdersPage() {
               return (
                 <div
                   key={order.id}
-                  className="p-4 rounded-2xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2a1d25] flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs"
+                  className="p-4 rounded-2xl bg-[#fffafa] dark:bg-[#140e12] border border-[#f3dcdb] dark:border-[#2a1d24] flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs"
                 >
                   <div className="space-y-2 flex-1">
                     <div className="flex items-center gap-2.5 flex-wrap">
@@ -270,23 +270,31 @@ export default function AdminOrdersPage() {
                         onChange={(e) => handleQuickStatusChange(order.id, e.target.value)}
                         className={`px-3 py-1 rounded-full font-bold text-[10px] border focus:outline-none cursor-pointer ${statusCfg.className}`}
                       >
-                        <option value="CONTACTED">1. Đã thanh toán (Chờ liên hệ)</option>
-                        <option value="IN_PROGRESS">2. Đang thiết lập (Setup)</option>
-                        <option value="COMPLETED">3. Đã hoàn thành</option>
-                        <option value="CANCELLED">Đã hủy</option>
+                        <option value="CONTACTED" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">
+                          1. Đã thanh toán (Chờ liên hệ)
+                        </option>
+                        <option value="IN_PROGRESS" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">
+                          2. Đang thiết lập (Setup)
+                        </option>
+                        <option value="COMPLETED" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">
+                          3. Đã hoàn thành
+                        </option>
+                        <option value="CANCELLED" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">
+                          Đã hủy
+                        </option>
                       </select>
 
                       <span className="font-mono font-bold text-primary">#{order.orderCode}</span>
                       <span className="font-bold text-sm text-[#1c1917] dark:text-white">
                         {order.customerName}
                       </span>
-                      <span className="text-[#78716c]">
+                      <span className="text-[#78716c] dark:text-[#a89fa5]">
                         ({new Date(order.paidAt || order.createdAt).toLocaleString("vi-VN")})
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-[#78716c]">
+                      <p className="text-[#78716c] dark:text-[#a89fa5]">
                         Mẫu sản phẩm:{" "}
                         <strong className="text-[#1c1917] dark:text-white">
                           {order.asset?.title || "Template tùy chỉnh"}
@@ -297,7 +305,7 @@ export default function AdminOrdersPage() {
                         </span>
                       </p>
 
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 dark:bg-[#24181f] dark:text-[#e9a3b6] dark:border-[#3d2531] text-[10px] font-bold">
                         <ShieldCheck className="w-3 h-3" />
                         <span>
                           Đã thanh toán
@@ -308,7 +316,7 @@ export default function AdminOrdersPage() {
 
                     {/* Ghi chú của khách */}
                     {order.customerNote && (
-                      <p className="text-[#78716c] italic bg-white dark:bg-[#181216] p-2.5 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25]">
+                      <p className="text-[#78716c] dark:text-[#a89fa5] italic bg-white dark:bg-[#181216] p-2.5 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25]">
                         💬 Yêu cầu khách: &quot;{order.customerNote}&quot;
                       </p>
                     )}
@@ -323,7 +331,7 @@ export default function AdminOrdersPage() {
                     {/* Link bàn giao sản phẩm */}
                     {order.resultUrl && (
                       <div className="flex items-center gap-1.5 pt-0.5">
-                        <span className="text-emerald-600 font-semibold">🌐 Link bàn giao:</span>
+                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold">🌐 Link bàn giao:</span>
                         <a
                           href={order.resultUrl}
                           target="_blank"
@@ -351,7 +359,7 @@ export default function AdminOrdersPage() {
 
                     <a
                       href={`mailto:${order.customerEmail}`}
-                      className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-[#fff5f5] text-[#575053] dark:text-neutral-300"
+                      className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2f2229] dark:bg-[#1d151a] hover:bg-[#fff5f5] dark:hover:bg-[#281d23] text-[#575053] dark:text-[#dfd5da] transition-colors"
                       title="Gửi Email"
                     >
                       <Mail className="w-3.5 h-3.5" />
@@ -360,7 +368,7 @@ export default function AdminOrdersPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(order)}
-                      className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-[#fff5f5] text-[#575053] dark:text-neutral-300 cursor-pointer inline-flex items-center gap-1"
+                      className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2f2229] dark:bg-[#1d151a] hover:bg-[#fff5f5] dark:hover:bg-[#281d23] text-[#575053] dark:text-[#dfd5da] cursor-pointer inline-flex items-center gap-1 transition-colors"
                       title="Cập nhật tiến độ & link bàn giao"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
@@ -370,7 +378,7 @@ export default function AdminOrdersPage() {
                     <button
                       type="button"
                       onClick={() => handleDelete(order)}
-                      className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] hover:bg-red-50 text-red-500 cursor-pointer inline-flex items-center gap-1"
+                      className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#3d2430] dark:bg-[#22151c] hover:bg-red-50 dark:hover:bg-[#2e1823] text-red-500 dark:text-[#f47296] cursor-pointer inline-flex items-center gap-1 transition-colors"
                       title="Xóa đơn hàng"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -396,9 +404,9 @@ export default function AdminOrdersPage() {
                   Cập nhật đơn hàng:{" "}
                   <span className="font-mono text-primary">#{editingOrder.orderCode}</span>
                 </h3>
-                <p className="text-[11px] text-[#78716c]">
+                <p className="text-[11px] text-[#78716c] dark:text-[#a89fa5]">
                   Khách hàng: {editingOrder.customerName} • Đã thanh toán{" "}
-                  <strong className="text-emerald-600">
+                  <strong className="text-emerald-600 dark:text-emerald-400">
                     {Math.round(Number(editingOrder.totalAmount || 0)).toLocaleString("vi-VN")}đ
                   </strong>
                 </p>
@@ -406,7 +414,7 @@ export default function AdminOrdersPage() {
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(false)}
-                className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-neutral-800 cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#241b21] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -418,12 +426,20 @@ export default function AdminOrdersPage() {
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as OrderItem["status"])}
-                  className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary font-bold text-primary"
+                  className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary font-bold text-primary"
                 >
-                  <option value="CONTACTED">1. Đã thanh toán (Chờ liên hệ)</option>
-                  <option value="IN_PROGRESS">2. Đang thiết lập (Setup)</option>
-                  <option value="COMPLETED">3. Đã hoàn thành</option>
-                  <option value="CANCELLED">Đã hủy</option>
+                  <option value="CONTACTED" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">
+                    1. Đã thanh toán (Chờ liên hệ)
+                  </option>
+                  <option value="IN_PROGRESS" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">
+                    2. Đang thiết lập (Setup)
+                  </option>
+                  <option value="COMPLETED" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">
+                    3. Đã hoàn thành
+                  </option>
+                  <option value="CANCELLED" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">
+                    Đã hủy
+                  </option>
                 </select>
               </div>
 
@@ -436,7 +452,7 @@ export default function AdminOrdersPage() {
                   value={resultUrl}
                   onChange={(e) => setResultUrl(e.target.value)}
                   placeholder="https://khachhang.giftspace.vn hoặc link Drive bàn giao..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                  className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -447,7 +463,7 @@ export default function AdminOrdersPage() {
                   value={adminNote}
                   onChange={(e) => setAdminNote(e.target.value)}
                   placeholder="Ví dụ: Đã trao đổi yêu cầu custom màu qua Zalo..."
-                  className="w-full p-2.5 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary resize-none"
+                  className="w-full p-2.5 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary resize-none"
                 />
               </div>
 

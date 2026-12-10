@@ -188,16 +188,16 @@ export function MobileDemoModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
       {/* Click ngoài để đóng */}
       <div className="fixed inset-0" onClick={closeDemo} />
 
       {/* Main Modal Box */}
-      <div className="relative w-full max-w-5xl max-h-[92vh] bg-white dark:bg-[#161014] border border-border dark:border-[#2a1d25] rounded-3xl shadow-2xl z-10 flex flex-col overflow-hidden text-foreground animate-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-5xl max-h-[92vh] bg-surface border border-border-elevated rounded-3xl shadow-2xl z-10 flex flex-col overflow-hidden text-foreground animate-in zoom-in-95 duration-200">
         {/* Top Header Bar */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border/70 dark:border-[#2a1d25] bg-surface/50 dark:bg-[#181216]/50">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-badge-bg border border-badge-border text-primary flex items-center justify-center shrink-0">
               <Smartphone className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -205,7 +205,7 @@ export function MobileDemoModal() {
                 <h3 className="font-bold text-sm text-foreground truncate">
                   {template.title} — Mobile Live Demo
                 </h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/20 shrink-0">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-badge-bg text-badge-text border border-badge-border shrink-0">
                   {viewMode === "desktop-fit"
                     ? "FIT 1280PX"
                     : `SCALE ${Math.round(frameScale * 100)}%`}
@@ -223,7 +223,7 @@ export function MobileDemoModal() {
             <button
               onClick={handleReload}
               type="button"
-              className="p-2 rounded-xl border border-border dark:border-[#2d1e27] hover:bg-surface-hover text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="p-2 rounded-xl border border-border-elevated bg-surface-elevated hover:bg-surface-elevated-hover text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               title="Tải lại trang demo"
             >
               <RotateCw className="w-3.5 h-3.5" />
@@ -232,7 +232,7 @@ export function MobileDemoModal() {
               href={demoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 rounded-xl border border-border dark:border-[#2d1e27] hover:bg-surface-hover text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="p-2 rounded-xl border border-border-elevated bg-surface-elevated hover:bg-surface-elevated-hover text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               title="Mở tab mới"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -240,7 +240,7 @@ export function MobileDemoModal() {
             <button
               onClick={closeDemo}
               type="button"
-              className="p-2 rounded-xl border border-border dark:border-[#2d1e27] bg-surface dark:bg-[#1d1419] hover:bg-surface-hover text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="p-2 rounded-xl border border-border-elevated bg-surface-elevated hover:bg-surface-elevated-hover text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               title="Đóng cửa sổ"
             >
               <X className="w-4 h-4" />
@@ -249,7 +249,7 @@ export function MobileDemoModal() {
         </div>
 
         {/* Content Body: 2 Columns */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center bg-[#fdf8f8] dark:bg-[#120d11]">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center bg-surface-recessed">
           {/* CỘT TRÁI (7 COLS): KHUNG MOCKUP ĐIỆN THOẠI GIẢ LẬP */}
           <div className="lg:col-span-7 flex flex-col items-center justify-center">
             <div
@@ -287,7 +287,7 @@ export function MobileDemoModal() {
                 }}
               >
                 {checkState.status === "blocked" ? (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center space-y-3.5 bg-[#fffafa] dark:bg-[#161014]">
+                  <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center space-y-3.5 bg-surface">
                     <div className="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                       <ShieldAlert className="w-5 h-5" />
                     </div>
@@ -383,7 +383,7 @@ export function MobileDemoModal() {
 
             {/* Chỉ số Performance Card */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-2xl bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] shadow-2xs">
+              <div className="p-3 rounded-2xl bg-surface border border-border shadow-2xs">
                 <span className="text-lg font-bold text-foreground">
                   {perfScoreLabel}
                 </span>
@@ -391,7 +391,7 @@ export function MobileDemoModal() {
                   Mobile Performance
                 </p>
               </div>
-              <div className="p-3 rounded-2xl bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] shadow-2xs">
+              <div className="p-3 rounded-2xl bg-surface border border-border shadow-2xs">
                 <span className="text-lg font-bold text-foreground">
                   {interactiveSpeedLabel}
                 </span>
@@ -415,8 +415,8 @@ export function MobileDemoModal() {
                       onClick={() => setSelectedDevice(deviceKey)}
                       className={`py-2 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer text-center ${
                         selectedDevice === deviceKey
-                          ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                          : "bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] text-muted-foreground hover:text-foreground"
+                          ? "bg-primary text-primary-foreground shadow-sm shadow-primary/25"
+                          : "bg-surface-elevated border border-border-elevated text-muted-foreground hover:text-foreground hover:bg-surface-elevated-hover"
                       }`}
                     >
                       <div>{DEVICES[deviceKey].name}</div>
@@ -441,7 +441,7 @@ export function MobileDemoModal() {
                   className={`py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                     viewMode === "mobile"
                       ? "bg-foreground text-background"
-                      : "bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] text-muted-foreground hover:text-foreground"
+                      : "bg-surface-elevated border border-border-elevated text-muted-foreground hover:text-foreground hover:bg-surface-elevated-hover"
                   }`}
                 >
                   <Smartphone className="w-3.5 h-3.5" />
@@ -453,7 +453,7 @@ export function MobileDemoModal() {
                   className={`py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                     viewMode === "desktop-fit"
                       ? "bg-foreground text-background"
-                      : "bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] text-muted-foreground hover:text-foreground"
+                      : "bg-surface-elevated border border-border-elevated text-muted-foreground hover:text-foreground hover:bg-surface-elevated-hover"
                   }`}
                 >
                   <Monitor className="w-3.5 h-3.5" />
@@ -463,7 +463,7 @@ export function MobileDemoModal() {
             </div>
 
             {/* Test on real phone QR Card */}
-            <div className="p-3.5 rounded-2xl bg-white dark:bg-[#181216] border border-border dark:border-[#2a1d25] flex items-center gap-3.5 shadow-2xs">
+            <div className="p-3.5 rounded-2xl bg-surface border border-border flex items-center gap-3.5 shadow-2xs">
               <div className="w-16 h-16 rounded-xl bg-white border border-border/70 flex items-center justify-center shrink-0 overflow-hidden p-1">
                 {qrDataUrl ? (
                   <img
@@ -491,7 +491,7 @@ export function MobileDemoModal() {
               <button
                 type="button"
                 onClick={handleGetTemplate}
-                className="flex-1 py-3 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-md shadow-primary/20 cursor-pointer"
+                className="flex-1 py-3 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-lg shadow-primary/25 cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>
@@ -501,7 +501,7 @@ export function MobileDemoModal() {
               <button
                 type="button"
                 onClick={closeDemo}
-                className="py-3 px-4 rounded-xl border border-border dark:border-[#2a1d25] bg-white dark:bg-[#181216] text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                className="py-3 px-4 rounded-xl border border-border-elevated bg-surface-elevated text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-surface-elevated-hover transition-colors cursor-pointer"
               >
                 Đóng
               </button>

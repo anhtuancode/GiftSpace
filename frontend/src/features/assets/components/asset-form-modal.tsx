@@ -140,7 +140,7 @@ export function AssetFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-neutral-800 cursor-pointer"
+            className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#241b21] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -156,7 +156,7 @@ export function AssetFormModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="VD: Lumina Portfolio Template"
-                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
               />
             </div>
             <div>
@@ -166,7 +166,7 @@ export function AssetFormModal({
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 placeholder="vd: lumina-portfolio"
-                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary font-mono text-[11px]"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary font-mono text-[11px]"
               />
             </div>
           </div>
@@ -177,14 +177,14 @@ export function AssetFormModal({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary font-bold"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary font-bold"
               >
-                <option value="WEB_DESIGN">WEB_DESIGN</option>
-                <option value="MOBILE_APPS">MOBILE_APPS</option>
-                <option value="SAAS">SAAS</option>
-                <option value="E_COMMERCE">E_COMMERCE</option>
-                <option value="PORTFOLIO">PORTFOLIO</option>
-                <option value="BRANDING">BRANDING</option>
+                <option value="WEB_DESIGN" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">WEB_DESIGN</option>
+                <option value="MOBILE_APPS" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">MOBILE_APPS</option>
+                <option value="SAAS" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">SAAS</option>
+                <option value="E_COMMERCE" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">E_COMMERCE</option>
+                <option value="PORTFOLIO" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">PORTFOLIO</option>
+                <option value="BRANDING" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">BRANDING</option>
               </select>
             </div>
             <div>
@@ -196,7 +196,7 @@ export function AssetFormModal({
                 required
                 value={originalPrice}
                 onChange={(e) => setOriginalPrice(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
               />
             </div>
             <div>
@@ -208,7 +208,7 @@ export function AssetFormModal({
                 required
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary font-bold text-primary"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary font-bold text-primary"
               />
             </div>
           </div>
@@ -221,7 +221,7 @@ export function AssetFormModal({
               value={thumbnailUrl}
               onChange={(e) => setThumbnailUrl(e.target.value)}
               placeholder="https://images.unsplash.com/..."
-              className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+              className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
             />
           </div>
 
@@ -233,13 +233,13 @@ export function AssetFormModal({
                 value={webDemoUrl}
                 onChange={(e) => setWebDemoUrl(e.target.value)}
                 placeholder="https://..."
-                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
               />
             </div>
             <div>
               <label className="font-semibold block mb-1">
                 Link Mobile Live Demo{" "}
-                <span className="font-normal text-[11px] text-[#78716c]">
+                <span className="font-normal text-[11px] text-[#78716c] dark:text-[#a89fa5]">
                   (Tùy chọn — dùng Link Web nếu bỏ trống)
                 </span>
               </label>
@@ -248,7 +248,7 @@ export function AssetFormModal({
                 value={mobileDemoUrl}
                 onChange={(e) => setMobileDemoUrl(e.target.value)}
                 placeholder="https://... (để trống sẽ tự fallback sang Web Demo)"
-                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -262,7 +262,7 @@ export function AssetFormModal({
                 max="100"
                 value={mobilePerfScore}
                 onChange={(e) => setMobilePerfScore(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
               />
             </div>
             <div>
@@ -272,7 +272,7 @@ export function AssetFormModal({
                 value={interactiveSpeed}
                 onChange={(e) => setInteractiveSpeed(e.target.value)}
                 placeholder="VD: < 0.6s"
-                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -284,7 +284,7 @@ export function AssetFormModal({
               value={techStackInput}
               onChange={(e) => setTechStackInput(e.target.value)}
               placeholder="Next.js 15, Tailwind, TypeScript"
-              className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+              className="w-full px-3 py-2 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
             />
           </div>
 
@@ -295,7 +295,7 @@ export function AssetFormModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Giới thiệu tính năng nổi bật..."
-              className="w-full p-2.5 rounded-xl bg-[#fff9f9] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary resize-none"
+              className="w-full p-2.5 rounded-xl bg-[#fff9f9] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary resize-none"
             />
           </div>
 

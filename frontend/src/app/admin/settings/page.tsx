@@ -73,7 +73,7 @@ export default function AdminSettingsPage() {
 
   if (loading) {
     return (
-      <div className="py-24 flex flex-col items-center justify-center gap-2 text-xs text-[#78716c]">
+      <div className="py-24 flex flex-col items-center justify-center gap-2 text-xs text-[#78716c] dark:text-[#a89fa5]">
         <Loader2 className="w-6 h-6 animate-spin text-primary" />
         <span>Đang tải cấu hình hệ thống...</span>
       </div>
@@ -91,7 +91,7 @@ export default function AdminSettingsPage() {
           <h1 className="text-3xl sm:text-4xl font-bold text-[#1c1917] dark:text-white tracking-tight">
             Cài đặt
           </h1>
-          <p className="text-xs text-[#78716c]">
+          <p className="text-xs text-[#78716c] dark:text-[#a89fa5]">
             Quản lý thông tin thương hiệu, số Zalo hotline và email hỗ trợ nền tảng GiftSpace
           </p>
         </div>
@@ -111,13 +111,13 @@ export default function AdminSettingsPage() {
             <div className="space-y-1.5">
               <label className="font-semibold block">Tên thương hiệu</label>
               <div className="relative">
-                <Sparkles className="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Sparkles className="w-4 h-4 text-[#78716c] dark:text-[#a89fa5] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
                   value={form.brandName}
                   onChange={(e) => setForm({ ...form, brandName: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
                 />
               </div>
             </div>
@@ -125,13 +125,13 @@ export default function AdminSettingsPage() {
             <div className="space-y-1.5">
               <label className="font-semibold block">Số điện thoại Zalo hỗ trợ</label>
               <div className="relative">
-                <Phone className="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Phone className="w-4 h-4 text-[#78716c] dark:text-[#a89fa5] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
                   value={form.zaloPhone}
                   onChange={(e) => setForm({ ...form, zaloPhone: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
                 />
               </div>
             </div>
@@ -139,13 +139,13 @@ export default function AdminSettingsPage() {
             <div className="space-y-1.5">
               <label className="font-semibold block">Email liên hệ / nhận thông báo</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[#78716c] dark:text-[#a89fa5] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   value={form.contactEmail}
                   onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
                 />
               </div>
             </div>
@@ -153,13 +153,13 @@ export default function AdminSettingsPage() {
             <div className="space-y-1.5">
               <label className="font-semibold block">Tên miền hiển thị nền tảng</label>
               <div className="relative">
-                <Globe className="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Globe className="w-4 h-4 text-[#78716c] dark:text-[#a89fa5] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
                   value={form.siteDomain}
                   onChange={(e) => setForm({ ...form, siteDomain: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
                 />
               </div>
             </div>

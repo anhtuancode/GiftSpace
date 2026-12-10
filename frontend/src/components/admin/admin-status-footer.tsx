@@ -18,9 +18,9 @@ export function AdminStatusFooter() {
   };
 
   return (
-    <footer className="mt-8 px-5 py-3 rounded-2xl bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#78716c] shadow-2xs">
+    <footer className="mt-8 px-5 py-3 rounded-2xl bg-white dark:bg-[#161014] border border-[#f3dcdb] dark:border-[#2a1d24] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#78716c] dark:text-[#a89fa5] shadow-2xs">
       <div className="flex items-center gap-2.5 flex-wrap justify-center sm:justify-start">
-        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+        <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-[#f47296] animate-pulse" />
         <strong className="text-[#1c1917] dark:text-white font-semibold">
           Hệ thống vận hành bình thường
         </strong>

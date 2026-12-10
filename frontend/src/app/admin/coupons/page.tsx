@@ -179,7 +179,7 @@ export default function AdminCouponsPage() {
           <h1 className="text-3xl sm:text-4xl font-bold text-[#1c1917] dark:text-white tracking-tight">
             Mã giảm giá
           </h1>
-          <p className="text-xs text-[#78716c]">
+          <p className="text-xs text-[#78716c] dark:text-[#a89fa5]">
             Tạo và quản lý mã khuyến mãi (giảm theo % hoặc số tiền cố định) áp dụng tại trang thanh toán
           </p>
         </div>
@@ -196,25 +196,25 @@ export default function AdminCouponsPage() {
 
       {/* Search bar */}
       <div className="relative max-w-md">
-        <Search className="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-[#78716c] dark:text-[#a89fa5] absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Tìm theo mã coupon hoặc mô tả..."
-          className="w-full pl-10 pr-4 py-2.5 text-xs rounded-2xl bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] focus:outline-none focus:border-primary"
+          className="w-full pl-10 pr-4 py-2.5 text-xs rounded-2xl bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] text-[#1c1917] dark:text-white placeholder:text-[#9a8c90] focus:outline-none focus:border-primary"
         />
       </div>
 
       {/* Table */}
       <div className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl overflow-hidden shadow-2xs">
         {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center gap-2 text-xs text-[#78716c]">
+          <div className="py-16 flex flex-col items-center justify-center gap-2 text-xs text-[#78716c] dark:text-[#a89fa5]">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
             <span>Đang tải danh sách mã giảm giá...</span>
           </div>
         ) : filteredCoupons.length === 0 ? (
-          <div className="py-16 text-center space-y-2 text-xs text-[#78716c]">
+          <div className="py-16 text-center space-y-2 text-xs text-[#78716c] dark:text-[#a89fa5]">
             <Ticket className="w-8 h-8 mx-auto text-primary/40" />
             <p className="font-semibold text-[#1c1917] dark:text-white">
               Chưa có mã giảm giá nào
@@ -224,7 +224,7 @@ export default function AdminCouponsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#fdf2f4] dark:bg-[#1f161c] text-[#78716c] uppercase text-[10px] font-bold tracking-wider">
+              <thead className="bg-[#fdf2f4] dark:bg-[#140e12] text-[#78716c] dark:text-[#a89fa5] uppercase text-[10px] font-bold tracking-wider">
                 <tr>
                   <th className="px-5 py-3.5">Mã Coupon</th>
                   <th className="px-5 py-3.5">Mức giảm</th>
@@ -256,7 +256,7 @@ export default function AdminCouponsPage() {
                             <p className="font-mono font-bold text-sm text-[#1c1917] dark:text-white">
                               {item.code}
                             </p>
-                            <p className="text-[11px] text-[#78716c] line-clamp-1">
+                            <p className="text-[11px] text-[#78716c] dark:text-[#a89fa5] line-clamp-1">
                               {item.description || "Không có mô tả"}
                             </p>
                           </div>
@@ -273,11 +273,11 @@ export default function AdminCouponsPage() {
                         {item.usedCount} / {item.maxUses ?? "∞"}
                       </td>
 
-                      <td className="px-5 py-4 text-[#78716c]">
+                      <td className="px-5 py-4 text-[#78716c] dark:text-[#a89fa5]">
                         {item.expiresAt ? (
                           <span
                             className={`inline-flex items-center gap-1 ${
-                              isExpired ? "text-red-500 font-semibold" : ""
+                              isExpired ? "text-red-500 dark:text-red-400 font-semibold" : ""
                             }`}
                           >
                             <Calendar className="w-3.5 h-3.5" />
@@ -295,8 +295,8 @@ export default function AdminCouponsPage() {
                           onClick={() => handleToggle(item)}
                           className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
                             item.isActive
-                              ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/20"
-                              : "bg-gray-200/70 text-gray-600 border-gray-300 dark:bg-neutral-800 dark:text-neutral-400 hover:opacity-80"
+                              ? "bg-emerald-500/10 text-emerald-600 dark:bg-[#221a1f] dark:text-[#e6dce1] border-emerald-500/30 dark:border-[#362930] hover:bg-emerald-500/20 dark:hover:bg-[#2b2026]"
+                              : "bg-gray-200/70 text-gray-600 border-gray-300 dark:bg-[#1b1418] dark:border-[#2b2026] dark:text-[#9c8e95] hover:opacity-80"
                           }`}
                         >
                           {item.isActive ? "Đang bật" : "Đang tắt"}
@@ -308,7 +308,7 @@ export default function AdminCouponsPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenEdit(item)}
-                            className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] text-[#575053] dark:text-neutral-300 hover:text-primary hover:border-primary/40 transition-colors cursor-pointer"
+                            className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2f2229] dark:bg-[#1d151a] text-[#575053] dark:text-[#dfd5da] hover:text-primary hover:border-primary/40 dark:hover:bg-[#281d23] transition-colors cursor-pointer"
                             title="Chỉnh sửa"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -316,7 +316,7 @@ export default function AdminCouponsPage() {
                           <button
                             type="button"
                             onClick={() => handleDelete(item)}
-                            className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#2a1d25] text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                            className="p-2 rounded-xl border border-[#f3dcdb] dark:border-[#3d2430] dark:bg-[#22151c] text-red-500 dark:text-[#f47296] hover:bg-red-50 dark:hover:bg-[#2e1823] transition-colors cursor-pointer"
                             title="Xóa mã"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -358,7 +358,7 @@ export default function AdminCouponsPage() {
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   placeholder="VD: GIFTSPACE20"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] font-mono uppercase focus:outline-none focus:border-primary"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] font-mono uppercase focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -369,7 +369,7 @@ export default function AdminCouponsPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="VD: Ưu đãi thành viên mới giảm 20%"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -381,10 +381,14 @@ export default function AdminCouponsPage() {
                     onChange={(e) =>
                       setDiscountType(e.target.value as "FIXED" | "PERCENTAGE")
                     }
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
                   >
-                    <option value="FIXED">Số tiền cố định (VNĐ)</option>
-                    <option value="PERCENTAGE">Phần trăm (%)</option>
+                    <option value="FIXED" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">
+                      Số tiền cố định (VNĐ)
+                    </option>
+                    <option value="PERCENTAGE" className="bg-white dark:bg-[#181216] text-[#1c1917] dark:text-white">
+                      Phần trăm (%)
+                    </option>
                   </select>
                 </div>
 
@@ -400,7 +404,7 @@ export default function AdminCouponsPage() {
                     required
                     value={discountValue}
                     onChange={(e) => setDiscountValue(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -414,7 +418,7 @@ export default function AdminCouponsPage() {
                     value={maxUses}
                     onChange={(e) => setMaxUses(e.target.value)}
                     placeholder="Để trống = Không giới hạn"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
                   />
                 </div>
 
@@ -424,7 +428,7 @@ export default function AdminCouponsPage() {
                     type="date"
                     value={expiresAt}
                     onChange={(e) => setExpiresAt(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#120d10] border border-[#f3dcdb] dark:border-[#2b1e25] focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>

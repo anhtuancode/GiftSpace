@@ -26,7 +26,7 @@ async function AdminAuthGuard({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen w-full flex bg-[#fffafa] dark:bg-[#0f0b0e] text-[#1c1917] dark:text-white antialiased">
+    <div className="min-h-screen w-full flex bg-[#fffafa] dark:bg-[#0f0b0e] dark:bg-[radial-gradient(ellipse_75%_420px_at_60%_0%,rgba(236,26,85,0.09)_0%,rgba(120,18,48,0.04)_45%,transparent_75%)] text-[#1c1917] dark:text-white antialiased">
       {/* 1. Sidebar bên trái (Tự ẩn khi bật chế độ dock) */}
       <AdminSidebar user={user} />
 
@@ -54,7 +54,7 @@ export default function AdminLayout({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#fffafa] text-xs text-[#78716c]">
+        <div className="min-h-screen flex items-center justify-center bg-[#fffafa] dark:bg-[#0f0b0e] text-xs text-[#78716c] dark:text-[#a89fa5]">
           Đang tải bảng điều khiển quản trị...
         </div>
       }

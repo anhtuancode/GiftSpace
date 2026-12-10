@@ -50,15 +50,19 @@ function ResetPasswordForm() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-16">
-      <div className="bg-white dark:bg-[#181216] border border-[#f3dcdb] dark:border-[#2a1d25] rounded-3xl p-7 shadow-xs space-y-5 text-xs">
+      <div className="bg-surface border border-border-elevated rounded-3xl p-7 shadow-xs space-y-5 text-xs text-foreground">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
-            {done ? <CheckCircle2 className="w-6 h-6 text-emerald-600" /> : <KeyRound className="w-6 h-6" />}
+          <div className="w-12 h-12 rounded-2xl bg-badge-bg border border-badge-border text-primary flex items-center justify-center mx-auto">
+            {done ? (
+              <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-[#f47296]" />
+            ) : (
+              <KeyRound className="w-6 h-6" />
+            )}
           </div>
-          <h1 className="text-xl font-bold text-[#1c1917] dark:text-white">
+          <h1 className="text-xl font-bold text-foreground">
             {done ? "Đổi mật khẩu thành công" : "Đặt lại mật khẩu GiftSpace"}
           </h1>
-          <p className="text-[#78716c]">
+          <p className="text-muted-foreground">
             {done
               ? "Đang chuyển hướng về trang chủ để bạn đăng nhập..."
               : "Nhập mật khẩu mới cho tài khoản của bạn."}
@@ -66,7 +70,7 @@ function ResetPasswordForm() {
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600">
+          <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400">
             {error}
           </div>
         )}
@@ -74,21 +78,21 @@ function ResetPasswordForm() {
         {!done && (
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div className="space-y-1">
-              <label className="font-semibold block">Mã khôi phục (Token)</label>
+              <label className="font-semibold block text-foreground">Mã khôi phục (Token)</label>
               <input
                 type="text"
                 required
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
                 placeholder="Nhập mã khôi phục..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] font-mono focus:outline-none focus:border-primary"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-recessed border border-border font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="font-semibold block">Mật khẩu mới</label>
+              <label className="font-semibold block text-foreground">Mật khẩu mới</label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="password"
                   required
@@ -96,15 +100,15 @@ function ResetPasswordForm() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Tối thiểu 6 ký tự"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-recessed border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="font-semibold block">Xác nhận mật khẩu mới</label>
+              <label className="font-semibold block text-foreground">Xác nhận mật khẩu mới</label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#78716c] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="password"
                   required
@@ -112,7 +116,7 @@ function ResetPasswordForm() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Nhập lại mật khẩu mới"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#fffafa] dark:bg-[#1f161c] border border-[#f3dcdb] dark:border-[#2d1e27] focus:outline-none focus:border-primary"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-recessed border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
                 />
               </div>
             </div>
@@ -120,7 +124,7 @@ function ResetPasswordForm() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 rounded-xl bg-primary text-white font-bold hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-primary/25"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>Cập nhật mật khẩu</span>
@@ -146,7 +150,7 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[60vh] flex items-center justify-center text-xs text-[#78716c]">
+        <div className="min-h-[60vh] flex items-center justify-center text-xs text-muted-foreground">
           <Loader2 className="w-5 h-5 animate-spin text-primary mr-2" />
           <span>Đang tải...</span>
         </div>
